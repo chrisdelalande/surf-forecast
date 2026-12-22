@@ -261,8 +261,6 @@ function bind() {
   /* clic au clavier ou par un lecteur d'écran ; le doigt et la souris passent par bindScrub */
   el('hours').onclick = e => { const b = e.target.closest('[data-h]'); if (b) pickHour(days[index()], +b.dataset.h); };
   bindScrub(el('hours'), () => days[index()]);
-  /* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
-  el('sheet').onclick = e => { if (e.target === el('sheet') || e.target.closest('#sheet-x')) el('sheet').close(); };
   /* balayer la photo change de jour */
   let x0, y0;
   el('hero').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -279,10 +277,36 @@ function hintOnce() {
   el('days').addEventListener('pointerdown', () => el('days').classList.remove('hint'), { once: true });
 }
 
+/* ---------- Accueil ---------- */
+/* Prochain créneau à montrer sur la bannière : le premier jour Go, sinon le premier Correct, sinon le verdict du premier jour.
+   Seuls les jours détaillés heure par heure comptent, pour toujours pouvoir donner une heure. */
+function nextDay() {
+  const find = c => days.findIndex(o => o.slots && o.c === c);
+  return [find('go'), find('correct'), 0].find(i => i >= 0);
+}
+const COMPASS = ['du nord', 'du nord-est', 'd\'est', 'du sud-est', 'du sud', 'du sud-ouest', 'd\'ouest', 'du nord-ouest'];
+/* L'état de la mer en une phrase, sans choisir un spot : la houle du premier jour et la tendance du lendemain */
+function seaPhrase() {
+  const a = days[0].dl, b = days[1] && days[1].dl, today = days[0].iso === ASOF_DATE;
+  const now = today ? 'aujourd\'hui' : 'demain', then = today ? 'demain' : 'après-demain';
+  const trend = !b || Math.abs(b.sh - a.sh) < 0.3 ? '' : b.sh > a.sh ? `, plus de vagues ${then}` : `, plus calme ${then}`;
+  if (a.sh < 0.3) return `Mer presque plate ${now}${trend}.`;
+  return `${a.sh <= 1 ? 'Petite houle' : a.sh <= 1.5 ? 'Houle' : 'Grosse houle'} ${COMPASS[Math.round(a.wd / 45) % 8]} ${now}${trend}.`;
+}
+function drawHome() {
+  const o = days[nextDay()];
+  el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${el('badge').textContent}.` : ''}`;
+  el('tag').style = color(o.c);
+  el('tag').innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
+  el('tag').hidden = false;
+}
+
 /* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
 if (buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
 el('badge').textContent = `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
 buildDays();
 bind();
-pick(0, false);
-hintOnce();
+drawHome();
+/* Le spot s'ouvre sur le jour annoncé par la bannière. Il doit être visible pour centrer la carte du jour. */
+onSpot = () => { pick(nextDay(), false); hintOnce(); };
+if (!el('spot').hidden) onSpot();
