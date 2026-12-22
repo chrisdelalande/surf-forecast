@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#22393d">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://marine-api.open-meteo.com https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f4b04f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; connect-src https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Surf Check">
 <link rel="icon" href="img/favicon.png" sizes="48x48" type="image/png">
 <link rel="icon" href="img/icon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="img/ouverture-390x844.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/ouverture-393x852.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <title>Surf Check</title>
 <style>
-/* Direction artistique : voir docs/DA.md. Une colonne mobile, 4 écrans dans la même page (#home, #spot, #sessions, #profil). */
+/* Direction artistique : voir docs/DA.md. Une colonne mobile, plusieurs écrans dans la même page (voir router.js). */
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
@@ -31,17 +36,34 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 
+/* Écran d'ouverture : l'icône en plein écran. L'accueil est déjà prêt dessous quand il s'efface */
+#splash { position: fixed; inset: 0; z-index: 20; background: #f4b04f; overflow: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+#splash svg { position: absolute; left: 50%; top: 44%; width: min(100%, 430px); transform: translate(-50%, -50%); overflow: visible; stroke: none; transition: transform .7s var(--ease); }
+#splash p { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff; font-size: 17px; opacity: 0; animation: say .4s 2.5s forwards; }
+#splash .sun { animation: rise 1.4s .25s cubic-bezier(.35, .1, .25, 1) both, bob 2.6s 1.65s ease-in-out infinite; }
+#splash .wave { transform-origin: 200px 512px; animation: sway 2.6s ease-in-out infinite; }
+#splash.off { opacity: 0; visibility: hidden; } #splash.off svg { transform: translate(-50%, -50%) scale(1.08); } #splash.off :is(.sun, .wave) { animation-play-state: paused; }
+@keyframes say { to { opacity: 1; } } @keyframes rise { from { transform: translateY(200px); } } @keyframes bob { 50% { transform: translateY(16px); } } @keyframes sway { 50% { transform: rotate(-2.5deg) scaleY(1.03); } }
+
+/* Actualiser en tirant l'accueil : la petite icône n'existe que pendant le geste et le chargement (--p : avancée de 0 à 1, --s : soleil caché) */
+.logo { position: absolute; z-index: 3; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); width: 56px; height: 56px; margin-left: -28px; border-radius: 13px; box-shadow: 0 2px 10px #0004; opacity: var(--p, 0); transform: scale(calc(.6 + var(--p, 0) * .4)); transition: transform .35s var(--ease), opacity .3s; pointer-events: none; }
+.logo svg { display: block; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; stroke: none; }
+.logo .sun { transform: translateY(calc(var(--s, 1) * 190px)); } .logo .wave { transform-origin: 200px 512px; }
+.welcome { transition: height .35s var(--ease); } .pulling .welcome, .pulling .logo { transition: none; }
+.busy .logo .sun { animation: dip 1.5s infinite; } .busy .logo .wave { animation: sway 1.5s ease-in-out infinite; }
+@keyframes dip { 0% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .8, .3); } 45% { transform: translateY(190px); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 90%, 100% { transform: none; } }
+
 /* Accueil */
 .photo { position: relative; overflow: hidden; background: #2f4b50; color: #fff; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0005, #0000 32%, #0000 42%, #000a); }
 .welcome { height: 290px; }
 .welcome img { transform: scale(-1.3, 1.3); transform-origin: 50% 100%; }
-.welcome > div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
+.welcome > div:not(.logo) { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
 .welcome h1 { font-size: 38px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
 .welcome p { font-size: 17px; line-height: 1.35; margin-top: 6px; text-wrap: balance; }
 .list { display: grid; gap: 12px; padding: 24px 16px 0; }
-.list h2 { font-size: 22px; }
+.list h2 { font-size: 22px; } #banners { display: grid; gap: 12px; }
 .ban { display: block; width: 100%; height: 164px; border-radius: 16px; transition: transform .16s; }
 .ban:active, .add:active { transform: scale(.97); }
 .ban .nm { position: absolute; z-index: 1; left: 16px; right: 16px; top: 14px; font-size: 30px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
@@ -53,6 +75,39 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .plain { padding: calc(56px + env(safe-area-inset-top, 0px)) 20px 0; }
 .plain h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
 .plain p { color: var(--muted); margin-top: 8px; }
+
+/* Ajouter un spot : trois écrans pleine hauteur, sans barre d'onglets */
+.task .page { padding-bottom: 0; } .task .tabs { display: none; }
+.step { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.bar1 { flex: none; display: flex; align-items: center; gap: 4px; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px 6px; }
+.bar1 button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .bar1 svg { width: 24px; height: 24px; } .bar1 b { font-size: 17px; }
+.ttl { font-size: 28px; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.find { flex: none; padding: 2px 16px 12px; }
+.field { display: flex; align-items: center; gap: 10px; height: 52px; margin-top: 14px; padding: 0 6px 0 14px; border-radius: 14px; background: var(--zone); }
+.field:focus-within { box-shadow: inset 0 0 0 2px var(--ink); } .field svg { flex: none; width: 22px; height: 22px; color: var(--muted); }
+input { font: inherit; color: var(--ink); border: 0; outline: 0; border-radius: 0; -webkit-appearance: none; appearance: none; } input:focus-visible { outline: none; } input::placeholder { color: var(--muted); opacity: 1; } input::-webkit-search-cancel-button { display: none; }
+.field input { flex: 1; height: 100%; padding: 0; background: none; font-size: 17px; } .field button { width: 44px; height: 44px; display: grid; place-items: center; }
+.res { flex: 1; overflow-y: auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); } .res h2 { font-size: 16px; letter-spacing: 0; margin: 8px 0 4px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row img, .row i { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--zone); } .row i { display: grid; place-items: center; } .row i svg { width: 24px; height: 24px; color: var(--ink); }
+.row span { flex: 1; } .row b { display: block; line-height: 1.25; } .row small { font-size: 14px; color: var(--muted); } .row svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.row:disabled { opacity: .5; cursor: default; } .row.map { border: 0; } .none { padding: 10px 0 6px; color: var(--muted); }
+.pan { position: relative; flex: 1; min-height: 160px; overflow: hidden; background: #33474d; } #map { position: absolute; inset: 0; z-index: 0; background: #33474d; font: inherit; }
+.pin { position: absolute; z-index: 1; left: 50%; top: 50%; width: 44px; height: 54px; margin: -52px 0 0 -22px; pointer-events: none; transition: transform .18s var(--ease); filter: drop-shadow(0 3px 5px #0008); }
+.pin svg { width: 44px; height: 54px; stroke: #fff; stroke-width: 1.5; fill: var(--ink); } .pin circle { fill: #fff; stroke: none; } .pan.drag .pin { transform: translateY(-9px); }
+.zoom { position: absolute; z-index: 1; right: 12px; top: 12px; display: grid; background: #fff; border-radius: 12px; box-shadow: 0 1px 6px #0004; } .zoom button { width: 44px; height: 44px; display: grid; place-items: center; } .zoom svg { width: 20px; height: 20px; }
+.credit { position: absolute; z-index: 1; left: 8px; bottom: 6px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 3px #000, 0 0 5px #000; pointer-events: none; }
+.ask { flex: none; padding: 0 16px 14px; } .ask p { color: var(--muted); margin-top: 6px; font-size: 15px; min-height: 42px; }
+.dial { position: relative; flex: 1; min-height: 180px; overflow: hidden; background: #33474d; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; container-type: size; }
+.dial > img { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh); height: max(100cqw, 100cqh); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
+.dial > svg { position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px; overflow: visible; stroke: none; pointer-events: none; } #rot { transform-origin: 160px 160px; }
+#knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 10px #0007; cursor: inherit; } #knob svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.auto #rot, .auto #knob { transition: transform .5s var(--ease); }
+.below { flex: none; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); } .below .cta { margin-top: 12px; }
+.name { display: block; font-size: 14px; color: var(--muted); } .name input { display: block; width: 100%; height: 50px; margin-top: 5px; padding: 0 14px; border-radius: 12px; background: var(--zone); font-size: 17px; } .name input:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.msg { font-size: 14px; color: var(--muted); margin-top: 10px; min-height: 20px; } #fm:empty { display: none; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .facts div { background: var(--zone); border-radius: 14px; padding: 11px 14px; font-size: 14px; line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: 3px; font-size: 17px; line-height: 1.25; color: var(--ink); }
+.ban.new { animation: born .6s .25s var(--ease) both; } @keyframes born { from { opacity: 0; transform: scale(.92) translateY(18px); } }
 
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
@@ -143,24 +198,28 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 .sheet::backdrop { background: #0007; }
 .sheet h2 { font-size: 24px; } .sheet p { margin-top: 10px; } .sheet p:first-child { font-weight: 700; }
 .cta { display: block; width: 100%; height: 52px; margin-top: 22px; border-radius: 12px; background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
+.cta:disabled { background: #c9cdca; color: #4c5351; cursor: default; }
+.cta.stop { background: var(--costaud); } .cta.stop + .cta { margin-top: 8px; background: var(--zone); color: var(--ink); }
+.drop { display: block; min-height: 48px; margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--costaud); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Chargement des prévisions"><svg viewBox="0 0 512 512" aria-hidden="true"><circle class="sun" cx="352" cy="262" r="62" fill="#fffaf0"/><path class="wave" d="M-1500 392H0C70 372 92 300 128 226C168 142 250 92 330 100C392 106 436 142 452 192C414 162 366 154 324 168C262 188 232 244 246 302C260 362 330 396 512 380H2000V3000H-1500Z" fill="#103f45"/></svg><p>Je regarde la mer…</p></div>
 <div class="page">
-<main id="home">
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
+<main id="home" hidden>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div class="logo" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f4b04f"/><circle class="sun" cx="352" cy="262" r="62" fill="#fffaf0"/><path class="wave" d="M-1500 392H0C70 372 92 300 128 226C168 142 250 92 330 100C392 106 436 142 452 192C414 162 366 154 324 168C262 188 232 244 246 302C260 362 330 396 512 380H2000V3000H-1500Z" fill="#103f45"/></svg></div><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
-    <button class="photo ban" id="open-spot" type="button"><img src="img/spot-pornichet.webp" alt=""><span class="nm">Pornichet</span><span class="tag" id="tag" hidden></span></button>
-    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Bientôt disponible</small></span></button>
+    <div id="banners"></div>
+    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Cherche une plage ou place-la sur la carte</small></span></button>
   </section>
   <p class="note">Prévisions Open-Meteo. Photos Pexels, qui ne montrent pas les spots eux-mêmes.</p>
 </main>
 <div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
-  <div class="top"><button class="ic" id="back" type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot">Pornichet</span><span class="badge" id="badge"></span></div>
+  <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
   <div class="sum" id="sum" aria-live="polite"><p class="why">Chargement des prévisions…</p></div>
 </header>
 <main id="main" hidden>
@@ -174,14 +233,31 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
     <p><b>Sécurité.</b> Le verdict ne couvre que l'état de la mer. Il ne remplace ni les drapeaux ni les sauveteurs, et il ne prévoit pas les courants.</p>
     <details>
       <summary>Sources et limites<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
-      <p>Houle, vent, marée, ciel, pluie, température de l'air et de l'eau : © Open-Meteo.com, licence CC BY 4.0. Le modèle marin est lu à environ 6 km au large du spot.</p>
+      <p>Houle, vent, marée, ciel, pluie, température de l'air et de l'eau : © Open-Meteo.com, licence CC BY 4.0. Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
       <p>Heures de Paris. Seuils de la version 1 prudents et génériques, à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
-      <p>Photos : Pexels. Elles illustrent le verdict et ne montrent pas Pornichet.</p>
+      <p>Photos : Pexels. Elles illustrent le verdict et ne montrent pas les spots. Plages, cartes et vues aériennes : © IGN.</p>
     </details>
+    <button class="drop" id="remove" type="button" hidden>Retirer ce spot</button>
   </footer>
 </main>
 </div>
+<main class="step" id="search" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="find"><h1 class="ttl">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></label></div>
+  <div class="res" id="res" aria-live="polite"></div>
+</main>
+<main class="step" id="place" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour à la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Déplace la carte sous le repère</b></div>
+  <div class="pan" id="pan"><div id="map" aria-label="Carte"></div><div class="pin"><svg viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg></div><div class="zoom"><button id="zin" type="button" aria-label="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><span class="credit">© IGN</span></div>
+  <div class="below"><label class="name">Nom du spot<input id="nm" maxlength="28" placeholder="Comme tu l'appelles" autocomplete="off" enterkeyhint="done"></label><p class="msg" id="ph" aria-live="polite"></p><button class="cta" id="put" type="button">Placer ici</button></div>
+</main>
+<main class="step" id="face" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="fn"></b></div>
+  <div class="ask"><h1 class="ttl">Vers où regarde la plage ?</h1><p id="ft" aria-live="polite"></p></div>
+  <div class="dial" id="dial"><img id="air" alt=""><svg viewBox="0 0 320 320" aria-hidden="true"><g id="rot"><path d="M160 160L105.3 9.6A160 160 0 0 1 214.7 9.6z" fill="#fff" opacity=".28"/><path d="M160 152V72" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="160" r="8" fill="#fff"/></svg><button id="knob" type="button" role="slider" aria-label="Direction du large" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></button><span class="credit">© IGN</span></div>
+  <div class="below"><div class="facts" aria-live="polite"><div>Houle idéale<b id="f1"></b></div><div>Vent qui lisse la mer<b id="f2"></b></div></div><p class="msg" id="fm" aria-live="polite"></p><button class="cta" id="ok" type="button">Ajouter ce spot</button></div>
+</main>
 <main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
 <main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p></main>
 </div>
@@ -190,50 +266,46 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Profil</a>
 </div></nav>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
 <script>
-const D = {"asof":"2000-01-01T00:00","sstWeek":13,"hourly":{},"daily":{},"sessions":[]};
-/* Navigation : l'adresse (#home, #spot, #sessions, #profil) dit quel écran afficher.
-   Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
-const VIEWS = ['home', 'spot', 'sessions', 'profil'];
-let onSpot = null;      // rempli une fois les prévisions chargées
-let view = null, homeY = 0, move = '', fromHome = false;
-function show() {
-  const $ = id => document.getElementById(id);
-  const next = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-  if (next === view) return;
-  if (view === 'home') homeY = scrollY;
-  fromHome = view === 'home';
-  VIEWS.forEach(v => { $(v).hidden = v !== next; $(v).classList.remove('fwd', 'back'); });
-  if (move) $(next).classList.add(move);
-  move = '';
-  document.querySelectorAll('.tabs a').forEach(a => {
-    if (a.dataset.t === (next === 'spot' ? 'home' : next)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  });
-  view = next;
-  scrollTo(0, next === 'home' ? homeY : 0);
-  if (next === 'spot' && onSpot) onSpot();
+/* Les spots de Chris. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
+   swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
+   swellRange : écart accepté autour de swellIdeal. 30° pour Pornichet, réglé à la main. 50° pour un spot ajouté, dont on ne connaît que
+   l'orientation : à Pornichet, le réglage accepte déjà une houle jusqu'à 53° de l'axe de la plage. Proposition à recaler avec les sessions.
+   tide : vrai si la marée idéale (basse à mi-montante) est connue pour ce spot. */
+const PORNICHET = { id: 'pornichet', name: 'Pornichet', lat: 47.26, lon: -2.34, swellIdeal: 258, swellRange: 30, offshore: 55, tide: true, img: 'spot-pornichet' };
+const SPOTS_KEY = 'surf-spots', RANGE = 50;
+const BANNERS = ['spot-rochers', 'spot-large'];
+const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' && [s.lat, s.lon, s.swellIdeal, s.offshore].every(Number.isFinite);
+function readSpots() {
+  try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
 }
-history.scrollRestoration = 'manual';
-addEventListener('hashchange', show);
-document.getElementById('open-spot').onclick = () => { move = 'fwd'; location.hash = 'spot'; };
-document.getElementById('back').onclick = () => {
-  move = 'back';
-  /* revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
-  if (fromHome) history.back(); else location.hash = 'home';
-};
-document.getElementById('add').onclick = () => {
-  document.getElementById('sheet-t').textContent = 'Ajouter un spot';
-  document.getElementById('sheet-p').innerHTML = '<p>C\'est la prochaine étape.</p><p>Tu pourras chercher une plage et la retrouver ici, avec son verdict.</p>';
-  document.getElementById('sheet').showModal();
-};
-/* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
-document.getElementById('sheet').onclick = e => { if (e.target.id === 'sheet' || e.target.closest('#sheet-x')) document.getElementById('sheet').close(); };
-show();
-/* Chargement live : Open-Meteo (marine + prévisions), heure de Paris. Appelé avant le rendu. */
+const SPOTS = [PORNICHET, ...readSpots()];
+/* Renvoie faux si le téléphone refuse d'enregistrer (navigation privée, mémoire pleine) */
+function saveSpots() {
+  try {
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.slice(1).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
+    return true;
+  } catch (_) { return false; }
+}
+/* facing : direction du large. La houle idéale vient du large, le vent de terre vient de l'opposé. */
+function addSpot({ id, name, lat, lon, facing, data }) {
+  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[(SPOTS.length - 1) % BANNERS.length];
+  const s = { id, name, lat, lon, swellIdeal: Math.round(facing) % 360, swellRange: RANGE, offshore: Math.round(facing + 180) % 360, img, data };
+  SPOTS.push(s);
+  return { spot: s, saved: saveSpots() };
+}
+function removeSpot(id) {
+  const i = SPOTS.findIndex(s => s.id === id);
+  if (i < 1) return;
+  SPOTS.splice(i, 1); saveSpots();
+  try { localStorage.removeItem(`surf-cache-${id}`); } catch (_) {}
+}
+
+/* Chargement live : Open-Meteo (marine + prévisions), heure de Paris. Un appel par spot : si l'un échoue, les autres s'affichent. */
 const SHORT_MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const LIVE_URLS = () => {
-  const q = 'latitude=47.26&longitude=-2.34&timezone=Europe%2FParis&forecast_days=8';
+const LIVE_URLS = spot => {
+  const q = `latitude=${spot.lat}&longitude=${spot.lon}&timezone=Europe%2FParis&forecast_days=8`;
   return {
     marine: `https://marine-api.open-meteo.com/v1/marine?${q}&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl,sea_surface_temperature&daily=swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant`,
     fc: `https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,precipitation,cloud_cover&daily=wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum,temperature_2m_max`
@@ -251,8 +323,6 @@ async function getJSON(url) {
 function mergeLive(D, marine, fc, asof) {
   const mh = marine.hourly, fh = fc.hourly, md = marine.daily, fd = fc.daily;
   if (!mh || !fh || !md || !fd || !mh.time || mh.time.length < 24) throw new Error('format');
-  for (const k of Object.keys(D.hourly)) if (k >= '2026-11-01') delete D.hourly[k];
-  for (const k of Object.keys(D.daily)) if (k >= '2026-11-01') delete D.daily[k];
   const days = [...new Set(mh.time.map(t => t.slice(0, 10)))];
   const num = (a, i) => (a && a[i] != null ? a[i] : null);
   days.forEach((iso, k) => {
@@ -275,30 +345,34 @@ function mergeLive(D, marine, fc, asof) {
   D.sstWeek = sst.length ? Math.round(sst.reduce((a, b) => a + b, 0) / sst.length * 10) / 10 : 13;
   D.asof = asof; D.firstDay = days[0];
 }
-async function liveLoad(D) {
-  const KEY = 'surf-pornichet-cache';
-  const u = LIVE_URLS();
+/* Remplit spot.data. Renvoie faux s'il n'y a ni réponse ni copie de moins de 24 h, ou aucune houle prévue à cet endroit. */
+async function liveLoad(spot) {
+  const KEY = `surf-cache-${spot.id}`, u = LIVE_URLS(spot);
+  const fill = (marine, fc, asof) => {
+    const D = { hourly: {}, daily: {}, stale: false };
+    mergeLive(D, marine, fc, asof);
+    if (!D.daily[asof.slice(0, 10)] && !D.daily[D.firstDay]) throw new Error('pas de houle');
+    return D;
+  };
   try {
     const [marine, fc] = await Promise.all([getJSON(u.marine), getJSON(u.fc)]);
     const asof = parisNow();
-    mergeLive(D, marine, fc, asof);
+    spot.data = fill(marine, fc, asof);
     try { localStorage.setItem(KEY, JSON.stringify({ marine, fc, asof })); } catch (_) {}
-    D.fetchedAt = Date.now();
     return true;
   } catch (err) {
     try {
       const c = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (c && c.asof && Date.now() - new Date(c.asof + ':00').getTime() < 24 * 3600 * 1000) { mergeLive(D, c.marine, c.fc, c.asof); D.stale = true; D.fetchedAt = Date.now(); return true; }
+      if (c && c.asof && Date.now() - new Date(c.asof + ':00').getTime() < 24 * 3600 * 1000) { spot.data = fill(c.marine, c.fc, c.asof); spot.data.stale = true; return true; }
     } catch (_) {}
     return false;
   }
 }
 
-function __main() {
-document.documentElement.lang = 'fr';
+/* Le spot affiché et ses prévisions. useSpot() les change ; tous les calculs ci-dessous lisent ces variables. */
+let SPOT = PORNICHET, D = null, ASOF_DATE = '', ASOF_H = 0;
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NB = '\u00A0';
-const SPOT = { lat: 47.26, lon: -2.34, swellIdeal: 258, offshore: 55 };
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const DAYS3 = ['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
@@ -307,8 +381,7 @@ const RANK = { go: 3, correct: 2, plat: 1, costaud: 0 };
 const fr = (n, d = 1) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const angdiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const el = id => document.getElementById(id);
-const ASOF_DATE = D.asof.slice(0, 10);
-const ASOF_H = +D.asof.slice(11, 13) + +D.asof.slice(14, 16) / 60;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const addDays = (iso, k) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10); };
 const longDate = d => `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -325,7 +398,7 @@ function classify(h, p, dir, wind, gust) {
   if (h > 1.0) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
-  if (angdiff(dir, SPOT.swellIdeal) > 30) { c = 'correct'; r.push('dir'); }
+  if (angdiff(dir, SPOT.swellIdeal) > SPOT.swellRange) { c = 'correct'; r.push('dir'); }
   return { c, r };
 }
 const PRIORITY = ['storm', 'big', 'flat', 'large', 'wind', 'period', 'dir', 'small'];
@@ -363,9 +436,9 @@ function sunTimes(date) {
   return { rise: (720 - 4 * (SPOT.lon + ha) - eq) / 60 + tz, set: (720 - 4 * (SPOT.lon - ha) - eq) / 60 + tz };
 }
 
-let sel = ASOF_DATE;
+let sel = '';
 /* Règle produit : quand le dernier créneau possible d'aujourd'hui est passé, le jour J disparaît de la semaine (on repart de demain). */
-let START = ASOF_DATE;
+let START = '';
 
 function buildDay(iso) {
   const date = new Date(iso + 'T12:00:00Z'), hr = iso <= addDays(START, 3) ? D.hourly[iso] : undefined, dl = D.daily[iso];
@@ -379,7 +452,7 @@ function buildDay(iso) {
       const cl = classify(hr.sh[h], hr.sp[h], hr.sd[h], hr.w[h], hr.g[h]);
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
-      const bonus = (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
+      const bonus = !SPOT.tide ? 0 : (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
       const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - 0.8) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
@@ -430,7 +503,7 @@ let days = [], sheets = {}, hour = null;
 function waveLevel(h, p, dir) {
   if (h < 0.3) return 'plat';
   if (h > 1.5) return 'costaud';
-  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= 30 ? 'go' : 'correct';
+  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
@@ -447,8 +520,19 @@ function showPhoto(c) {
   });
 }
 
-function buildDays() {
+/* Passe sur un spot et calcule sa semaine */
+function useSpot(s) {
+  SPOT = s; D = s.data;
+  ASOF_DATE = D.asof.slice(0, 10); ASOF_H = +D.asof.slice(11, 13) + +D.asof.slice(14, 16) / 60;
+  START = ASOF_DATE;
+  /* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
+  if (D.daily[ASOF_DATE] && buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
+  days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
+}
+const badge = () => `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
+
+function drawDays() {
   el('h-days').textContent = `Les ${days.length} prochains jours`;
   el('days').innerHTML = days.map((o, i) => {
     const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots;
@@ -481,7 +565,7 @@ function drawZones(o) {
   const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25);
   const ref = at ? `Prévision pour ${H}h.` : 'Maximum de la journée, estimation grossière.';
   const dir = at ? windDirWord(hr.wd[H], v.w) : '';
-  const off = angdiff(v.sd, SPOT.swellIdeal) > 30;
+  const off = angdiff(v.sd, SPOT.swellIdeal) > SPOT.swellRange;
   const list = [
     { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
       p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
@@ -493,7 +577,7 @@ function drawZones(o) {
         'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
     { t: 'Marée', b: at ? (at.slope >= 0 ? '↗' : '↘') : '–', s: at ? cap(tideWord(at)) : 'Pas encore connue',
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
-        'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.'] },
+        SPOT.tide ? 'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.' : 'La meilleure marée pour ce spot n\'est pas encore connue. Elle n\'entre donc pas dans le choix du créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
       p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
         `${v.w > 25 ? 'Avec ce vent fort, le conseil est monté d\'un cran. ' : ''}Température de l'eau prévue par Open-Meteo.`] }
@@ -538,11 +622,7 @@ function bindScrub(box, day) {
   ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => { drag = false; }));
 }
 
-function openSheet(t) {
-  el('sheet-t').textContent = t;
-  el('sheet-p').innerHTML = sheets[t].map(p => `<p>${fx(p)}</p>`).join('');
-  el('sheet').showModal();
-}
+const openSheet = t => sheet(t, sheets[t]);
 
 function bind() {
   const index = () => days.findIndex(d => d.iso === sel);
@@ -589,37 +669,354 @@ function seaPhrase() {
   if (a.sh < 0.3) return `Mer presque plate ${now}${trend}.`;
   return `${a.sh <= 1 ? 'Petite houle' : a.sh <= 1.5 ? 'Houle' : 'Grosse houle'} ${COMPASS[Math.round(a.wd / 45) % 8]} ${now}${trend}.`;
 }
-function drawHome() {
-  const o = days[nextDay()];
-  el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${el('badge').textContent}.` : ''}`;
-  el('tag').style = color(o.c);
-  el('tag').innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
-  el('tag').hidden = false;
+/* Les bannières s'affichent tout de suite, leur tag arrive avec les prévisions */
+let fresh = '';
+function drawBanners() {
+  el('banners').innerHTML = SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
+  fresh = '';
+}
+function drawHome(done = true) {
+  document.querySelectorAll('.ban').forEach(b => {
+    const s = SPOTS.find(x => x.id === b.dataset.spot), tag = b.querySelector('.tag');
+    if (!s.data) { tag.hidden = !done; tag.style = color('plat'); tag.textContent = 'Prévisions indisponibles'; return; }
+    useSpot(s);
+    const o = days[nextDay()];
+    tag.style = color(o.c);
+    tag.innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
+    tag.hidden = false;
+  });
+  const ref = SPOTS.find(s => s.data);
+  if (ref) { useSpot(ref); el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${badge()}.` : ''}`; } else if (done) {
+    el('sea').innerHTML = `${NO_DATA}<br>${RETRY}`;
+  }
 }
 
-/* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
-if (buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
-el('badge').textContent = `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
-buildDays();
-bind();
-drawHome();
-/* Le spot s'ouvre sur le jour annoncé par la bannière. Il doit être visible pour centrer la carte du jour. */
-onSpot = () => { pick(nextDay(), false); hintOnce(); };
-if (!el('spot').hidden) onSpot();
-
-}
-liveLoad(D).then(ok => {
-  if (!ok) {
-    const retry = '<button class="retry" type="button">Réessayer</button>';
-    document.getElementById('sum').innerHTML = '<h1 class="verdict long">Pas de données</h1><p class="why">Impossible de joindre Open‑Meteo pour le moment.</p>' + retry;
-    document.getElementById('sea').innerHTML = 'Impossible de joindre Open‑Meteo pour le moment.<br>' + retry;
-    document.querySelectorAll('.retry').forEach(b => { b.onclick = () => location.reload(); });
+/* ---------- Page d'un spot ---------- */
+const NO_DATA = 'Impossible de joindre Open\u2011Meteo pour le moment.', RETRY = '<button class="retry" type="button">Réessayer</button>';
+let loading = true;
+function openSpot(id) {
+  const s = SPOTS.find(x => x.id === id);
+  if (!s) { location.replace('#home'); return; }
+  el('spot-name').textContent = s.name;
+  el('remove').hidden = s === PORNICHET; el('remove').dataset.spot = s.id;
+  el('main').hidden = !s.data; el('badge').textContent = '';
+  if (!s.data) {
+    document.querySelectorAll('#photos img').forEach(i => i.classList.remove('on'));
+    el('sum').innerHTML = loading ? '<p class="why">Chargement des prévisions…</p>' : `<h1 class="verdict long">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
     return;
   }
-  document.getElementById('main').hidden = false;
-  __main();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - D.fetchedAt > 30 * 60000) location.reload(); });
-});
+  useSpot(s);
+  el('badge').textContent = badge();
+  drawDays();
+  /* Le spot s'ouvre sur le jour annoncé par sa bannière. Il doit être visible pour centrer la carte du jour. */
+  pick(nextDay(), false); hintOnce();
+}
+
+/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face).
+   Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
+const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face'];
+const TASK = ['search', 'place', 'face'];   // l'ajout d'un spot : plein écran, sans barre d'onglets
+const onShow = {};                          // ce que chaque écran fait en s'ouvrant
+let view = null, param = '', homeY = 0, move = '', depth = 0, pushed = false;   // depth : nombre d'écrans ouverts depuis l'accueil
+function show() {
+  const [name, arg = ''] = location.hash.slice(1).split('/');
+  const next = VIEWS.includes(name) ? name : 'home', p = decodeURIComponent(arg);
+  if (next === view && p === param) return;
+  if (view === 'home') homeY = scrollY;
+  /* la profondeur est notée dans l'historique : elle reste juste même après un geste retour */
+  if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
+  else { depth = pushed ? depth + 1 : 0; history.replaceState({ depth }, ''); }
+  pushed = false;
+  VIEWS.forEach(v => { el(v).hidden = v !== next; el(v).classList.remove('fwd', 'back'); });
+  if (move) el(next).classList.add(move);
+  move = '';
+  document.body.classList.toggle('task', TASK.includes(next));
+  document.querySelectorAll('.tabs a').forEach(a => {
+    if (a.dataset.t === (next === 'spot' ? 'home' : next)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  view = next; param = p;
+  scrollTo(0, next === 'home' ? homeY : 0);
+  if (onShow[next]) onShow[next](p);
+}
+function goTo(hash) { pushed = true; move = 'fwd'; location.hash = hash; }
+/* Revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
+function back(n = 1) { move = 'back'; if (depth >= n) history.go(-n); else location.hash = 'home'; }
+
+/* Ajouter un spot : chercher une plage (IGN) ou la placer sur la carte, puis confirmer la direction du large. */
+const IGN = 'https://data.geopf.fr';
+const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
+const RAD = Math.PI / 180;
+const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lon - b.lon) * 111.32 * Math.cos(a.lat * RAD));
+const one = v => Array.isArray(v) ? v[0] : v || '';
+const inFrance = p => p.lat > 41 && p.lat < 51.5 && p.lon > -5.7 && p.lon < 10;
+
+/* Vue aérienne carrée, centrée sur le point, de `m` mètres de côté */
+function aerial(p, m, px) {
+  const x = p.lon * 20037508.34 / 180, y = Math.log(Math.tan((90 + p.lat) * RAD / 2)) / Math.PI * 20037508.34, d = m / 2 / Math.cos(p.lat * RAD);
+  return `${IGN}/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:3857&BBOX=${[x - d, y - d, x + d, y + d].map(v => v.toFixed(1))}&WIDTH=${px}&HEIGHT=${px}&FORMAT=image/jpeg`;
+}
+
+/* ---------- Recherche ---------- */
+async function poi(q, category, near, limit) {
+  const u = new URLSearchParams({ index: 'poi', q, category, limit, autocomplete: 1 });
+  if (near) { u.set('lat', near.lat); u.set('lon', near.lon); }
+  return ((await getJSON(`${IGN}/geocodage/search?${u}`)).features || []).map(f => {
+    const [lon, lat] = f.geometry.coordinates, n = one(f.properties.name);
+    return { id: `${lat.toFixed(4)},${lon.toFixed(4)}`, name: n && cap(n), city: one(f.properties.city), lat: +lat.toFixed(5), lon: +lon.toFixed(5) };
+  }).filter(p => p.name && inFrance(p));
+}
+const beaches = async (q, near, limit) => (await poi(q, 'plage', near, limit)).filter(p => p.name !== 'Plage');
+const cities = {};
+async function cityOf(p) {
+  if (p.city) return p.city;
+  if (cities[p.id] === undefined) {
+    cities[p.id] = '';
+    for (const index of ['address', 'parcel']) {
+      try { const f = (await getJSON(`${IGN}/geocodage/reverse?index=${index}&limit=1&lat=${p.lat}&lon=${p.lon}`)).features; if (f && f[0] && f[0].properties.city) { cities[p.id] = one(f[0].properties.city); break; } } catch (_) {}
+    }
+  }
+  return cities[p.id];
+}
+let found = [], town = null, asked = 0, timer = 0;
+const shortName = n => n.replace(/^Plages? de la /i, 'La ').replace(/^Plages? des /i, 'Les ').replace(/^Plages? du /i, 'Le ').replace(/^Plages? de l['’]/i, 'L\'').replace(/^Plages? (de |d['’])?/i, '').replace(/^./, c => c.toUpperCase()).slice(0, 28);
+
+/* Une recherche par nom de plage, une par commune : « lacanau » n'est le nom d'aucune plage */
+async function search() {
+  const q = el('q').value.trim(), n = ++asked;
+  el('clr').hidden = !q;
+  if (q.length === 1 || q.length === 2) return;
+  const home = SPOTS[0];
+  try {
+    let list, title = '';
+    if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
+      const [named, towns] = await Promise.all([beaches(q, null, 10), poi(q, 'commune', null, 1)]);
+      town = towns.find(t => norm(t.name).startsWith(norm(q))) || null;
+      const around = town ? (await beaches('plage', town, 12)).filter(p => km(p, town) < 15) : [];
+      const start = p => norm(shortName(p.name)).startsWith(norm(q)) || norm(p.name).includes(norm(q));
+      list = [...named.filter(start).sort((x, y) => km(home, x) - km(home, y)), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
+    }
+    if (n !== asked) return;
+    found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
+  } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.'); } }
+}
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
+function drawResults(title, empty) {
+  el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none">${esc(empty)}</p>` : ''}${found.map((p, i) => {
+    const has = SPOTS.some(s => s.id === p.id);
+    return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEVRON}</button>`;
+  }).join('')}<button class="row map" type="button" id="tomap"><i>${PIN}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEVRON}</button>`;
+  el('res').scrollTop = 0;
+  /* la commune arrive après : l'IGN ne la donne pas avec la plage */
+  const list = found;
+  list.forEach(async (p, i) => {
+    const c = await cityOf(p), row = list === found && el('res').querySelector(`[data-i="${i}"] small`);
+    if (c && row) row.textContent = `${c}, ${SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)}`;
+  });
+}
+let pristine = true;
+onShow.search = () => { if (pristine) { pristine = false; search(); } };
+function startAdding() { el('q').value = ''; found = []; pristine = true; el('res').innerHTML = '<p class="none">Je cherche les plages…</p>'; goTo('search'); }
+
+/* ---------- Carte : Leaflet, chargé seulement ici ---------- */
+let map = null, leaflet = null;
+function loadLeaflet() {
+  leaflet = leaflet || new Promise((ok, ko) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'lib/leaflet.css';
+    const js = document.createElement('script'); js.src = 'lib/leaflet.js'; js.onload = ok; js.onerror = () => { leaflet = null; js.remove(); ko(); };
+    document.head.append(css, js);
+  });
+  return leaflet;
+}
+const tiles = (layer, format) => `${IGN}/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${format}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+onShow.place = async () => {
+  if (el('q').value && !el('nm').value) el('nm').value = cap(el('q').value.trim()).slice(0, 28);
+  hint(''); checkName();
+  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.'); return; }
+  if (view !== 'place') return;
+  if (!map) {
+    map = L.map('map', { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18 });
+    /* de loin le plan et ses noms, de près la photo aérienne */
+    L.tileLayer(tiles('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), { maxZoom: 13 }).addTo(map);
+    L.tileLayer(tiles('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), { minZoom: 14, maxZoom: 18 }).addTo(map);
+    map.on('movestart', () => { el('pan').classList.add('drag'); hint(''); });
+    map.on('moveend', () => el('pan').classList.remove('drag'));
+  }
+  map.invalidateSize();
+  const c = town || SPOTS[0];
+  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
+};
+const hint = t => { el('ph').textContent = t; };
+const checkName = () => { el('put').disabled = !el('nm').value.trim(); };
+
+/* ---------- Direction du large ---------- */
+/* On lit l'altitude de 72 points autour de la plage (IGN). Ceux au niveau de la mer donnent, en moyenne, la direction du large. */
+async function guessFacing(p) {
+  const pts = [300, 600, 1000].flatMap(r => Array.from({ length: 24 }, (_, k) => {
+    const a = k * 15 * RAD;
+    return { a, lat: p.lat + r * Math.cos(a) / 111320, lon: p.lon + r * Math.sin(a) / (111320 * Math.cos(p.lat * RAD)) };
+  }));
+  const list = k => pts.map(x => x[k].toFixed(5)).join('|');
+  const z = (await getJSON(`${IGN}/altimetrie/1.0/calcul/alti/rest/elevation.json?resource=ign_rge_alti_wld&delimiter=%7C&zonly=true&lon=${encodeURIComponent(list('lon'))}&lat=${encodeURIComponent(list('lat'))}`)).elevations;
+  if (!Array.isArray(z) || z.length !== pts.length) throw new Error('format');
+  const sea = pts.filter((_, i) => z[i] < 0.5), sum = f => sea.reduce((t, x) => t + f(x.a), 0);
+  return { share: sea.length / pts.length, facing: (Math.atan2(sum(Math.sin), sum(Math.cos)) / RAD + 360) % 360 };
+}
+let draft = null, ang = 0, turn = 0;
+const FROM = ['Du nord', 'Du nord-est', 'D\'est', 'Du sud-est', 'Du sud', 'Du sud-ouest', 'D\'ouest', 'Du nord-ouest'];
+const from = a => FROM[Math.round(((a % 360) + 360) % 360 / 45) % 8];
+function setAngle(a, auto) {
+  a = ((a % 360) + 360) % 360;
+  turn += ((a - turn) % 360 + 540) % 360 - 180;   // par le plus court chemin
+  ang = a;
+  const d = el('dial'), k = el('knob');
+  d.classList.toggle('auto', !!auto);
+  el('rot').style.transform = `rotate(${turn}deg)`;
+  k.style.transform = `rotate(${turn}deg) translateY(${-Math.min(118, d.clientHeight / 2 - 36)}px)`;
+  k.setAttribute('aria-valuenow', Math.round(a)); k.setAttribute('aria-valuetext', `Houle ${from(a).toLowerCase()}`);
+  if (el('f1').textContent !== from(a)) { el('f1').textContent = from(a); el('f2').textContent = from(a + 180); }
+}
+const FACE_OK = 'La flèche doit pointer vers le large. Je l\'ai déjà orientée, corrige-la si besoin.';
+function openFace(p) {
+  draft = p; goTo('face');
+}
+onShow.face = async () => {
+  if (!draft) { location.replace('#search'); return; }
+  const p = draft, d = el('dial');
+  el('fn').textContent = p.name; el('fm').textContent = ''; el('ok').disabled = false; el('ok').textContent = 'Ajouter ce spot';
+  el('air').src = aerial(p, 1500, 900);
+  el('ft').textContent = 'Je cherche où est la mer…';
+  turn = 225; setAngle(225); touched = false;
+  if (p.facing === undefined) { try { const g = await guessFacing(p); p.facing = g.share > 0.05 && g.share < 1 ? g.facing : null; } catch (_) { p.facing = null; } }
+  if (draft !== p || view !== 'face') return;
+  el('ft').textContent = p.facing === null ? 'Je n\'ai pas pu deviner : tourne la flèche vers le large.' : FACE_OK;
+  if (p.facing !== null && !touched) { d.offsetWidth; setAngle(p.facing, true); }
+};
+let touched = false;
+
+/* Le spot n'est ajouté que si Open-Meteo prévoit une houle à cet endroit */
+async function confirmSpot() {
+  const p = draft, facing = ang;
+  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; el('fm').textContent = '';
+  const probe = { id: p.id, lat: p.lat, lon: p.lon }, ok = await liveLoad(probe);
+  if (draft !== p || view !== 'face') return;
+  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; el('fm').textContent = 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.'; return; }
+  const { spot, saved } = addSpot({ ...p, facing, data: probe.data });
+  draft = null; el('nm').value = ''; fresh = spot.id;
+  drawBanners(); drawHome();
+  back(Math.max(depth, 1));
+  onShow.home = () => {
+    onShow.home = null;
+    const b = [...document.querySelectorAll('.ban')].pop();
+    b.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+    if (!saved) sheet('Spot non enregistré', ['Ton téléphone refuse d\'enregistrer le spot, par exemple en navigation privée. Il disparaîtra à la fermeture.']);
+  };
+}
+
+function bindAdd() {
+  el('add').onclick = startAdding;
+  el('q').oninput = () => { clearTimeout(timer); timer = setTimeout(search, 250); };
+  el('q').onkeydown = e => { if (e.key === 'Enter') el('q').blur(); };
+  el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };
+  el('res').onclick = e => {
+    const b = e.target.closest('.row'); if (!b) return;
+    if (b.id === 'tomap') { el('nm').value = ''; goTo('place'); return; }
+    const p = found[+b.dataset.i]; openFace({ id: p.id, name: shortName(p.name), lat: p.lat, lon: p.lon });
+  };
+  /* défiler les résultats range le clavier */
+  el('res').addEventListener('touchmove', () => el('q').blur(), { passive: true });
+  el('nm').oninput = checkName; el('nm').onkeydown = e => { if (e.key === 'Enter') el('nm').blur(); };
+  el('zin').onclick = () => map && map.zoomIn(); el('zout').onclick = () => map && map.zoomOut();
+  el('put').onclick = async () => {
+    if (!map) return;
+    const c = map.getCenter(), p = { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), name: el('nm').value.trim() };
+    p.id = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.'); return; }
+    el('put').disabled = true; hint('Je cherche où est la mer…');
+    let g = null; try { g = await guessFacing(p); } catch (_) {}
+    checkName(); if (view !== 'place') return;
+    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.'); return; }
+    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.'); return; }
+    hint(''); openFace({ ...p, facing: g ? g.facing : null });
+  };
+  const d = el('dial'); let on = false;
+  const set = e => { const r = d.getBoundingClientRect(); touched = true; setAngle(Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) / RAD); };
+  d.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; on = true; d.setPointerCapture(e.pointerId); set(e); });
+  d.addEventListener('pointermove', e => { if (on) set(e); });
+  ['pointerup', 'pointercancel'].forEach(t => d.addEventListener(t, () => { on = false; }));
+  el('knob').onkeydown = e => { const k = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (k) { e.preventDefault(); touched = true; setAngle(ang + k); } };
+  el('ok').onclick = confirmSpot;
+}
+
+/* Démarrage : l'écran d'ouverture reste devant tant que l'accueil n'est pas complet dessous. */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let loadedAt = 0;
+async function loadAll() {
+  loading = true;
+  await Promise.all(SPOTS.map(s => liveLoad(s)));
+  loading = false; loadedAt = Date.now();
+}
+/* Redessine ce qui est visible après un chargement */
+function redraw() { drawHome(); if (view === 'spot') openSpot(param); }
+
+function sheet(title, texts, action) {
+  el('sheet-t').textContent = title;
+  el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
+  el('sheet-do').hidden = !action;
+  if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { el('sheet').close(); action.run(); }; }
+  el('sheet').showModal();
+}
+
+/* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
+function bindPull() {
+  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return;
+  const home = el('home'), top = home.querySelector('.welcome'), GO = 70;
+  let y0 = null, pull = 0, busy = false;
+  const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); home.style.setProperty('--s', 1 - k); };
+  async function refresh() {
+    busy = true; home.classList.add('busy'); pull = 26; draw(); home.style.setProperty('--p', 1); home.style.setProperty('--s', 0);
+    el('sea').textContent = 'Je regarde la mer…';
+    await Promise.all([loadAll(), wait(1500)]);
+    busy = false; home.classList.remove('busy'); pull = 0; draw(); redraw();
+    const s = SPOTS.find(x => x.data); if (s && !s.data.stale) { useSpot(s); el('sea').textContent += ` ${badge()}.`; }
+  }
+  home.addEventListener('touchstart', e => { if (!busy && scrollY <= 0) y0 = e.touches[0].clientY; }, { passive: true });
+  home.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d <= 0) { if (pull) { pull = 0; draw(); } return; }
+    if (e.cancelable) e.preventDefault();
+    home.classList.add('pulling'); pull = 110 * (1 - Math.exp(-d / 130)); draw();
+  }, { passive: false });
+  const end = () => { if (y0 === null) return; y0 = null; home.classList.remove('pulling'); if (pull >= GO) refresh(); else { pull = 0; draw(); } };
+  home.addEventListener('touchend', end); home.addEventListener('touchcancel', end);
+}
+
+(async () => {
+  history.scrollRestoration = 'manual';
+  drawBanners(); bind(); bindAdd(); bindPull();
+  onShow.spot = openSpot;
+  el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`); };
+  /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
+  el('banners').addEventListener('animationend', e => e.target.classList.remove('new'));
+  document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => back(); });
+  document.addEventListener('click', e => { if (e.target.closest('.retry')) location.reload(); });
+  /* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
+  el('sheet').onclick = e => { if (e.target === el('sheet') || e.target.closest('#sheet-x')) el('sheet').close(); };
+  el('remove').onclick = () => {
+    const s = SPOTS.find(x => x.id === el('remove').dataset.spot);
+    sheet(`Retirer ${s.name} ?`, ['Le spot disparaît de ton accueil. Tu pourras l\'ajouter à nouveau.'], { label: 'Retirer ce spot', run: () => { removeSpot(s.id); drawBanners(); drawHome(); homeY = 0; back(); } });
+  };
+  addEventListener('hashchange', show); show();
+  const data = loadAll().then(redraw);
+  const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
+  /* un lever de soleil complet au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
+  await Promise.all([wait(REDUCED ? 500 : 1900), Promise.race([wait(6000), Promise.all([data, photos])])]);
+  el('splash').classList.add('off');
+  document.querySelector('meta[name="theme-color"]').content = '#22393d';
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
+})();
 
 </script>
 </body>

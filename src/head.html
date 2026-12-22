@@ -1,6 +1,6 @@
 <title>Surf Check</title>
 <style>
-/* Direction artistique : voir docs/DA.md. Une colonne mobile, 4 écrans dans la même page (#home, #spot, #sessions, #profil). */
+/* Direction artistique : voir docs/DA.md. Une colonne mobile, plusieurs écrans dans la même page (voir router.js). */
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
@@ -20,17 +20,34 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 
+/* Écran d'ouverture : l'icône en plein écran. L'accueil est déjà prêt dessous quand il s'efface */
+#splash { position: fixed; inset: 0; z-index: 20; background: #f4b04f; overflow: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+#splash svg { position: absolute; left: 50%; top: 44%; width: min(100%, 430px); transform: translate(-50%, -50%); overflow: visible; stroke: none; transition: transform .7s var(--ease); }
+#splash p { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff; font-size: 17px; opacity: 0; animation: say .4s 2.5s forwards; }
+#splash .sun { animation: rise 1.4s .25s cubic-bezier(.35, .1, .25, 1) both, bob 2.6s 1.65s ease-in-out infinite; }
+#splash .wave { transform-origin: 200px 512px; animation: sway 2.6s ease-in-out infinite; }
+#splash.off { opacity: 0; visibility: hidden; } #splash.off svg { transform: translate(-50%, -50%) scale(1.08); } #splash.off :is(.sun, .wave) { animation-play-state: paused; }
+@keyframes say { to { opacity: 1; } } @keyframes rise { from { transform: translateY(200px); } } @keyframes bob { 50% { transform: translateY(16px); } } @keyframes sway { 50% { transform: rotate(-2.5deg) scaleY(1.03); } }
+
+/* Actualiser en tirant l'accueil : la petite icône n'existe que pendant le geste et le chargement (--p : avancée de 0 à 1, --s : soleil caché) */
+.logo { position: absolute; z-index: 3; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); width: 56px; height: 56px; margin-left: -28px; border-radius: 13px; box-shadow: 0 2px 10px #0004; opacity: var(--p, 0); transform: scale(calc(.6 + var(--p, 0) * .4)); transition: transform .35s var(--ease), opacity .3s; pointer-events: none; }
+.logo svg { display: block; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; stroke: none; }
+.logo .sun { transform: translateY(calc(var(--s, 1) * 190px)); } .logo .wave { transform-origin: 200px 512px; }
+.welcome { transition: height .35s var(--ease); } .pulling .welcome, .pulling .logo { transition: none; }
+.busy .logo .sun { animation: dip 1.5s infinite; } .busy .logo .wave { animation: sway 1.5s ease-in-out infinite; }
+@keyframes dip { 0% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .8, .3); } 45% { transform: translateY(190px); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 90%, 100% { transform: none; } }
+
 /* Accueil */
 .photo { position: relative; overflow: hidden; background: #2f4b50; color: #fff; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0005, #0000 32%, #0000 42%, #000a); }
 .welcome { height: 290px; }
 .welcome img { transform: scale(-1.3, 1.3); transform-origin: 50% 100%; }
-.welcome > div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
+.welcome > div:not(.logo) { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
 .welcome h1 { font-size: 38px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
 .welcome p { font-size: 17px; line-height: 1.35; margin-top: 6px; text-wrap: balance; }
 .list { display: grid; gap: 12px; padding: 24px 16px 0; }
-.list h2 { font-size: 22px; }
+.list h2 { font-size: 22px; } #banners { display: grid; gap: 12px; }
 .ban { display: block; width: 100%; height: 164px; border-radius: 16px; transition: transform .16s; }
 .ban:active, .add:active { transform: scale(.97); }
 .ban .nm { position: absolute; z-index: 1; left: 16px; right: 16px; top: 14px; font-size: 30px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
@@ -42,6 +59,39 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .plain { padding: calc(56px + env(safe-area-inset-top, 0px)) 20px 0; }
 .plain h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
 .plain p { color: var(--muted); margin-top: 8px; }
+
+/* Ajouter un spot : trois écrans pleine hauteur, sans barre d'onglets */
+.task .page { padding-bottom: 0; } .task .tabs { display: none; }
+.step { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.bar1 { flex: none; display: flex; align-items: center; gap: 4px; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px 6px; }
+.bar1 button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .bar1 svg { width: 24px; height: 24px; } .bar1 b { font-size: 17px; }
+.ttl { font-size: 28px; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.find { flex: none; padding: 2px 16px 12px; }
+.field { display: flex; align-items: center; gap: 10px; height: 52px; margin-top: 14px; padding: 0 6px 0 14px; border-radius: 14px; background: var(--zone); }
+.field:focus-within { box-shadow: inset 0 0 0 2px var(--ink); } .field svg { flex: none; width: 22px; height: 22px; color: var(--muted); }
+input { font: inherit; color: var(--ink); border: 0; outline: 0; border-radius: 0; -webkit-appearance: none; appearance: none; } input:focus-visible { outline: none; } input::placeholder { color: var(--muted); opacity: 1; } input::-webkit-search-cancel-button { display: none; }
+.field input { flex: 1; height: 100%; padding: 0; background: none; font-size: 17px; } .field button { width: 44px; height: 44px; display: grid; place-items: center; }
+.res { flex: 1; overflow-y: auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); } .res h2 { font-size: 16px; letter-spacing: 0; margin: 8px 0 4px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row img, .row i { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--zone); } .row i { display: grid; place-items: center; } .row i svg { width: 24px; height: 24px; color: var(--ink); }
+.row span { flex: 1; } .row b { display: block; line-height: 1.25; } .row small { font-size: 14px; color: var(--muted); } .row svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.row:disabled { opacity: .5; cursor: default; } .row.map { border: 0; } .none { padding: 10px 0 6px; color: var(--muted); }
+.pan { position: relative; flex: 1; min-height: 160px; overflow: hidden; background: #33474d; } #map { position: absolute; inset: 0; z-index: 0; background: #33474d; font: inherit; }
+.pin { position: absolute; z-index: 1; left: 50%; top: 50%; width: 44px; height: 54px; margin: -52px 0 0 -22px; pointer-events: none; transition: transform .18s var(--ease); filter: drop-shadow(0 3px 5px #0008); }
+.pin svg { width: 44px; height: 54px; stroke: #fff; stroke-width: 1.5; fill: var(--ink); } .pin circle { fill: #fff; stroke: none; } .pan.drag .pin { transform: translateY(-9px); }
+.zoom { position: absolute; z-index: 1; right: 12px; top: 12px; display: grid; background: #fff; border-radius: 12px; box-shadow: 0 1px 6px #0004; } .zoom button { width: 44px; height: 44px; display: grid; place-items: center; } .zoom svg { width: 20px; height: 20px; }
+.credit { position: absolute; z-index: 1; left: 8px; bottom: 6px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 3px #000, 0 0 5px #000; pointer-events: none; }
+.ask { flex: none; padding: 0 16px 14px; } .ask p { color: var(--muted); margin-top: 6px; font-size: 15px; min-height: 42px; }
+.dial { position: relative; flex: 1; min-height: 180px; overflow: hidden; background: #33474d; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; container-type: size; }
+.dial > img { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh); height: max(100cqw, 100cqh); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
+.dial > svg { position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px; overflow: visible; stroke: none; pointer-events: none; } #rot { transform-origin: 160px 160px; }
+#knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 10px #0007; cursor: inherit; } #knob svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.auto #rot, .auto #knob { transition: transform .5s var(--ease); }
+.below { flex: none; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); } .below .cta { margin-top: 12px; }
+.name { display: block; font-size: 14px; color: var(--muted); } .name input { display: block; width: 100%; height: 50px; margin-top: 5px; padding: 0 14px; border-radius: 12px; background: var(--zone); font-size: 17px; } .name input:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.msg { font-size: 14px; color: var(--muted); margin-top: 10px; min-height: 20px; } #fm:empty { display: none; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .facts div { background: var(--zone); border-radius: 14px; padding: 11px 14px; font-size: 14px; line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: 3px; font-size: 17px; line-height: 1.25; color: var(--ink); }
+.ban.new { animation: born .6s .25s var(--ease) both; } @keyframes born { from { opacity: 0; transform: scale(.92) translateY(18px); } }
 
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
@@ -132,24 +182,28 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 .sheet::backdrop { background: #0007; }
 .sheet h2 { font-size: 24px; } .sheet p { margin-top: 10px; } .sheet p:first-child { font-weight: 700; }
 .cta { display: block; width: 100%; height: 52px; margin-top: 22px; border-radius: 12px; background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
+.cta:disabled { background: #c9cdca; color: #4c5351; cursor: default; }
+.cta.stop { background: var(--costaud); } .cta.stop + .cta { margin-top: 8px; background: var(--zone); color: var(--ink); }
+.drop { display: block; min-height: 48px; margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--costaud); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Chargement des prévisions"><svg viewBox="0 0 512 512" aria-hidden="true"><circle class="sun" cx="352" cy="262" r="62" fill="#fffaf0"/><path class="wave" d="M-1500 392H0C70 372 92 300 128 226C168 142 250 92 330 100C392 106 436 142 452 192C414 162 366 154 324 168C262 188 232 244 246 302C260 362 330 396 512 380H2000V3000H-1500Z" fill="#103f45"/></svg><p>Je regarde la mer…</p></div>
 <div class="page">
-<main id="home">
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
+<main id="home" hidden>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div class="logo" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f4b04f"/><circle class="sun" cx="352" cy="262" r="62" fill="#fffaf0"/><path class="wave" d="M-1500 392H0C70 372 92 300 128 226C168 142 250 92 330 100C392 106 436 142 452 192C414 162 366 154 324 168C262 188 232 244 246 302C260 362 330 396 512 380H2000V3000H-1500Z" fill="#103f45"/></svg></div><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
-    <button class="photo ban" id="open-spot" type="button"><img src="img/spot-pornichet.webp" alt=""><span class="nm">Pornichet</span><span class="tag" id="tag" hidden></span></button>
-    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Bientôt disponible</small></span></button>
+    <div id="banners"></div>
+    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Cherche une plage ou place-la sur la carte</small></span></button>
   </section>
   <p class="note">Prévisions Open-Meteo. Photos Pexels, qui ne montrent pas les spots eux-mêmes.</p>
 </main>
 <div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
-  <div class="top"><button class="ic" id="back" type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot">Pornichet</span><span class="badge" id="badge"></span></div>
+  <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
   <div class="sum" id="sum" aria-live="polite"><p class="why">Chargement des prévisions…</p></div>
 </header>
 <main id="main" hidden>
@@ -163,14 +217,31 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
     <p><b>Sécurité.</b> Le verdict ne couvre que l'état de la mer. Il ne remplace ni les drapeaux ni les sauveteurs, et il ne prévoit pas les courants.</p>
     <details>
       <summary>Sources et limites<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
-      <p>Houle, vent, marée, ciel, pluie, température de l'air et de l'eau : © Open-Meteo.com, licence CC BY 4.0. Le modèle marin est lu à environ 6 km au large du spot.</p>
+      <p>Houle, vent, marée, ciel, pluie, température de l'air et de l'eau : © Open-Meteo.com, licence CC BY 4.0. Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
       <p>Heures de Paris. Seuils de la version 1 prudents et génériques, à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
-      <p>Photos : Pexels. Elles illustrent le verdict et ne montrent pas Pornichet.</p>
+      <p>Photos : Pexels. Elles illustrent le verdict et ne montrent pas les spots. Plages, cartes et vues aériennes : © IGN.</p>
     </details>
+    <button class="drop" id="remove" type="button" hidden>Retirer ce spot</button>
   </footer>
 </main>
 </div>
+<main class="step" id="search" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="find"><h1 class="ttl">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></label></div>
+  <div class="res" id="res" aria-live="polite"></div>
+</main>
+<main class="step" id="place" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour à la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Déplace la carte sous le repère</b></div>
+  <div class="pan" id="pan"><div id="map" aria-label="Carte"></div><div class="pin"><svg viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg></div><div class="zoom"><button id="zin" type="button" aria-label="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><span class="credit">© IGN</span></div>
+  <div class="below"><label class="name">Nom du spot<input id="nm" maxlength="28" placeholder="Comme tu l'appelles" autocomplete="off" enterkeyhint="done"></label><p class="msg" id="ph" aria-live="polite"></p><button class="cta" id="put" type="button">Placer ici</button></div>
+</main>
+<main class="step" id="face" hidden>
+  <div class="bar1"><button type="button" data-back aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="fn"></b></div>
+  <div class="ask"><h1 class="ttl">Vers où regarde la plage ?</h1><p id="ft" aria-live="polite"></p></div>
+  <div class="dial" id="dial"><img id="air" alt=""><svg viewBox="0 0 320 320" aria-hidden="true"><g id="rot"><path d="M160 160L105.3 9.6A160 160 0 0 1 214.7 9.6z" fill="#fff" opacity=".28"/><path d="M160 152V72" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="160" r="8" fill="#fff"/></svg><button id="knob" type="button" role="slider" aria-label="Direction du large" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></button><span class="credit">© IGN</span></div>
+  <div class="below"><div class="facts" aria-live="polite"><div>Houle idéale<b id="f1"></b></div><div>Vent qui lisse la mer<b id="f2"></b></div></div><p class="msg" id="fm" aria-live="polite"></p><button class="cta" id="ok" type="button">Ajouter ce spot</button></div>
+</main>
 <main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
 <main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p></main>
 </div>
@@ -179,4 +250,4 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Profil</a>
 </div></nav>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>

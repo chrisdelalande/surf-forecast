@@ -25,6 +25,8 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 | `costaud.webp` | https://www.pexels.com/photo/19262891/ |
 | `accueil.webp` | https://www.pexels.com/photo/36913648/ |
 | `spot-pornichet.webp` | https://www.pexels.com/photo/33405063/ |
+| `spot-rochers.webp` (spots ajoutés) | https://www.pexels.com/photo/36423658/ |
+| `spot-large.webp` (spots ajoutés) | https://www.pexels.com/photo/4611988/ |
 
 Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution facultative).
 
@@ -81,9 +83,21 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas. Sessions et Profil sont des emplacements vides pour l'instant.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 
-## Prévu ensuite
+## Écran d'ouverture
 
-- **Ajouter un spot** : recherche d'une plage, puis retrait possible depuis la page du spot (favori).
+- L'icône devient l'écran : fond ocre, vague sur toute la largeur, soleil qui se lève. L'accueil se prépare dessous et apparaît en fondu, complet, sans clignotement.
+- Durée : un lever de soleil complet (1,9 s) au minimum, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 2,5 s.
+- Pas de loader entre deux écrans, ni sur la page d'un spot.
+- Sur l'accueil, l'icône n'apparaît que lorsqu'on tire la page pour actualiser (mode appli uniquement).
+- `img/ouverture-*.png` : même image, affichée par iOS avant la page. Une par taille d'écran, à compléter si le téléphone change.
+
+## Ajouter un spot
+
+1. **Chercher** : les plages proches d'abord, avec leur vue aérienne. Le nom d'une plage ou d'une commune fonctionne.
+2. **Ou placer sur la carte** : on déplace la carte sous un repère fixe. Plan de loin, photo aérienne de près.
+3. **Orienter** : « Vers où regarde la plage ? ». La flèche est déjà tournée vers le large, on confirme ou on corrige.
+
+Un spot ajouté se retire en bas de sa page. Pornichet ne se retire pas.
 
 ## À éviter
 

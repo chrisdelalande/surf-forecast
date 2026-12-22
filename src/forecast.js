@@ -1,8 +1,7 @@
-const D = __DATA__;
-document.documentElement.lang = 'fr';
+/* Le spot affiché et ses prévisions. useSpot() les change ; tous les calculs ci-dessous lisent ces variables. */
+let SPOT = PORNICHET, D = null, ASOF_DATE = '', ASOF_H = 0;
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NB = '\u00A0';
-const SPOT = { lat: 47.26, lon: -2.34, swellIdeal: 258, offshore: 55 };
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const DAYS3 = ['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
@@ -11,8 +10,7 @@ const RANK = { go: 3, correct: 2, plat: 1, costaud: 0 };
 const fr = (n, d = 1) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const angdiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const el = id => document.getElementById(id);
-const ASOF_DATE = D.asof.slice(0, 10);
-const ASOF_H = +D.asof.slice(11, 13) + +D.asof.slice(14, 16) / 60;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const addDays = (iso, k) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10); };
 const longDate = d => `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -29,7 +27,7 @@ function classify(h, p, dir, wind, gust) {
   if (h > 1.0) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
-  if (angdiff(dir, SPOT.swellIdeal) > 30) { c = 'correct'; r.push('dir'); }
+  if (angdiff(dir, SPOT.swellIdeal) > SPOT.swellRange) { c = 'correct'; r.push('dir'); }
   return { c, r };
 }
 const PRIORITY = ['storm', 'big', 'flat', 'large', 'wind', 'period', 'dir', 'small'];
@@ -67,9 +65,9 @@ function sunTimes(date) {
   return { rise: (720 - 4 * (SPOT.lon + ha) - eq) / 60 + tz, set: (720 - 4 * (SPOT.lon - ha) - eq) / 60 + tz };
 }
 
-let sel = ASOF_DATE;
+let sel = '';
 /* Règle produit : quand le dernier créneau possible d'aujourd'hui est passé, le jour J disparaît de la semaine (on repart de demain). */
-let START = ASOF_DATE;
+let START = '';
 
 function buildDay(iso) {
   const date = new Date(iso + 'T12:00:00Z'), hr = iso <= addDays(START, 3) ? D.hourly[iso] : undefined, dl = D.daily[iso];
@@ -83,7 +81,7 @@ function buildDay(iso) {
       const cl = classify(hr.sh[h], hr.sp[h], hr.sd[h], hr.w[h], hr.g[h]);
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
-      const bonus = (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
+      const bonus = !SPOT.tide ? 0 : (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
       const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - 0.8) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
@@ -134,7 +132,7 @@ let days = [], sheets = {}, hour = null;
 function waveLevel(h, p, dir) {
   if (h < 0.3) return 'plat';
   if (h > 1.5) return 'costaud';
-  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= 30 ? 'go' : 'correct';
+  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
@@ -151,8 +149,19 @@ function showPhoto(c) {
   });
 }
 
-function buildDays() {
+/* Passe sur un spot et calcule sa semaine */
+function useSpot(s) {
+  SPOT = s; D = s.data;
+  ASOF_DATE = D.asof.slice(0, 10); ASOF_H = +D.asof.slice(11, 13) + +D.asof.slice(14, 16) / 60;
+  START = ASOF_DATE;
+  /* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
+  if (D.daily[ASOF_DATE] && buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
+  days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
+}
+const badge = () => `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
+
+function drawDays() {
   el('h-days').textContent = `Les ${days.length} prochains jours`;
   el('days').innerHTML = days.map((o, i) => {
     const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots;
@@ -185,7 +194,7 @@ function drawZones(o) {
   const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25);
   const ref = at ? `Prévision pour ${H}h.` : 'Maximum de la journée, estimation grossière.';
   const dir = at ? windDirWord(hr.wd[H], v.w) : '';
-  const off = angdiff(v.sd, SPOT.swellIdeal) > 30;
+  const off = angdiff(v.sd, SPOT.swellIdeal) > SPOT.swellRange;
   const list = [
     { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
       p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
@@ -197,7 +206,7 @@ function drawZones(o) {
         'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
     { t: 'Marée', b: at ? (at.slope >= 0 ? '↗' : '↘') : '–', s: at ? cap(tideWord(at)) : 'Pas encore connue',
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
-        'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.'] },
+        SPOT.tide ? 'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.' : 'La meilleure marée pour ce spot n\'est pas encore connue. Elle n\'entre donc pas dans le choix du créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
       p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
         `${v.w > 25 ? 'Avec ce vent fort, le conseil est monté d\'un cran. ' : ''}Température de l'eau prévue par Open-Meteo.`] }
@@ -242,11 +251,7 @@ function bindScrub(box, day) {
   ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => { drag = false; }));
 }
 
-function openSheet(t) {
-  el('sheet-t').textContent = t;
-  el('sheet-p').innerHTML = sheets[t].map(p => `<p>${fx(p)}</p>`).join('');
-  el('sheet').showModal();
-}
+const openSheet = t => sheet(t, sheets[t]);
 
 function bind() {
   const index = () => days.findIndex(d => d.iso === sel);
@@ -293,20 +298,45 @@ function seaPhrase() {
   if (a.sh < 0.3) return `Mer presque plate ${now}${trend}.`;
   return `${a.sh <= 1 ? 'Petite houle' : a.sh <= 1.5 ? 'Houle' : 'Grosse houle'} ${COMPASS[Math.round(a.wd / 45) % 8]} ${now}${trend}.`;
 }
-function drawHome() {
-  const o = days[nextDay()];
-  el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${el('badge').textContent}.` : ''}`;
-  el('tag').style = color(o.c);
-  el('tag').innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
-  el('tag').hidden = false;
+/* Les bannières s'affichent tout de suite, leur tag arrive avec les prévisions */
+let fresh = '';
+function drawBanners() {
+  el('banners').innerHTML = SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
+  fresh = '';
+}
+function drawHome(done = true) {
+  document.querySelectorAll('.ban').forEach(b => {
+    const s = SPOTS.find(x => x.id === b.dataset.spot), tag = b.querySelector('.tag');
+    if (!s.data) { tag.hidden = !done; tag.style = color('plat'); tag.textContent = 'Prévisions indisponibles'; return; }
+    useSpot(s);
+    const o = days[nextDay()];
+    tag.style = color(o.c);
+    tag.innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
+    tag.hidden = false;
+  });
+  const ref = SPOTS.find(s => s.data);
+  if (ref) { useSpot(ref); el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${badge()}.` : ''}`; } else if (done) {
+    el('sea').innerHTML = `${NO_DATA}<br>${RETRY}`;
+  }
 }
 
-/* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
-if (buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
-el('badge').textContent = `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
-buildDays();
-bind();
-drawHome();
-/* Le spot s'ouvre sur le jour annoncé par la bannière. Il doit être visible pour centrer la carte du jour. */
-onSpot = () => { pick(nextDay(), false); hintOnce(); };
-if (!el('spot').hidden) onSpot();
+/* ---------- Page d'un spot ---------- */
+const NO_DATA = 'Impossible de joindre Open\u2011Meteo pour le moment.', RETRY = '<button class="retry" type="button">Réessayer</button>';
+let loading = true;
+function openSpot(id) {
+  const s = SPOTS.find(x => x.id === id);
+  if (!s) { location.replace('#home'); return; }
+  el('spot-name').textContent = s.name;
+  el('remove').hidden = s === PORNICHET; el('remove').dataset.spot = s.id;
+  el('main').hidden = !s.data; el('badge').textContent = '';
+  if (!s.data) {
+    document.querySelectorAll('#photos img').forEach(i => i.classList.remove('on'));
+    el('sum').innerHTML = loading ? '<p class="why">Chargement des prévisions…</p>' : `<h1 class="verdict long">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
+    return;
+  }
+  useSpot(s);
+  el('badge').textContent = badge();
+  drawDays();
+  /* Le spot s'ouvre sur le jour annoncé par sa bannière. Il doit être visible pour centrer la carte du jour. */
+  pick(nextDay(), false); hintOnce();
+}
