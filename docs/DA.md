@@ -57,7 +57,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 - **Slider des jours** : cartes de 88 × 120 px. La dernière carte visible est coupée au bord pour montrer que la bande glisse, et la bande bouge une fois à la première visite. Au clic, le jour se centre et prend la couleur du verdict. Pas de verdict écrit : la couleur et la barre suffisent (il reste dans le libellé pour les lecteurs d'écran). Les jours en tendance ont un contour au lieu d'un fond.
 - **Indicateurs** : grille de 2 colonnes, coins de 14 px, sans ombre ni bordure.
-- **Heure par heure** : une barre par heure, le meilleur créneau en couleur. Au clic, la ligne du dessus détaille l'heure.
+- **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement.
 - **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap.
 - **Animations** : 200 à 400 ms, coupées si le téléphone demande moins d'animations.
 
