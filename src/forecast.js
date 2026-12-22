@@ -187,6 +187,19 @@ function pick(i, smooth = true) {
   drawZones(o); drawHours(o); centerDay(i, smooth);
 }
 
+/* La marée du jour, de 6h à 22h : la courbe est la hauteur d'eau heure par heure, le point est le créneau conseillé */
+function tideArt(hr, H) {
+  const A = 6, B = 22, W = 150, T = 5, L = 34, t = hr.t.slice(A, B + 1), lo = Math.min(...t), hi = Math.max(...t);
+  const p = t.map((v, i) => [i / (B - A) * W, L - (v - lo) / (hi - lo || 1) * (L - T)]), n = x => x.toFixed(1);
+  let d = `M${n(p[0][0])} ${n(p[0][1])}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)];
+    d += `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (e[0] - b[0]) / 6)} ${n(c[1] - (e[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
+  }
+  const m = p[Math.max(0, Math.min(p.length - 1, H - A))];
+  return `<svg class="tide" viewBox="0 0 ${W} 40" aria-hidden="true"><path class="sea" d="${d}V40H0Z"/><path class="ln" d="${d}"/><path class="now" d="M${n(m[0])} ${n(m[1])}V40"/><circle cx="${n(m[0])}" cy="${n(m[1])}" r="6"/></svg>`;
+}
+
 /* Indicateurs : le chiffre clé sur la page, l'explication dans la feuille ouverte au clic */
 function drawZones(o) {
   const H = o.best ? o.best.h : null, hr = o.hr, dl = o.dl, at = o.best;
@@ -204,7 +217,7 @@ function drawZones(o) {
       p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
         'Un vent qui vient de la terre lisse la surface. Un vent qui vient de la mer la hache.',
         'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
-    { t: 'Marée', b: at ? (at.slope >= 0 ? '↗' : '↘') : '–', s: at ? cap(tideWord(at)) : 'Pas encore connue',
+    { t: 'Marée', b: '–', art: at ? tideArt(hr, H) : '', s: at ? cap(tideWord(at)) : 'Pas encore connue',
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
         SPOT.tide ? 'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.' : 'La meilleure marée pour ce spot n\'est pas encore connue. Elle n\'entre donc pas dans le choix du créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
@@ -214,7 +227,7 @@ function drawZones(o) {
   const rain = at ? hr.pr[H] + (hr.pr[H + 1] || 0) : dl.pr;
   const sky = at ? `${skyWord(hr.cl[H])}, ${fr(hr.tmp[H], 0)}°, ${rainWord(rain)}` : `${cap(rainWord(rain))}, ${fr(dl.tx, 0)}° au plus chaud`;
   sheets = Object.fromEntries(list.map(z => [z.t, z.p]));
-  el('zones').innerHTML = list.map((z, i) => `<button type="button" class="zone in" data-sheet="${z.t}" style="--i:${i}${z.c ? `;${color(z.c)}` : ''}"><span class="l">${z.c ? '<i class="dot"></i>' : ''}${z.t}${CHEV}</span><span class="big">${z.b}${z.u ? `<small>${z.u}</small>` : ''}</span><span class="s">${fx(z.s)}</span></button>`).join('')
+  el('zones').innerHTML = list.map((z, i) => `<button type="button" class="zone in" data-sheet="${z.t}" style="--i:${i}${z.c ? `;${color(z.c)}` : ''}"><span class="l">${z.c ? '<i class="dot"></i>' : ''}${z.t}${CHEV}</span>${z.art || `<span class="big">${z.b}${z.u ? `<small>${z.u}</small>` : ''}</span>`}<span class="s">${fx(z.s)}</span></button>`).join('')
     + `<p class="sky in" style="--i:4"><b>Météo</b><span>${sky}</span></p>`;
 }
 
@@ -301,7 +314,7 @@ function seaPhrase() {
 /* Les bannières s'affichent tout de suite, leur tag arrive avec les prévisions */
 let fresh = '';
 function drawBanners() {
-  el('banners').innerHTML = SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
+  el('banners').innerHTML = SPOTS.map((s, k) => `<button class="photo ban${s.id === fresh ? ' new' : ''}" style="--k:${Math.min(k, 2)}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
   fresh = '';
 }
 function drawHome(done = true) {

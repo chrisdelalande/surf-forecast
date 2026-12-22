@@ -10,6 +10,7 @@
 | `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
 | `router.js` | Navigation entre les écrans |
 | `add.js` | Ajout d'un spot : recherche, carte, direction du large |
+| `wave.js` | La vague de l'écran d'ouverture |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
 
