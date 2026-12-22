@@ -1,0 +1,72 @@
+# Direction artistique
+
+Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
+
+## Principes
+
+1. **Le verdict d'abord.** Un mot (Go, Correct, Plat, Trop costaud), en très grand, sur la photo. Jamais de note chiffrée tant que le calcul n'est pas calibré sur de vraies sessions.
+2. **Pour Chris, pas pour tout le monde.** Les textes parlent de « ton niveau » et du spot, jamais de conditions générales.
+3. **L'essentiel sans scroller.** Photo et verdict sur un tiers de l'écran. Les jours et les premiers chiffres tiennent dans le reste.
+4. **Le détail au clic.** Un indicateur montre un chiffre. L'explication s'ouvre dans une feuille en bas de l'écran.
+5. **Les codes d'une app mobile.** Une colonne, des cibles d'au moins 44 px de haut, des gestes, des transitions courtes.
+
+## Photos
+
+- De vraies photos de surf, libres de droits. Pas de dessin ni d'illustration.
+- La photo dépend du verdict : `img/go.webp`, `correct.webp`, `plat.webp`, `costaud.webp`.
+- Un dégradé sombre en haut et en bas garde le texte blanc lisible. Le sujet reste visible entre les deux.
+- Format WebP, environ 1000 px de large, moins de 200 Ko. Une photo se charge à son premier affichage.
+
+| Fichier | Source |
+|---|---|
+| `go.webp` | https://www.pexels.com/photo/5007367/ |
+| `correct.webp` | https://www.pexels.com/photo/2959611/ |
+| `plat.webp` | https://www.pexels.com/photo/3560452/ |
+| `costaud.webp` | https://www.pexels.com/photo/19262891/ |
+
+Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution facultative).
+
+## Typographie
+
+`"Helvetica Neue", Helvetica, Roboto, Arial, sans-serif`. Ces polices sont déjà sur les appareils : rien à télécharger.
+
+| Usage | Taille | Graisse |
+|---|---|---|
+| Verdict | 60 px (48 px pour « Trop costaud ») | 700 |
+| Chiffre clé | 32 px | 700 |
+| Titre de section | 20 px | 700 |
+| Texte | 16 px | 400 |
+| Détail | 14 px, jamais sous 13 px | 400 |
+
+Casse normale partout : pas de petits labels en majuscules espacées.
+
+## Couleurs
+
+Fond blanc, zones gris clair `#f2f3f1`, texte `#111413`, texte secondaire `#5d6462`. **La couleur est réservée au verdict** :
+
+| Verdict | Couleur |
+|---|---|
+| Go | `#1c7f49` |
+| Correct | `#a85f00` |
+| Plat | `#626c70` |
+| Trop costaud | `#c0311f` |
+
+La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée et l'eau n'ont pas de pastille, car elles ne changent pas le verdict.
+
+## Composants
+
+- **Slider des jours** : cartes de 88 × 120 px. La dernière carte visible est coupée au bord pour montrer que la bande glisse, et la bande bouge une fois à la première visite. Au clic, le jour se centre et prend la couleur du verdict. Pas de verdict écrit : la couleur et la barre suffisent (il reste dans le libellé pour les lecteurs d'écran). Les jours en tendance ont un contour au lieu d'un fond.
+- **Indicateurs** : grille de 2 colonnes, coins de 14 px, sans ombre ni bordure.
+- **Heure par heure** : une barre par heure, le meilleur créneau en couleur. Au clic, la ligne du dessus détaille l'heure.
+- **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap.
+- **Animations** : 200 à 400 ms, coupées si le téléphone demande moins d'animations.
+
+## Prévu avec le multi-spots
+
+- **Accueil** : photo générique, « Hello Chris » et une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot avec un tag (verdict et heure), puis « Ajouter un spot ».
+- **Page d'un spot** : la page actuelle, avec un bouton retour et un favori.
+- **Barre d'onglets** : Spots, Sessions, Profil.
+
+## À éviter
+
+Cartes en verre flouté, dégradés décoratifs, bleu nuit avec accent cyan, pilules partout, icône devant chaque label, emojis.

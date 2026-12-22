@@ -5,12 +5,8 @@ const NB = '\u00A0';
 const SPOT = { lat: 47.26, lon: -2.34, swellIdeal: 258, offshore: 55 };
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-const DAYS3 = ['dim','lun','mar','mer','jeu','ven','sam'];
-const LABEL = { go: 'Go', correct: 'Correct', plat: 'Oublie\u00A0!', costaud: 'Oublie\u00A0!' };
-const SUB = { plat: 'Trop plat', costaud: 'Trop costaud' };
-const SHORT = { go: 'Go', correct: 'Correct', plat: 'Trop plat', costaud: 'Trop costaud' };
-const CELL = { go: 'Go', correct: 'Correct', plat: 'Oublie', costaud: 'Oublie' };
-const _unusedStar = '<svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.4L12 17.8 5.4 21.9l1.8-7.4L1.5 9.6 9 9z"/></svg>';
+const DAYS3 = ['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
+const LABEL = { go: 'Go', correct: 'Correct', plat: 'Plat', costaud: 'Trop costaud' };
 const RANK = { go: 3, correct: 2, plat: 1, costaud: 0 };
 const fr = (n, d = 1) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const angdiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -48,7 +44,7 @@ const REASON = {
   small: 'Vagues toutes petites : tu en prendras quelques-unes, sans plus.'
 };
 function reasonText(c, r, wind) {
-  if (c === 'go') return wind > 15 ? 'Vagues propres et bien orientées, vent modéré : de bonnes conditions pour ton niveau.' : 'Vagues propres et bien orientées, vent faible : de bonnes conditions pour ton niveau.';
+  if (c === 'go') return `Bonne taille pour ton niveau, vent ${wind > 15 ? 'modéré' : 'faible'}.`;
   const k = PRIORITY.find(x => r.includes(x));
   return REASON[k] || '';
 }
@@ -70,21 +66,20 @@ function sunTimes(date) {
   const tz = parisOffset(date);
   return { rise: (720 - 4 * (SPOT.lon + ha) - eq) / 60 + tz, set: (720 - 4 * (SPOT.lon - ha) - eq) / 60 + tz };
 }
-const hhmm = x => { const h = Math.floor(x), m = Math.round((x - h) * 60); return `${h}h${String(m).padStart(2, '0')}`; };
 
-let state = { mode: 'week', session: 2, sel: ASOF_DATE, water: 15 };
+let sel = ASOF_DATE;
 /* Règle produit : quand le dernier créneau possible d'aujourd'hui est passé, le jour J disparaît de la semaine (on repart de demain). */
 let START = ASOF_DATE;
 
 function buildDay(iso) {
-  const date = new Date(iso + 'T12:00:00Z'), hr = (state.mode !== 'week' || iso <= addDays(START, 3)) ? D.hourly[iso] : undefined, dl = D.daily[iso];
+  const date = new Date(iso + 'T12:00:00Z'), hr = iso <= addDays(START, 3) ? D.hourly[iso] : undefined, dl = D.daily[iso];
   const o = { iso, date, weekend: [0, 6].includes(date.getUTCDay()), sun: sunTimes(date), dl };
   if (hr) {
     const min = Math.min(...hr.t), max = Math.max(...hr.t);
     const first = Math.max(7, Math.ceil(o.sun.rise - 0.25));
     const slots = [];
     for (let h = first; h <= 19 && h + 1 <= o.sun.set; h++) {
-      if (iso === ASOF_DATE && state.mode === 'week' && h < ASOF_H) continue;
+      if (iso === ASOF_DATE && h < ASOF_H) continue;
       const cl = classify(hr.sh[h], hr.sp[h], hr.sd[h], hr.w[h], hr.g[h]);
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
@@ -105,14 +100,6 @@ function buildDay(iso) {
   return o;
 }
 
-const ICON = {
-  'Vagues': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/><path d="M2 15c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/><path d="M2 21c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/></svg>',
-  'Vent': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
-  'Marée': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14"/><path d="M3 14l4 4 4-4"/><path d="M17 20V6"/><path d="M13 10l4-4 4 4"/></svg>',
-  'Météo': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17.5 10 3.5 3.5 0 0 1 17 19z"/></svg>',
-  'Eau et tenue': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v8"/></svg>'
-};
-function sizeWord(h) { return h < 0.3 ? 'presque plates' : h < 0.5 ? 'toutes petites' : h <= 1.0 ? 'petites, faciles' : h <= 1.5 ? 'costaudes pour un débutant' : 'grosses'; }
 function periodWord(p) { return p >= 9 ? 'bien formées, bien espacées' : p >= 8 ? 'correctement espacées' : 'rapprochées, désordonnées'; }
 function windWord(v) { return v < 5 ? 'quasi nul' : v <= 15 ? 'faible' : v <= 25 ? 'modéré' : v <= 35 ? 'fort' : 'très fort'; }
 function windDirWord(deg, v) { if (v < 5) return ''; const d = angdiff(deg, SPOT.offshore); return d <= 45 ? 'vient de la terre : surface lisse' : d <= 110 ? 'vient de côté' : 'vient de la mer : surface hachée'; }
@@ -135,232 +122,148 @@ function gear(water, windy) {
   return { rec, acc, cmp };
 }
 
-function weekStart() { return state.mode === 'week' ? START : D.sessions[state.session].date; }
-function relLabel(iso) { return state.mode !== 'week' ? '' : iso === ASOF_DATE ? "Aujourd'hui · " : iso === addDays(ASOF_DATE, 1) ? 'Demain · ' : ''; }
+/* ---------- Rendu ---------- */
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const color = c => `--c:var(--${c})`;
+const slotEnd = o => Math.min(o.best.h + 2, Math.floor(o.sun.set), 20);
+const surfable = o => o.best && (o.c === 'go' || o.c === 'correct');
+let days = [], sheets = {}, hour = null;
 
-function render(ropt = {}) {
-  const ae = document.activeElement;
-  const focusWeek = el('week').contains(ae), focusWater = ae && ae.id === 'water';
-  const o = buildDay(state.sel);
-  const hero = el('hero');
-  hero.dataset.v = o.c;
-  const rel = relLabel(state.sel).replace(' · ', '');
-  const dEl = el('date');
-  if (state.mode === 'week') { dEl.textContent = rel; dEl.hidden = !rel; } else { dEl.textContent = cap(longDate(o.date)); dEl.hidden = false; }
-  el('srdate').textContent = `Verdict pour ${longDate(o.date)} : `;
-  el('badge').textContent = state.mode === 'week' ? `Prévisions Open-Meteo · ${D.asof.slice(8, 10).replace(/^0/, '')} nov. ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}` : 'Rejeu · données réelles';
-  el('verdict').textContent = LABEL[o.c];
-  const sub = el('vsub'); sub.hidden = !SUB[o.c]; sub.textContent = SUB[o.c] || '';
+/* Couleur d'un indicateur : mêmes seuils que classify(), pour ne jamais contredire le verdict */
+function waveLevel(h, p, dir) {
+  if (h < 0.3) return 'plat';
+  if (h > 1.5) return 'costaud';
+  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= 30 ? 'go' : 'correct';
+}
+function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
-  const slotEl = el('slot');
-  let wind = 0, refH = null, whenTxt = 'maximum du jour', sceneSize, scenePeriod;
-  slotEl.hidden = false;
-  const todayLeft = state.mode === 'week' && state.sel === ASOF_DATE;
-  if (o.best) {
-    const s = o.best.h, e = Math.min(s + 2, Math.floor(o.sun.set), 20);
-    slotEl.innerHTML = `<span>${todayLeft ? 'Meilleur créneau restant' : 'Meilleur créneau'}</span><b class="num">${s}h${NB}–${NB}${e}h</b>`;
-    wind = o.hr.w[s]; refH = s; whenTxt = `${s}h – ${e}h`; sceneSize = o.hr.sh[s]; scenePeriod = o.hr.sp[s];
-  } else {
-    slotEl.innerHTML = o.over ? '<span>Journée terminée.</span><button class="chip" id="nextBtn" type="button">Voir demain →</button>' : '';
-    slotEl.hidden = !o.over;
-    wind = o.dl.wm; sceneSize = o.dl.sh; scenePeriod = o.dl.sp;
-  }
-  if (o.best && (o.c === 'costaud' || o.c === 'plat')) slotEl.hidden = true;
-  el('reason').textContent = fx(reasonText(o.c, o.r, wind));
-  const nb = el('nextBtn'); if (nb) nb.onclick = () => { state.sel = addDays(ASOF_DATE, 1); render(); };
-  el('live').textContent = `${longDate(o.date)} : ${SHORT[o.c]}${o.best ? `, créneau ${o.best.h}h à ${Math.min(o.best.h + 2, Math.floor(o.sun.set), 20)}h` : ''}. ${el('reason').textContent}`;
-  if (!REDUCED && ropt.animate !== false) ['swap1', 'slot', 'reason'].forEach((id, i) => el(id).animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 40, easing: 'ease-out', fill: 'backwards' }));
-  el('when').textContent = whenTxt;
-  drawScene(o.c, sceneSize, scenePeriod);
+function dayName(o) {
+  const n = o.iso === ASOF_DATE ? 'Aujourd\'hui' : o.iso === addDays(ASOF_DATE, 1) ? 'Demain' : cap(DAYS[o.date.getUTCDay()]);
+  return n;
+}
 
-  /* retour + rejeux */
-  el('backBtn').hidden = state.mode !== 'sess';
-  el('backBtn').onclick = () => { state.mode = 'week'; pickDefault(); render(); el('h1').focus({ preventScroll: true }); };
-  const rp = el('rchips'); rp.innerHTML = '';
-  D.sessions.forEach((s, i) => {
-    const d = new Date(s.date + 'T12:00:00Z');
-    const b = document.createElement('button');
-    b.className = 'chip light'; b.type = 'button';
-    b.setAttribute('aria-pressed', String(state.mode === 'sess' && state.session === i));
-    b.textContent = `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')} · ${s.feel.replace(/[«»]/g, '').trim()}`;
-    b.onclick = () => { state.mode = 'sess'; state.session = i; state.sel = s.date; render(); window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); el('h1').focus({ preventScroll: true }); };
-    rp.appendChild(b);
+/* La photo suit le verdict. Chaque image n'est téléchargée qu'à son premier affichage. */
+function showPhoto(c) {
+  document.querySelectorAll('#photos img').forEach(i => {
+    if (i.dataset.v === c && !i.src) i.src = `img/${c}.webp`;
+    i.classList.toggle('on', i.dataset.v === c);
   });
+}
 
-  /* encart session */
-  const sb = el('sessionBox');
-  const sessOfDay = state.mode === 'sess' ? D.sessions.find(s => s.date === state.sel) : null;
-  if (sessOfDay && o.slots) {
-    const sl = o.slots.find(x => x.h === sessOfDay.hour), hr = o.hr, h = sessOfDay.hour;
-    sb.hidden = false;
-    sb.innerHTML = `<div class="card session">
-      <div class="k">Ta session · ${sessOfDay.start} · ${sessOfDay.min} min dans l'eau</div>
-      <div class="cmp"><span class="pill" data-v="${sl.c}"><i class="dot"></i>Modèle à ${h}h : ${SHORT[sl.c]}</span><span>Ton ressenti : ${sessOfDay.feel}</span></div>
-      <div style="color:var(--muted);font-size:13px">Vagues ${fr(hr.sh[h], 2)} m, ${fr(hr.sp[h])} s, vent ${fr(hr.w[h], 0)} km/h. Test de cohérence, pas une validation : les seuils ont été posés après avoir vu ces données.</div>
-    </div>`;
-  } else { sb.hidden = true; sb.innerHTML = ''; }
-
-  /* niveau 2 */
-  const L = [];
-  const isNov = state.sel >= '2026-11-01';
-  if (o.best) {
-    const hr = o.hr, h = refH, s = o.best;
-    L.push(['Vagues', `${fr(hr.sh[h], 2)} m · ${sizeWord(hr.sh[h])}`, `${periodWord(hr.sp[h])}${angdiff(hr.sd[h], SPOT.swellIdeal) > 30 ? ' · mal orientées' : ''}`]);
-    L.push(['Vent', `${fr(hr.w[h], 0)} km/h · ${windWord(hr.w[h])}`, `${windDirWord(hr.wd[h], hr.w[h])}${hr.g[h] ? ` · rafales ${fr(hr.g[h], 0)} km/h` : ''}`.replace(/^ · /, '')]);
-    L.push(['Marée', tideWord(s).replace(', ', ' · '), 'Petit bonus seulement, elle ne change pas le verdict.']);
-  } else {
-    const dl = o.dl;
-    L.push(['Vagues', `jusqu'à ${fr(dl.sh, 2)} m · ${sizeWord(dl.sh)}`, 'Maximum de la journée, estimation grossière.']);
-    L.push(['Vent', `jusqu'à ${fr(dl.wm, 0)} km/h · ${windWord(dl.wm)}`, dl.gm ? `Rafales jusqu'à ${fr(dl.gm, 0)} km/h.` : '']);
-    L.push(['Marée', '—', 'Disponible avec les données horaires.']);
-  }
-  if (sessOfDay) L.push(['Météo', `${sessOfDay.cond} · ${sessOfDay.temp}°`, 'Relevé Strava pendant ta session.']);
-  else if (o.best && o.hr.cl) { const h = refH; L.push(['Météo', `${skyWord(o.hr.cl[h])} · ${fr(o.hr.tmp[h], 0)}° · ${rainWord(o.hr.pr[h] + (o.hr.pr[h + 1] || 0))}`, 'Prévision Open-Meteo, à l\'heure du créneau.']); }
-  else if (o.dl && o.dl.pr !== undefined) L.push(['Météo', `${rainWord(o.dl.pr)}${o.dl.pr >= 0.2 ? ` (${fr(o.dl.pr, 1)} mm)` : ''} · max ${fr(o.dl.tx, 0)}°`, 'Synthèse du jour, ciel heure par heure plus tard.']);
-  else L.push(['Météo', 'à brancher', 'Ciel, pluie et température de l\'air pour ce jour.']);
-
-  let water, waterNote;
-  if (isNov) { water = Math.round(o.best && o.hr.sst ? o.hr.sst[refH] : D.sstWeek); waterNote = 'Température de l\'eau prévue par Open-Meteo.'; }
-  else { water = state.water; waterNote = 'Température de l\'eau : valeur d\'exemple.'; }
-  const g = gear(water, wind > 25);
-  const accTxt = g.acc.length ? ` + ${g.acc.join(', ')}` : '';
-  const opts = [11, 13, 15, 17, 19, 21].map(w => `<option value="${w}"${w === state.water ? ' selected' : ''}>${w}°</option>`).join('');
-  const waterCtl = isNov ? `${water}°` : `<select id="water" aria-label="Température de l'eau (exemple)">${opts}</select>`;
-  L.push(['Eau et tenue', `${waterCtl} · ${g.rec}${accTxt}`, `Ta 4/3 : ${g.cmp}${wind > 25 ? ' · +1 cran pour le vent fort' : ''}. ${waterNote}`]);
-  el('lines').innerHTML = L.map(([l, v, s]) => {
-    const parts = String(v).split(' · '); const big = parts[0], word = parts.slice(1).join(' · ');
-    const m = /^(jusqu'à )?(\d[\d,]*)\s?(m|km\/h|°)?$/.exec(big);
-    const bigHtml = m ? `${m[1] ? '<span class="pre">jusqu\'à</span>' : ''}${m[2]}${m[3] === '°' ? '°' : m[3] ? `<span class="u">${m[3]}</span>` : ''}` : fx(big);
-    return `<div class="tile${l === 'Eau et tenue' ? ' wide' : ''}"><div class="l">${ICON[l] || ''}${l}</div><div class="big${m ? ' n' : ''}">${bigHtml}</div>${word ? `<div class="word">${fx(word)}</div>` : ''}${s ? `<small>${fx(s)}</small>` : ''}</div>`;
+function buildDays() {
+  for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
+  el('h-days').textContent = `Les ${days.length} prochains jours`;
+  el('days').innerHTML = days.map((o, i) => {
+    const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots;
+    return `<button type="button" class="day${trend ? ' trend' : ''}" data-i="${i}" style="${color(o.c)}" aria-label="${longDate(o.date)} : ${LABEL[o.c]}, vagues ${fr(h)} m${trend ? ' (tendance)' : ''}"><span class="j">${o.iso === ASOF_DATE ? 'Auj.' : DAYS3[o.date.getUTCDay()]}</span><span class="n">${o.date.getUTCDate()}</span><span class="bar"><i style="height:${Math.round(3 + Math.min(h, 2.7) * 8.5)}px"></i></span><span class="h">${fr(h)}${NB}m</span></button>`;
   }).join('');
-  const ws = el('water'); if (ws) ws.onchange = e => { state.water = +e.target.value; render(); };
-
-  /* semaine */
-  const start = weekStart();
-  const days = []; for (let k = 0; k < 7; k++) { const di = addDays(start, k); if (D.daily[di] || D.hourly[di]) days.push(buildDay(di)); }
-  const wk = el('week'); const prevScroll = wk.scrollLeft; wk.innerHTML = '';
-  days.forEach((dobj, k) => {
-    const iso = dobj.iso;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'day' + (dobj.weekend ? ' we' : '') + (k >= 4 ? ' trend' : '');
-    b.setAttribute('aria-pressed', String(iso === state.sel));
-    b.dataset.v = dobj.c;
-    const hv = dobj.best && dobj.hr ? dobj.hr.sh[dobj.best.h] : dobj.dl ? dobj.dl.sh : null;
-    const hgt = hv == null ? '' : `${fr(hv, 1)}${NB}m`;
-    b.setAttribute('aria-label', `${longDate(dobj.date)} : ${SHORT[dobj.c]}${hgt ? `, vagues ${hgt}` : ''}${k >= 4 ? ' (tendance)' : ''}`);
-    b.innerHTML = `<span class="wd">${DAYS3[dobj.date.getUTCDay()]}</span><span class="dn num">${dobj.date.getUTCDate()}</span><span class="ico">${ICON['Vagues']}</span><span class="hgt num">${hgt || '–'}</span><span class="vl">${CELL[dobj.c]}</span>`;
-    b.onclick = () => { state.sel = iso; render(); };
-    wk.appendChild(b);
-  });
-  wk.scrollLeft = prevScroll;
-  const selB = wk.querySelector('[aria-pressed="true"]');
-  if (selB && (selB.offsetLeft < wk.scrollLeft || selB.offsetLeft + selB.offsetWidth > wk.scrollLeft + wk.clientWidth)) wk.scrollTo({ left: selB.offsetLeft - (wk.clientWidth - selB.offsetWidth) / 2, behavior: REDUCED ? 'auto' : 'smooth' });
-  if (focusWeek) { const p = wk.querySelector('[aria-pressed="true"]'); if (p) p.focus({ preventScroll: true }); }
-  if (focusWater) { const w = el('water'); if (w) w.focus({ preventScroll: true }); }
-
-  drawHours(o, sessOfDay, todayLeft);
 }
 
-function waveY(x, base, amp, len, ph) { return base + amp * Math.sin(2 * Math.PI * x / len + ph) + amp * 0.35 * Math.sin(4 * Math.PI * x / len + ph * 1.7); }
-function wavePath(base, amp, len, ph) { let d = `M0 ${base}`; for (let x = 0; x <= 400; x += 8) d += ` L${x} ${waveY(x, base, amp, len, ph).toFixed(1)}`; return d + ' L400 280 L0 280Z'; }
-/* La houle dessinée suit la prévision : amplitude selon la hauteur, écartement selon la période */
-function drawScene(c, size, period) {
-  const H = 150, bases = [H, H + 32, H + 66, H + 108];
-  let s = '';
-  if (c === 'costaud') {
-    s += '<ellipse cx="90" cy="78" rx="70" ry="16" fill="#0B1218" opacity=".3"/><ellipse cx="170" cy="92" rx="90" ry="14" fill="#0B1218" opacity=".28"/><ellipse cx="320" cy="66" rx="80" ry="18" fill="#0B1218" opacity=".34"/>';
-  } else {
-    const low = c === 'correct';
-    s += `<circle cx="346" cy="${low ? H + 2 : H - 12}" r="${low ? 26 : 20}" style="fill:var(--sun)" opacity="${c === 'plat' ? .55 : .92}"/>`;
-  }
-  const P = [];
-  bases.forEach((b, i) => {
-    const amp = Math.min(34, (2 + size * 9) * (1 + i * 0.45)), len = (70 + period * 10) * (1 + i * 0.35), ph = i * 1.3 + 0.5;
-    P.push({ b, amp, len, ph });
-    const bob = `class="bob" style="--a:${(1.5 + i * 1.2).toFixed(1)};--d:${(5 + i * 1.7).toFixed(1)}s;animation-delay:${(-i * 1.3).toFixed(1)}s"`;
-    let g = `<path d="${wavePath(b, amp, len, ph)}" style="fill:var(--sea${Math.min(i, 2) + 1})" opacity="${i === 0 ? .9 : 1}"/>`;
-    if (i === 2 && (c === 'go' || c === 'correct')) {
-      const x = 236, y = waveY(x, b, amp, len, ph) - 3;
-      g += `<g transform="translate(${x} ${y.toFixed(1)}) rotate(-9)" fill="#0A2A30" opacity=".92"><ellipse cx="0" cy="0" rx="18" ry="2.6"/><path d="M-5 -2 L-3 -13 L3 -13 L6 -2z"/><circle cx="0" cy="-17.5" r="3.2"/><path d="M-3 -12 L-11 -8 M3 -12 L10 -15" stroke="#0A2A30" stroke-width="2" stroke-linecap="round" fill="none"/></g>`;
-    }
-    s += `<g ${bob}>${g}</g>`;
-  });
-  el('scene').innerHTML = s;
+function centerDay(i, smooth) {
+  const c = el('days'), b = c.children[i];
+  c.scrollTo({ left: b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: smooth && !REDUCED ? 'smooth' : 'auto' });
 }
 
-/* Courbe horaire : bande qui défile horizontalement (la dernière heure dépasse du bord = geste suggéré, comme l'appli météo iOS).
-   Hauteur de houle par heure, point coloré par verdict, vent dessous ; toucher une heure affiche son détail. Aucun texte d'explication. */
-const hs = { iso: null, h: null };
-const VW = 360, CH = 118, CTOP = 14, CBOT = 8;
-function drawHours(o, sessOfDay, todayLeft, keepScroll) {
-  const box = el('hoursBody');
-  if (!o.slots) {
-    box.innerHTML = '<p class="hnote">Pas de données horaires pour ce jour : le verdict vient du maximum de la journée. Les heures arrivent à J+3.</p>';
-    return;
-  }
-  const n = o.slots.length, hr = o.hr;
-  const prev = box.querySelector('.hscroll'), prevLeft = prev ? prev.scrollLeft : 0;
-  const dayChanged = hs.iso !== state.sel;
-  if (dayChanged || !o.slots.some(s => s.h === hs.h)) { hs.iso = state.sel; hs.h = (o.best || o.slots[0]).h; }
-  const COL = VW / n, W = VW, ch = CH - CTOP - CBOT;
-  const vals = o.slots.map(s => hr.sh[s.h]);
-  const ymax = Math.max(1.8, Math.max(...vals) * 1.08);
-  const X = i => (i + 0.5) * COL, Y = v => CTOP + ch * (1 - v / ymax);
-  const pts = vals.map((v, i) => [X(i), Y(v)]);
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  if (n === 1) d = `M${pts[0][0] - 20} ${pts[0][1]} L${pts[0][0] + 20} ${pts[0][1]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  const selI = o.slots.findIndex(s => s.h === hs.h);
-  const area = n > 1 ? `${d} L${pts[n - 1][0]} ${CH - CBOT} L${pts[0][0]} ${CH - CBOT}Z` : '';
-  const svg = `<svg class="curve" viewBox="0 0 ${W} ${CH}" role="img" aria-label="Hauteur des vagues heure par heure, de ${fr(Math.min(...vals), 2)} à ${fr(Math.max(...vals), 2)} mètres">
-    <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    <rect class="band" x="0" y="${Y(1.0).toFixed(1)}" width="${W}" height="${(Y(0.5) - Y(1.0)).toFixed(1)}" rx="4"/>
-    ${ymax > 1.5 ? `<line class="big" x1="0" x2="${W}" y1="${Y(1.5).toFixed(1)}" y2="${Y(1.5).toFixed(1)}"/>` : ''}
-    ${area ? `<path d="${area}" fill="url(#ag)"/>` : ''}
-    <path class="line" d="${d}"/>
-    <line class="guide" x1="${X(selI).toFixed(1)}" x2="${X(selI).toFixed(1)}" y1="${CTOP - 6}" y2="${CH - CBOT}"/>
-    ${o.slots.map((s, i) => `<circle class="pt" cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="${i === selI ? 6.5 : 4.5}" style="fill:var(--${s.c})"/>${s === o.best ? `<circle class="ring" cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="10"/>` : ''}${sessOfDay && sessOfDay.hour === s.h ? `<circle class="mine" cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="13"/>` : ''}`).join('')}
-  </svg>`;
-  const arrow = deg => `<svg viewBox="0 0 12 12" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true"><path d="M6 1v9M2.5 6.5L6 10l3.5-3.5"/></svg>`;
-  const cols = o.slots.map(s => `<button type="button" data-h="${s.h}" aria-pressed="${s.h === hs.h}" aria-label="${s.h} heures : ${SHORT[s.c]}, vagues ${fr(hr.sh[s.h], 2)} mètre, vent ${fr(hr.w[s.h], 0)} kilomètres par heure${s === o.best ? ', meilleur créneau' : ''}"><span class="num">${s.h}h</span><span class="w num">${arrow(hr.wd[s.h])}${fr(hr.w[s.h], 0)}</span></button>`).join('');
-  const s = o.slots[selI], h = s.h, tide = tideWord(s);
-  const readout = `<div class="r1"><span class="num">${h}h</span><span class="pill" data-v="${s.c}"><i class="dot"></i>${SHORT[s.c]}</span>${s === o.best ? '<span class="tag">meilleur</span>' : ''}${sessOfDay && sessOfDay.hour === h ? '<span class="tag">ta session</span>' : ''}</div><div class="r2 num">${fx(`${fr(hr.sh[h], 2)} m · ${fr(hr.sp[h])} s · vent ${fr(hr.w[h], 0)} km/h (rafales ${fr(hr.g[h], 0)}) · ${tide.startsWith('mi') ? '' : 'marée '}${tide.replace('mi-', 'mi\u2011')}`)}</div>`;
-  box.innerHTML = `<div class="readout" aria-live="polite">${readout}</div><div class="hscroll" role="group" aria-label="Heures de la journée"><div class="hin">${svg}<div class="hcols">${cols}</div></div></div>`;
-  if (!box._bound) { box._bound = true; bindScrub(box); }
-  hs.o = o; hs.sess = sessOfDay; hs.left = todayLeft;
-  box.querySelectorAll('.hcols button').forEach(b => b.onclick = () => { hs.h = +b.dataset.h; drawHours(o, sessOfDay, todayLeft, true); const nb = box.querySelector(`.hcols button[data-h="${hs.h}"]`); if (nb) nb.focus({ preventScroll: true }); });
-  box.querySelectorAll('.hcols button').forEach(b => b.onkeydown = e => {
+function pick(i, smooth = true) {
+  if (i < 0 || i >= days.length) return;
+  const prev = days.findIndex(d => d.iso === sel), o = days[i];
+  sel = o.iso; hour = o.best ? o.best.h : null;
+  document.body.style.setProperty('--dir', i < prev ? -1 : 1);
+  [...el('days').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  el('prev').disabled = i === 0; el('next').disabled = i === days.length - 1;
+  showPhoto(o.c);
+  const when = `${dayName(o)}${surfable(o) ? `, ${o.best.h}h${NB}–${NB}${slotEnd(o)}h` : o.slots ? '' : ' (tendance)'}`;
+  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in${o.c === 'costaud' ? ' long' : ''}" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
+  drawZones(o); drawHours(o); centerDay(i, smooth);
+}
+
+/* Indicateurs : le chiffre clé sur la page, l'explication dans la feuille ouverte au clic */
+function drawZones(o) {
+  const H = o.best ? o.best.h : null, hr = o.hr, dl = o.dl, at = o.best;
+  const v = at ? { sh: hr.sh[H], sp: hr.sp[H], sd: hr.sd[H], w: hr.w[H], g: hr.g[H] } : { sh: dl.sh, sp: dl.sp, sd: dl.wd, w: dl.wm, g: dl.gm };
+  const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25);
+  const ref = at ? `Prévision pour ${H}h.` : 'Maximum de la journée, estimation grossière.';
+  const dir = at ? windDirWord(hr.wd[H], v.w) : '';
+  const off = angdiff(v.sd, SPOT.swellIdeal) > 30;
+  const list = [
+    { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
+      p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
+        'La hauteur est celle de la houle, avant qu\'elle casse sur la plage. Entre 0,5 et 1 m, c\'est confortable pour un débutant.',
+        'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée.'] },
+    { t: 'Vent', c: windLevel(v.w, v.g), b: fr(v.w, 0), u: 'km/h', s: dir ? `Il ${dir.split(' :')[0]}` : cap(windWord(v.w)),
+      p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
+        'Un vent qui vient de la terre lisse la surface. Un vent qui vient de la mer la hache.',
+        'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
+    { t: 'Marée', b: at ? (at.slope >= 0 ? '↗' : '↘') : '–', s: at ? cap(tideWord(at)) : 'Pas encore connue',
+      p: [at ? `Marée ${tideWord(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
+        'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.'] },
+    { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
+      p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
+        `${v.w > 25 ? 'Avec ce vent fort, le conseil est monté d\'un cran. ' : ''}Température de l'eau prévue par Open-Meteo.`] }
+  ];
+  const rain = at ? hr.pr[H] + (hr.pr[H + 1] || 0) : dl.pr;
+  const sky = at ? `${skyWord(hr.cl[H])}, ${fr(hr.tmp[H], 0)}°, ${rainWord(rain)}` : `${cap(rainWord(rain))}, ${fr(dl.tx, 0)}° au plus chaud`;
+  sheets = Object.fromEntries(list.map(z => [z.t, z.p]));
+  el('zones').innerHTML = list.map((z, i) => `<button type="button" class="zone in" data-sheet="${z.t}" style="--i:${i}${z.c ? `;${color(z.c)}` : ''}"><span class="l">${z.c ? '<i class="dot"></i>' : ''}${z.t}${CHEV}</span><span class="big">${z.b}${z.u ? `<small>${z.u}</small>` : ''}</span><span class="s">${fx(z.s)}</span></button>`).join('')
+    + `<p class="sky in" style="--i:4"><b>Météo</b><span>${sky}</span></p>`;
+}
+
+function drawHours(o) {
+  const box = el('hours');
+  if (!o.slots) { box.innerHTML = '<p class="hnote">Les heures s\'affichent à J+3. D\'ici là, le verdict vient du maximum de la journée.</p>'; return; }
+  const hr = o.hr, top = Math.max(1.8, ...o.slots.map(s => hr.sh[s.h])), end = slotEnd(o);
+  box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
+    const h = s.h, best = surfable(o) && h >= o.best.h && h < end;
+    return `<button type="button" data-h="${h}" class="${best ? 'best' : ''}" style="${color(s.c)}" aria-label="${h} heures : ${LABEL[s.c]}, vagues ${fr(hr.sh[h])} m"><span>${fr(hr.sh[h])}</span><i style="height:${Math.max(4, Math.round(hr.sh[h] / top * 62))}px"></i><span class="hh">${h}h</span></button>`;
+  }).join('')}</div>`;
+  pickHour(o, hour);
+}
+function pickHour(o, h) {
+  hour = h;
+  const s = o.slots.find(x => x.h === h), hr = o.hr;
+  el('hours').querySelectorAll('.hb button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.h === h)));
+  el('readout').innerHTML = `<b style="${color(s.c)}"><i class="dot"></i>${h}h, ${LABEL[s.c].toLowerCase()}</b> ${fx(`${fr(hr.sh[h], 2)} m toutes les ${fr(hr.sp[h], 0)} s. Vent ${fr(hr.w[h], 0)} km/h, rafales ${fr(hr.g[h], 0)}. Marée ${tideWord(s)}.`)}`;
+}
+
+function openSheet(t) {
+  el('sheet-t').textContent = t;
+  el('sheet-p').innerHTML = sheets[t].map(p => `<p>${fx(p)}</p>`).join('');
+  el('sheet').showModal();
+}
+
+function bind() {
+  const index = () => days.findIndex(d => d.iso === sel);
+  el('days').onclick = e => { const b = e.target.closest('.day'); if (b) pick(+b.dataset.i); };
+  el('prev').onclick = () => pick(index() - 1);
+  el('next').onclick = () => pick(index() + 1);
+  el('days').addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const k = selI + (e.key === 'ArrowRight' ? 1 : -1); if (k < 0 || k >= n) return;
-    e.preventDefault(); hs.h = o.slots[k].h; drawHours(o, sessOfDay, todayLeft, true);
-    const nb = box.querySelector(`.hcols button[data-h="${hs.h}"]`); if (nb) { nb.focus({ preventScroll: true }); nb.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+    e.preventDefault(); pick(index() + (e.key === 'ArrowRight' ? 1 : -1)); el('days').children[index()].focus({ preventScroll: true });
+  });
+  el('zones').onclick = e => { const b = e.target.closest('.zone'); if (b) openSheet(b.dataset.sheet); };
+  el('hours').onclick = e => { const b = e.target.closest('[data-h]'); if (b) pickHour(days[index()], +b.dataset.h); };
+  /* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
+  el('sheet').onclick = e => { if (e.target === el('sheet') || e.target.closest('#sheet-x')) el('sheet').close(); };
+  /* balayer la photo change de jour */
+  let x0, y0;
+  el('hero').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el('hero').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) pick(index() + (dx < 0 ? 1 : -1));
   });
 }
 
-/* Glisser le doigt sur la courbe change d'heure ; le scroll vertical reste libre (touch-action: pan-y) */
-function bindScrub(box) {
-  let drag = false;
-  const set = e => {
-    const w = box.querySelector('.hin'); if (!w || !hs.o) return;
-    const r = w.getBoundingClientRect(), n = hs.o.slots.length;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
-    const h = hs.o.slots[i].h;
-    if (h !== hs.h) { hs.h = h; drawHours(hs.o, hs.sess, hs.left, true); }
-  };
-  box.addEventListener('pointerdown', e => { if (!e.target.closest('.hin')) return; drag = true; try { box.setPointerCapture(e.pointerId); } catch (_) {} set(e); });
-  box.addEventListener('pointermove', e => { if (drag) set(e); });
-  const end = () => { drag = false; };
-  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+/* À la première visite seulement, la bande bouge une fois pour montrer qu'elle glisse */
+function hintOnce() {
+  try { if (localStorage.getItem('surf-hint')) return; localStorage.setItem('surf-hint', '1'); } catch (_) { return; }
+  el('days').classList.add('hint');
+  el('days').addEventListener('pointerdown', () => el('days').classList.remove('hint'), { once: true });
 }
 
-function pickDefault() {
-  START = ASOF_DATE;
-  if (buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
-  state.sel = START;
-}
-pickDefault();
-render();
+/* Quand le dernier créneau d'aujourd'hui est passé, la semaine repart de demain */
+if (buildDay(ASOF_DATE).over) START = addDays(ASOF_DATE, 1);
+el('badge').textContent = `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
+buildDays();
+bind();
+pick(0, false);
+hintOnce();
