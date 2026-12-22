@@ -86,9 +86,10 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Écran d'ouverture
 
-- Une houle arrive, se dresse et déferle sur fond ocre, le soleil se lève derrière. Au sommet, la silhouette est celle de l'icône. Puis un mur d'eau traverse l'écran et découvre l'accueil, déjà complet derrière son écume.
-- Dessinée en code dans `src/wave.js` (canvas), sans vidéo ni image à télécharger.
-- Durée : 2,3 s au minimum avant que l'eau passe (1 s), 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
+- La vague de l'icône se dresse autour d'un soleil fixe, sur fond ocre, puis l'écran s'efface en fondu sur un accueil déjà complet.
+- **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
+- Dessinée en code dans `src/wave.js` (canvas), rien à télécharger.
+- Durée : 2,2 s au minimum plus 0,5 s de fondu, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
 - Pas de loader entre deux écrans, ni sur la page d'un spot.
 - Sur l'accueil, l'icône n'apparaît que lorsqu'on tire la page pour actualiser (mode appli uniquement).
 - `img/ouverture-*.png` : première image de l'animation, affichée par iOS avant la page. À refaire si `wave.js` change son départ. Une par taille d'écran, à compléter si le téléphone change.
