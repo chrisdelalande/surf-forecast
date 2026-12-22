@@ -20,14 +20,16 @@ function sheet(title, texts, action) {
 /* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
 function bindPull() {
   if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return;
-  const home = el('home'), top = home.querySelector('.welcome'), GO = 70;
+  const home = el('home'), top = home.querySelector('.welcome'), logo = home.querySelector('.logo'), GO = 70;
   let y0 = null, pull = 0, busy = false;
-  const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); home.style.setProperty('--s', 1 - k); };
+  const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); if (k) WAVE.icon(logo, k); };
+  /* pendant le chargement, la vague retombe et se redresse toutes les 1,5 s */
+  const roll = t0 => { const step = now => { if (!busy) return; WAVE.icon(logo, .5 + .5 * Math.cos((now - t0) / 1500 * 2 * Math.PI)); requestAnimationFrame(step); }; if (REDUCED) WAVE.icon(logo, 1); else requestAnimationFrame(step); };
   async function refresh() {
-    busy = true; home.classList.add('busy'); pull = 26; draw(); home.style.setProperty('--p', 1); home.style.setProperty('--s', 0);
+    busy = true; pull = 26; draw(); home.style.setProperty('--p', 1); roll(performance.now());
     el('sea').textContent = 'Je regarde la mer…';
     await Promise.all([loadAll(), wait(1500)]);
-    busy = false; home.classList.remove('busy'); pull = 0; draw(); redraw();
+    busy = false; pull = 0; draw(); redraw();
     const s = SPOTS.find(x => x.data); if (s && !s.data.stale) { useSpot(s); el('sea').textContent += ` ${badge()}.`; }
   }
   home.addEventListener('touchstart', e => { if (!busy && scrollY <= 0) y0 = e.touches[0].clientY; }, { passive: true });

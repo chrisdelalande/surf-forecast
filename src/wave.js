@@ -1,36 +1,42 @@
-/* Écran d'ouverture : la vague de l'icône se dresse autour du soleil, puis l'écran s'efface en fondu.
+/* La vague de l'icône, qui se dresse autour du soleil : écran d'ouverture (draw) et petite icône d'actualisation (icon).
    Une forme, un mouvement. Dessin sur un canvas, dans le repère de l'icône (512 x 512), à partir du seul temps écoulé. */
 const WAVE = (() => {
   const SKY = '#f4b04f', DEEP = '#103f45', CREAM = '#fffaf0';
-  /* Mer calme, houle qui se dresse, vague de l'icône : mêmes points, du dos de la vague jusqu'au creux */
+  /* Trois poses : mer calme, houle qui se dresse, vague de l'icône. Chaque ligne est un tronçon de courbe de Bézier :
+     deux poignées puis le point d'arrivée. Quatre tronçons du dos jusqu'à la lèvre, trois de la lèvre au creux. */
   const POSES = [
-    [[-60, 390], [40, 387], [120, 380], [200, 370], [270, 364], [310, 363], [340, 364], [350, 365], [360, 366], [372, 367], [386, 369], [402, 371], [424, 374], [460, 378], [512, 380]],
-    [[-60, 390.5], [20, 379], [97, 320], [165, 235], [238, 170], [295, 151], [344, 174], [333, 187], [321, 208], [309.5, 239], [305.5, 278], [315, 316], [344, 350], [410, 374], [512, 380]],
-    [[-60, 391.5], [23, 368], [85, 266], [144, 156], [243, 85], [353, 78], [463, 185], [407, 165], [346, 165], [285, 195], [254, 252], [259, 311], [298, 355], [390, 381], [512, 380]]
+    [[-90, 392, -40, 391, 0, 388], [36, 385, 64, 384, 100, 380], [160, 373, 230, 364, 290, 364], [312, 364, 332, 365, 350, 367],
+      [354, 367.5, 358, 368, 362, 368.6], [370, 369.8, 380, 371, 392, 373], [414, 376, 440, 381, 480, 381]],
+    [[-90, 392, -40, 391, 0, 382], [50, 371, 72, 330, 110, 290], [158, 240, 230, 158, 292, 156], [316, 155, 334, 162, 348, 176],
+      [338, 182, 328, 194, 322, 208], [308, 240, 300, 268, 308, 300], [320, 350, 370, 381, 450, 381]],
+    [[-90, 392, -40, 392, 0, 384], [62, 372, 84, 290, 116, 214], [154, 124, 246, 72, 338, 78], [408, 83, 450, 130, 463, 186],
+      [424, 162, 378, 156, 338, 168], [278, 186, 248, 246, 259, 302], [271, 362, 345, 382, 440, 382]]
   ];
   const mix = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x);
+  /* k : 0 à 2, d'une pose à la suivante */
   function pose(k) {
-    const i = Math.min(1, Math.floor(k)), f = k - i;
-    return POSES[i].map((p, n) => [mix(p[0], POSES[i + 1][n][0], f), mix(p[1], POSES[i + 1][n][1], f)]);
+    const i = Math.min(1, Math.floor(k));
+    return POSES[i].map((c, n) => c.map((v, j) => mix(v, POSES[i + 1][n][j], k - i)));
   }
-  /* Courbe lisse qui passe par tous les points (Catmull-Rom) */
-  function curve(g, pts) {
-    g.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)];
-      g.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]);
-    }
+  /* Le ciel, le soleil et la vague. up : 0 = mer calme, 1 = vague dressée. sink : léger creux de la respiration */
+  function scene(g, w, h, up, sink = 0) {
+    g.fillStyle = CREAM; g.beginPath(); g.arc(356, 264, 62, 0, 7); g.fill();
+    g.save(); g.translate(mix(-190, 0, up), 0); g.fillStyle = DEEP; g.beginPath();
+    g.moveTo(-w - 200, 392); g.lineTo(-160, 392); pose(up * 2 - sink).forEach(c => g.bezierCurveTo(...c)); g.bezierCurveTo(600, 382, 700, 380, w + 900, 380);
+    g.lineTo(w + 900, h); g.lineTo(-w - 200, h); g.fill(); g.restore();
   }
   /* t : secondes depuis l'ouverture. La vague monte en 1,6 s, puis respire tant que les données chargent */
   function draw(g, W, H, t) {
-    const S = Math.min(W, 480) / 430, w = W / S, up = smooth(clamp((t - .1) / 1.5)), k = up * 2 - (t > 1.6 ? .09 * (1 - Math.cos((t - 1.6) * 2)) : 0);
+    const S = Math.min(W, 480) / 430;
     g.fillStyle = SKY; g.fillRect(0, 0, W, H);
     g.save(); g.translate(W / 2 - 282 * S, H * .58 - 380 * S); g.scale(S, S);
-    g.fillStyle = CREAM; g.beginPath(); g.arc(356, 264, 62, 0, 7); g.fill();
-    g.translate(mix(-190, 0, up), 0); g.fillStyle = DEEP; g.beginPath();
-    curve(g, [[-w - 200, 392], [-160, 393], ...pose(k), [560, 380], [700, 380], [w + 900, 380]]);
-    g.lineTo(w + 900, H * 3); g.lineTo(-w - 200, H * 3); g.fill();
+    scene(g, W / S, H * 3, smooth(clamp((t - .1) / 1.5)), t > 1.6 ? .09 * (1 - Math.cos((t - 1.6) * 2)) : 0);
     g.restore();
+  }
+  /* La même image, cadrée comme l'icône, dans un petit canvas carré */
+  function icon(cv, up) {
+    const g = cv.getContext('2d'), k = cv.width / 512;
+    g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = SKY; g.fillRect(0, 0, 512, 512); scene(g, 512, 600, smooth(clamp(up)));
   }
   function start(cv) {
     const box = cv.parentElement, g = cv.getContext('2d'), t0 = performance.now(), dpr = Math.min(3, devicePixelRatio || 1);
@@ -46,5 +52,5 @@ const WAVE = (() => {
     frame(t0);
     return { stop: () => { on = false; } };
   }
-  return { start, draw };
+  return { start, draw, icon };
 })();

@@ -6,6 +6,7 @@ src = Path(__file__).parent
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ORDER)
 head = (src / 'head.html').read_text(encoding='utf-8')
 
+# ?v=2 : à augmenter quand l'icône change, sinon les navigateurs gardent l'ancienne
 CSP = "; ".join([
     "default-src 'none'",
     "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
@@ -29,9 +30,9 @@ page = f'''<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Surf Check">
-<link rel="icon" href="img/favicon.png" sizes="48x48" type="image/png">
-<link rel="icon" href="img/icon.svg" sizes="any" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" href="img/favicon.png?v=2" sizes="48x48" type="image/png">
+<link rel="icon" href="img/icon.svg?v=2" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 {startup}
 {head}<script>
 {js}
