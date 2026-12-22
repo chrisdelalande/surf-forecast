@@ -23,6 +23,8 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 | `correct.webp` | https://www.pexels.com/photo/2959611/ |
 | `plat.webp` | https://www.pexels.com/photo/3560452/ |
 | `costaud.webp` | https://www.pexels.com/photo/19262891/ |
+| `accueil.webp` | https://www.pexels.com/photo/36913648/ |
+| `spot-pornichet.webp` | https://www.pexels.com/photo/33405063/ |
 
 Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution facultative).
 
@@ -61,11 +63,17 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap.
 - **Animations** : 200 à 400 ms, coupées si le téléphone demande moins d'animations.
 
-## Prévu avec le multi-spots
+## Écrans
 
-- **Accueil** : photo générique, « Hello Chris » et une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot avec un tag (verdict et heure), puis « Ajouter un spot ».
-- **Page d'un spot** : la page actuelle, avec un bouton retour et un favori.
-- **Barre d'onglets** : Spots, Sessions, Profil.
+- **Accueil** : photo générique (290 px), « Hello Chris » et une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
+- **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot s'ouvre sur ce jour-là.
+- **Page d'un spot** : bouton retour rond en haut à gauche de la photo.
+- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas. Sessions et Profil sont des emplacements vides pour l'instant.
+- **Passage d'un écran à l'autre** : glissement de 380 ms. Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
+
+## Prévu ensuite
+
+- **Ajouter un spot** : recherche d'une plage, puis retrait possible depuis la page du spot (favori).
 
 ## À éviter
 

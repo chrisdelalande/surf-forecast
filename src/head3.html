@@ -1,6 +1,6 @@
-<title>Surf Check Pornichet</title>
+<title>Surf Check</title>
 <style>
-/* Direction artistique : voir docs/DA.md. Une colonne mobile : photo + verdict (1/3 de l'écran), jours, indicateurs, heures. */
+/* Direction artistique : voir docs/DA.md. Une colonne mobile, 4 écrans dans la même page (#home, #spot, #sessions, #profil). */
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
@@ -11,7 +11,7 @@
 html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--ink); font: 400 16px/1.4 "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-.page { max-width: 480px; margin: 0 auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
+.page { max-width: 480px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
 h1, h2, p { margin: 0; }
 h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
@@ -20,14 +20,47 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 
+/* Accueil */
+.photo { position: relative; overflow: hidden; background: #2f4b50; color: #fff; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0005, #0000 32%, #0000 42%, #000a); }
+.welcome { height: 290px; }
+.welcome img { transform: scale(-1.3, 1.3); transform-origin: 50% 100%; }
+.welcome > div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
+.welcome h1 { font-size: 38px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+.welcome p { font-size: 17px; line-height: 1.35; margin-top: 6px; text-wrap: balance; }
+.list { display: grid; gap: 12px; padding: 24px 16px 0; }
+.list h2 { font-size: 22px; }
+.ban { display: block; width: 100%; height: 164px; border-radius: 16px; transition: transform .16s; }
+.ban:active, .add:active { transform: scale(.97); }
+.ban .nm { position: absolute; z-index: 1; left: 16px; right: 16px; top: 14px; font-size: 30px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.tag { position: absolute; z-index: 1; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 7px; background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 11px; font-size: 14px; line-height: 18px; }
+.add { display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; border: 1.5px solid var(--ink); border-radius: 16px; padding: 0 16px; font-weight: 700; transition: transform .16s; }
+.add svg { width: 28px; height: 28px; flex: none; }
+.add small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.note { padding: 16px 16px 0; font-size: 14px; color: var(--muted); }
+.plain { padding: calc(56px + env(safe-area-inset-top, 0px)) 20px 0; }
+.plain h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
+.plain p { color: var(--muted); margin-top: 8px; }
+
+/* Barre d'onglets et passage d'un écran à l'autre */
+.tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
+.tabs div { display: flex; max-width: 480px; margin: 0 auto; }
+.tabs a { flex: 1; height: 52px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; line-height: 16px; color: var(--muted); text-decoration: none; }
+.tabs svg { width: 24px; height: 24px; }
+.tabs [aria-current] { color: var(--ink); font-weight: 700; }
+.fwd { animation: view .38s var(--ease); } .back { --from: -24%; animation: view .38s var(--ease); }
+@keyframes view { from { opacity: 0; transform: translateX(var(--from, 40%)); } }
+
 /* Photo et verdict */
 .hero { position: relative; height: max(33.33vh, 224px); height: max(33.33svh, 224px); overflow: hidden; background: #22393d; color: #fff; touch-action: pan-y; }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity .5s, transform .9s var(--ease); }
 .hero img.on { opacity: 1; transform: none; }
 .hero [data-v="go"] { object-position: 50% 78%; } .hero [data-v="correct"] { object-position: 50% 52%; } .hero [data-v="plat"] { object-position: 50% 52%; } .hero [data-v="costaud"] { object-position: 42% 50%; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0006, #0000 34%, #0002 45%, #000b); }
-.top { position: absolute; z-index: 1; top: calc(14px + env(safe-area-inset-top, 0px)); left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.spot { font-size: 17px; font-weight: 700; }
+.top { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); left: 20px; right: 20px; display: flex; align-items: center; gap: 12px; }
+.ic { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #0006; display: grid; place-items: center; } .ic svg { width: 22px; height: 22px; }
+.spot { flex: 1; font-size: 17px; font-weight: 700; }
 .badge { font-size: 13px; text-align: right; }
 .sum { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 14px; }
 .when { font-weight: 500; }
@@ -104,9 +137,19 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 </head>
 <body>
 <div class="page">
+<main id="home">
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
+  <section class="list" aria-labelledby="h-spots">
+    <h2 id="h-spots">Mes spots</h2>
+    <button class="photo ban" id="open-spot" type="button"><img src="img/spot-pornichet.webp" alt=""><span class="nm">Pornichet</span><span class="tag" id="tag" hidden></span></button>
+    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Bientôt disponible</small></span></button>
+  </section>
+  <p class="note">Prévisions Open-Meteo. Photos Pexels, qui ne montrent pas les spots eux-mêmes.</p>
+</main>
+<div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
-  <div class="top"><span class="spot">Pornichet</span><span class="badge" id="badge"></span></div>
+  <div class="top"><button class="ic" id="back" type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot">Pornichet</span><span class="badge" id="badge"></span></div>
   <div class="sum" id="sum" aria-live="polite"><p class="why">Chargement des prévisions…</p></div>
 </header>
 <main id="main" hidden>
@@ -128,4 +171,12 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
   </footer>
 </main>
 </div>
+<main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
+<main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p></main>
+</div>
+<nav class="tabs" aria-label="Navigation"><div>
+  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Spots</a>
+  <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
+  <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Profil</a>
+</div></nav>
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>

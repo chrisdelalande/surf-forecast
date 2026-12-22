@@ -1,19 +1,22 @@
-# Assemble head3.html + live_loader.js + script3.js -> app_live.html
+# Assemble head3.html + router.js + live_loader.js + script3.js -> app_live.html
 js = open('script3.js').read()
 head = open('head3.html').read()
 loader = open('live_loader.js').read()
+router = open('router.js').read()
 
 # La première ligne reçoit les données ; le reste ne s'exécute qu'une fois les prévisions chargées.
 first, rest = js.split('\n', 1)
 assert first.startswith('const D = __DATA__')
-live = first + '\n' + loader + '''
+live = first + '\n' + router + loader + '''
 function __main() {
 ''' + rest + '''
 }
 liveLoad(D).then(ok => {
   if (!ok) {
-    document.getElementById('sum').innerHTML = '<h1 class="verdict long">Pas de données</h1><p class="why">Impossible de joindre Open-Meteo pour le moment.</p><button class="retry" id="retry" type="button">Réessayer</button>';
-    document.getElementById('retry').onclick = () => location.reload();
+    const retry = '<button class="retry" type="button">Réessayer</button>';
+    document.getElementById('sum').innerHTML = '<h1 class="verdict long">Pas de données</h1><p class="why">Impossible de joindre Open\u2011Meteo pour le moment.</p>' + retry;
+    document.getElementById('sea').innerHTML = 'Impossible de joindre Open\u2011Meteo pour le moment.<br>' + retry;
+    document.querySelectorAll('.retry').forEach(b => { b.onclick = () => location.reload(); });
     return;
   }
   document.getElementById('main').hidden = false;
