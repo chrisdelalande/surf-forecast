@@ -104,6 +104,7 @@ function periodWord(p) { return p >= 9 ? 'bien formées, bien espacées' : p >= 
 function windWord(v) { return v < 5 ? 'quasi nul' : v <= 15 ? 'faible' : v <= 25 ? 'modéré' : v <= 35 ? 'fort' : 'très fort'; }
 function windDirWord(deg, v) { if (v < 5) return ''; const d = angdiff(deg, SPOT.offshore); return d <= 45 ? 'vient de la terre : surface lisse' : d <= 110 ? 'vient de côté' : 'vient de la mer : surface hachée'; }
 function tideWord(s) { const lv = s.lvl < 0.33 ? 'basse' : s.lvl < 0.66 ? 'mi-marée' : 'haute'; return `${lv}, ${s.slope >= 0 ? 'montante' : 'descendante'}`; }
+const tidePhrase = s => { const t = tideWord(s); return t.startsWith('mi') ? cap(t) : `Marée ${t}`; };
 const skyWord = c => c < 25 ? 'Ciel dégagé' : c < 60 ? 'Éclaircies' : c < 90 ? 'Ciel nuageux' : 'Couvert';
 const rainWord = mm => mm < 0.2 ? 'sec' : mm < 1 ? 'quelques gouttes' : mm < 5 ? 'pluie faible' : 'pluie';
 
@@ -195,7 +196,7 @@ function drawZones(o) {
         'Un vent qui vient de la terre lisse la surface. Un vent qui vient de la mer la hache.',
         'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
     { t: 'Marée', b: at ? (at.slope >= 0 ? '↗' : '↘') : '–', s: at ? cap(tideWord(at)) : 'Pas encore connue',
-      p: [at ? `Marée ${tideWord(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
+      p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
         'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
       p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
@@ -214,7 +215,7 @@ function drawHours(o) {
   const hr = o.hr, top = Math.max(1.8, ...o.slots.map(s => hr.sh[s.h])), end = slotEnd(o);
   box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
     const h = s.h, best = surfable(o) && h >= o.best.h && h < end;
-    return `<button type="button" data-h="${h}" class="${best ? 'best' : ''}" style="${color(s.c)}" aria-label="${h} heures : ${LABEL[s.c]}, vagues ${fr(hr.sh[h])} m"><span>${fr(hr.sh[h])}</span><i style="height:${Math.max(4, Math.round(hr.sh[h] / top * 62))}px"></i><span class="hh">${h}h</span></button>`;
+    return `<button type="button" data-h="${h}" class="${best ? 'best' : ''}" style="${color(s.c)}" aria-label="${h} heures : ${LABEL[s.c]}, vagues ${fr(hr.sh[h])} m"><span>${fr(hr.sh[h])}</span><i style="height:${Math.max(4, Math.round(hr.sh[h] / top * 62))}px"></i><span class="hh">${h}${o.slots.length > 10 ? '' : 'h'}</span></button>`;
   }).join('')}</div>`;
   pickHour(o, hour);
 }
@@ -222,7 +223,23 @@ function pickHour(o, h) {
   hour = h;
   const s = o.slots.find(x => x.h === h), hr = o.hr;
   el('hours').querySelectorAll('.hb button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.h === h)));
-  el('readout').innerHTML = `<b style="${color(s.c)}"><i class="dot"></i>${h}h, ${LABEL[s.c].toLowerCase()}</b> ${fx(`${fr(hr.sh[h], 2)} m toutes les ${fr(hr.sp[h], 0)} s. Vent ${fr(hr.w[h], 0)} km/h, rafales ${fr(hr.g[h], 0)}. Marée ${tideWord(s)}.`)}`;
+  el('readout').innerHTML = `<b style="${color(s.c)}"><i class="dot"></i>${h}h, ${LABEL[s.c].toLowerCase()}</b> ${fx(`${fr(hr.sh[h], 2)} m toutes les ${fr(hr.sp[h], 0)} s. Vent ${fr(hr.w[h], 0)} km/h, rafales ${fr(hr.g[h], 0)}. ${tidePhrase(s)}.`)}`;
+}
+
+/* Glisser le doigt sur les barres change d'heure ; le scroll vertical reste libre (touch-action: pan-y) */
+function bindScrub(box, day) {
+  let drag = false;
+  const set = e => {
+    const o = day(), r = box.querySelector('.hb').getBoundingClientRect(), n = o.slots.length;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+    if (o.slots[i].h !== hour) pickHour(o, o.slots[i].h);
+  };
+  box.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button || !e.target.closest('.hb')) return;
+    drag = true; box.setPointerCapture(e.pointerId); set(e);
+  });
+  box.addEventListener('pointermove', e => { if (drag) set(e); });
+  ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => { drag = false; }));
 }
 
 function openSheet(t) {
@@ -241,7 +258,9 @@ function bind() {
     e.preventDefault(); pick(index() + (e.key === 'ArrowRight' ? 1 : -1)); el('days').children[index()].focus({ preventScroll: true });
   });
   el('zones').onclick = e => { const b = e.target.closest('.zone'); if (b) openSheet(b.dataset.sheet); };
+  /* clic au clavier ou par un lecteur d'écran ; le doigt et la souris passent par bindScrub */
   el('hours').onclick = e => { const b = e.target.closest('[data-h]'); if (b) pickHour(days[index()], +b.dataset.h); };
+  bindScrub(el('hours'), () => days[index()]);
   /* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
   el('sheet').onclick = e => { if (e.target === el('sheet') || e.target.closest('#sheet-x')) el('sheet').close(); };
   /* balayer la photo change de jour */
