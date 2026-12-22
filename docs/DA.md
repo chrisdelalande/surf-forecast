@@ -28,6 +28,16 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 
 Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution facultative).
 
+## Icône
+
+Une vague sombre `#103f45` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Choisie par Chris le 22/12/2026. C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
+
+| Fichier | Usage |
+|---|---|
+| `img/apple-touch-icon.png` | Écran d'accueil de l'iPhone, 180 px, carré plein (iOS arrondit les coins) |
+| `img/icon.svg` | Favicon, coins arrondis |
+| `img/favicon.png` | Favicon de secours, 48 px |
+
 ## Typographie
 
 `"Helvetica Neue", Helvetica, Roboto, Arial, sans-serif`. Ces polices sont déjà sur les appareils : rien à télécharger.

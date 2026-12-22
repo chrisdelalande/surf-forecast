@@ -35,5 +35,8 @@ prefix = f'''<!doctype html>
 <meta name="theme-color" content="#22393d">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/favicon.png" sizes="48x48" type="image/png">
+<link rel="icon" href="img/icon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 '''
 open('app_live.html', 'w').write(prefix + head + '<script>\n' + live + '\n</script>\n</body>\n</html>\n')
