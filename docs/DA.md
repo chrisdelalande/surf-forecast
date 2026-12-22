@@ -79,17 +79,23 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 - **Accueil** : photo générique (290 px), « Hello Chris » et une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot s'ouvre sur ce jour-là.
-- **Page d'un spot** : bouton retour rond en haut à gauche de la photo.
-- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas. Sessions et Profil sont des emplacements vides pour l'instant.
-- **Passage d'un écran à l'autre** : glissement de 380 ms. Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
+- **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
+- **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
+- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions et Profil sont des emplacements vides pour l'instant.
+- **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 
 ## Écran d'ouverture
 
-- L'icône devient l'écran : fond ocre, vague sur toute la largeur, soleil qui se lève. L'accueil se prépare dessous et apparaît en fondu, complet, sans clignotement.
-- Durée : un lever de soleil complet (1,9 s) au minimum, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 2,5 s.
+- Une houle arrive, se dresse et déferle sur fond ocre, le soleil se lève derrière. Au sommet, la silhouette est celle de l'icône. Puis un mur d'eau traverse l'écran et découvre l'accueil, déjà complet derrière son écume.
+- Dessinée en code dans `src/wave.js` (canvas), sans vidéo ni image à télécharger.
+- Durée : 2,3 s au minimum avant que l'eau passe (1 s), 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
 - Pas de loader entre deux écrans, ni sur la page d'un spot.
 - Sur l'accueil, l'icône n'apparaît que lorsqu'on tire la page pour actualiser (mode appli uniquement).
-- `img/ouverture-*.png` : même image, affichée par iOS avant la page. Une par taille d'écran, à compléter si le téléphone change.
+- `img/ouverture-*.png` : première image de l'animation, affichée par iOS avant la page. À refaire si `wave.js` change son départ. Une par taille d'écran, à compléter si le téléphone change.
+
+## Mouvement
+
+Lent ou bref, jamais les deux au même endroit. Les photos des bannières avancent de 15 % en 13 à 16 s. Tout s'arrête si le téléphone demande de réduire les animations.
 
 ## Ajouter un spot
 

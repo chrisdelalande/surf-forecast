@@ -43,10 +43,12 @@ function bindPull() {
 }
 
 (async () => {
+  const splash = el('splash'), wave = WAVE.start(splash.firstElementChild);
+  document.body.classList.add('wait');
   history.scrollRestoration = 'manual';
   drawBanners(); bind(); bindAdd(); bindPull();
   onShow.spot = openSpot;
-  el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`); };
+  el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
   el('banners').addEventListener('animationend', e => e.target.classList.remove('new'));
   document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => back(); });
@@ -60,9 +62,10 @@ function bindPull() {
   addEventListener('hashchange', show); show();
   const data = loadAll().then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
-  /* un lever de soleil complet au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
-  await Promise.all([wait(REDUCED ? 500 : 1900), Promise.race([wait(6000), Promise.all([data, photos])])]);
-  el('splash').classList.add('off');
+  /* le temps que la vague se dresse et déferle au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
+  await Promise.all([wait(REDUCED ? 500 : 2300), Promise.race([wait(6000), Promise.all([data, photos])])]);
+  splash.classList.add('go'); document.body.classList.replace('wait', 'arrive');
+  wave.leave().then(() => setTimeout(() => document.body.classList.remove('arrive'), 900));
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
 })();
