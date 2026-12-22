@@ -314,7 +314,7 @@ function seaPhrase() {
 /* Les bannières s'affichent tout de suite, leur tag arrive avec les prévisions */
 let fresh = '';
 function drawBanners() {
-  el('banners').innerHTML = SPOTS.map((s, k) => `<button class="photo ban${s.id === fresh ? ' new' : ''}" style="--k:${Math.min(k, 2)}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
+  el('banners').innerHTML = SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
   fresh = '';
 }
 function drawHome(done = true) {
