@@ -40,6 +40,8 @@ Une vague sombre `#103f45` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Chois
 | `img/icon.svg` | Favicon, coins arrondis |
 | `img/favicon.png` | Favicon de secours, 48 px |
 
+L'icône, l'écran d'ouverture et la petite icône d'actualisation sont la même vague : la dernière pose de `src/wave.js`. Si elle change, refaire les trois fichiers et augmenter `?v=` dans `src/build.py`.
+
 ## Typographie
 
 `"Helvetica Neue", Helvetica, Roboto, Arial, sans-serif`. Ces polices sont déjà sur les appareils : rien à télécharger.
@@ -91,7 +93,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - Dessinée en code dans `src/wave.js` (canvas), rien à télécharger.
 - Durée : 2,2 s au minimum plus 0,5 s de fondu, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
 - Pas de loader entre deux écrans, ni sur la page d'un spot.
-- Sur l'accueil, l'icône n'apparaît que lorsqu'on tire la page pour actualiser (mode appli uniquement).
+- Sur l'accueil, l'icône n'apparaît que lorsqu'on tire la page pour actualiser (mode appli uniquement). La vague se dresse avec le doigt, puis retombe et se redresse pendant le chargement.
 - `img/ouverture-*.png` : première image de l'animation, affichée par iOS avant la page. À refaire si `wave.js` change son départ. Une par taille d'écran, à compléter si le téléphone change.
 
 ## Mouvement
