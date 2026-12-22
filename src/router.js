@@ -1,37 +1,29 @@
-/* Navigation : l'adresse (#home, #spot, #sessions, #profil) dit quel écran afficher.
+/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face).
    Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
-const VIEWS = ['home', 'spot', 'sessions', 'profil'];
-let onSpot = null;      // rempli une fois les prévisions chargées
-let view = null, homeY = 0, move = '', fromHome = false;
+const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face'];
+const TASK = ['search', 'place', 'face'];   // l'ajout d'un spot : plein écran, sans barre d'onglets
+const onShow = {};                          // ce que chaque écran fait en s'ouvrant
+let view = null, param = '', homeY = 0, move = '', depth = 0, pushed = false;   // depth : nombre d'écrans ouverts depuis l'accueil
 function show() {
-  const $ = id => document.getElementById(id);
-  const next = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-  if (next === view) return;
+  const [name, arg = ''] = location.hash.slice(1).split('/');
+  const next = VIEWS.includes(name) ? name : 'home', p = decodeURIComponent(arg);
+  if (next === view && p === param) return;
   if (view === 'home') homeY = scrollY;
-  fromHome = view === 'home';
-  VIEWS.forEach(v => { $(v).hidden = v !== next; $(v).classList.remove('fwd', 'back'); });
-  if (move) $(next).classList.add(move);
+  /* la profondeur est notée dans l'historique : elle reste juste même après un geste retour */
+  if (history.state && Number.isInteger(history.state.depth)) depth = history.state.depth;
+  else { depth = pushed ? depth + 1 : 0; history.replaceState({ depth }, ''); }
+  pushed = false;
+  VIEWS.forEach(v => { el(v).hidden = v !== next; el(v).classList.remove('fwd', 'back'); });
+  if (move) el(next).classList.add(move);
   move = '';
+  document.body.classList.toggle('task', TASK.includes(next));
   document.querySelectorAll('.tabs a').forEach(a => {
     if (a.dataset.t === (next === 'spot' ? 'home' : next)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  view = next;
+  view = next; param = p;
   scrollTo(0, next === 'home' ? homeY : 0);
-  if (next === 'spot' && onSpot) onSpot();
+  if (onShow[next]) onShow[next](p);
 }
-history.scrollRestoration = 'manual';
-addEventListener('hashchange', show);
-document.getElementById('open-spot').onclick = () => { move = 'fwd'; location.hash = 'spot'; };
-document.getElementById('back').onclick = () => {
-  move = 'back';
-  /* revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
-  if (fromHome) history.back(); else location.hash = 'home';
-};
-document.getElementById('add').onclick = () => {
-  document.getElementById('sheet-t').textContent = 'Ajouter un spot';
-  document.getElementById('sheet-p').innerHTML = '<p>C\'est la prochaine étape.</p><p>Tu pourras chercher une plage et la retrouver ici, avec son verdict.</p>';
-  document.getElementById('sheet').showModal();
-};
-/* un clic sur le fond (le dialog lui-même, pas son contenu) ferme la feuille */
-document.getElementById('sheet').onclick = e => { if (e.target.id === 'sheet' || e.target.closest('#sheet-x')) document.getElementById('sheet').close(); };
-show();
+function goTo(hash) { pushed = true; move = 'fwd'; location.hash = hash; }
+/* Revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
+function back(n = 1) { move = 'back'; if (depth >= n) history.go(-n); else location.hash = 'home'; }

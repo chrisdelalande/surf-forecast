@@ -1,0 +1,33 @@
+/* Les spots de Chris. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
+   swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
+   swellRange : écart accepté autour de swellIdeal. 30° pour Pornichet, réglé à la main. 50° pour un spot ajouté, dont on ne connaît que
+   l'orientation : à Pornichet, le réglage accepte déjà une houle jusqu'à 53° de l'axe de la plage. Proposition à recaler avec les sessions.
+   tide : vrai si la marée idéale (basse à mi-montante) est connue pour ce spot. */
+const PORNICHET = { id: 'pornichet', name: 'Pornichet', lat: 47.26, lon: -2.34, swellIdeal: 258, swellRange: 30, offshore: 55, tide: true, img: 'spot-pornichet' };
+const SPOTS_KEY = 'surf-spots', RANGE = 50;
+const BANNERS = ['spot-rochers', 'spot-large'];
+const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' && [s.lat, s.lon, s.swellIdeal, s.offshore].every(Number.isFinite);
+function readSpots() {
+  try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
+}
+const SPOTS = [PORNICHET, ...readSpots()];
+/* Renvoie faux si le téléphone refuse d'enregistrer (navigation privée, mémoire pleine) */
+function saveSpots() {
+  try {
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.slice(1).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
+    return true;
+  } catch (_) { return false; }
+}
+/* facing : direction du large. La houle idéale vient du large, le vent de terre vient de l'opposé. */
+function addSpot({ id, name, lat, lon, facing, data }) {
+  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[(SPOTS.length - 1) % BANNERS.length];
+  const s = { id, name, lat, lon, swellIdeal: Math.round(facing) % 360, swellRange: RANGE, offshore: Math.round(facing + 180) % 360, img, data };
+  SPOTS.push(s);
+  return { spot: s, saved: saveSpots() };
+}
+function removeSpot(id) {
+  const i = SPOTS.findIndex(s => s.id === id);
+  if (i < 1) return;
+  SPOTS.splice(i, 1); saveSpots();
+  try { localStorage.removeItem(`surf-cache-${id}`); } catch (_) {}
+}

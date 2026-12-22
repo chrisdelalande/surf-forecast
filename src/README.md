@@ -4,13 +4,30 @@
 
 | Fichier | Rôle |
 |---|---|
-| `head3.html` | Structure de la page et tout le CSS |
-| `script3.js` | Logique : verdict, créneaux, soleil, puis rendu (accueil, jours, indicateurs, heures) |
-| `router.js` | Navigation entre les écrans (accueil, spot, sessions, profil) |
-| `live_loader.js` | Appel Open-Meteo au chargement, cache hors ligne |
-| `gen_live.py` | Injection des données initiales (vides : rien de personnel n'est publié) |
-| `build_live.py`, `build.sh` | Assemblage |
+| `head.html` | Structure des écrans et tout le CSS |
+| `spots.js` | Liste des spots. Pornichet est réglé dans le code, les autres sont enregistrés dans le téléphone (`localStorage`) |
+| `live_loader.js` | Appel Open-Meteo pour un spot, copie hors ligne de 24 h |
+| `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
+| `router.js` | Navigation entre les écrans |
+| `add.js` | Ajout d'un spot : recherche, carte, direction du large |
+| `start.js` | Démarrage, écran d'ouverture, actualisation |
+| `build.py`, `build.sh` | Assemblage |
 
 Les photos sont dans `img/`. Les règles de design sont dans [`docs/DA.md`](../docs/DA.md) : à lire avant d'ajouter un écran.
 
 Régénérer : `sh src/build.sh` (Python 3 requis).
+
+## Services appelés depuis le navigateur, sans clé
+
+- **Open-Meteo** : prévisions (usage non commercial).
+- **IGN, `data.geopf.fr`** : recherche de plages, communes, altitudes, plan et photos aériennes. France métropolitaine seulement.
+
+Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `build.py`, sinon le navigateur le bloque.
+
+`lib/` contient [Leaflet](https://leafletjs.com) 1.9.4 (licence BSD), la carte. Elle n'est chargée qu'à l'ouverture de l'écran « Placer sur la carte ».
+
+## Fragile
+
+- **Direction du large** : devinée avec 72 altitudes IGN à 300, 600 et 1 000 m de la plage. Elle se trompe près d'une pointe ou d'une île, d'où l'étape de confirmation.
+- **Verdict d'un spot ajouté** : mêmes seuils que Pornichet, avec un écart de houle accepté de 50° au lieu de 30° (`RANGE` dans `spots.js`). À recaler avec les sessions.
+- **Mémoire** : effacer les données de Safari ou changer de téléphone fait perdre les spots ajoutés.
