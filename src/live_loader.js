@@ -61,6 +61,7 @@ async function liveLoad(spot) {
       const c = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (c && c.asof && Date.now() - new Date(c.asof + ':00').getTime() < 24 * 3600 * 1000) { spot.data = fill(c.marine, c.fc, c.asof); spot.data.stale = true; return true; }
     } catch (_) {}
+    spot.data = null;   // sinon une vieille prévision resterait affichée comme à jour
     return false;
   }
 }

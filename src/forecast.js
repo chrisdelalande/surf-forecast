@@ -1,6 +1,5 @@
 /* Le spot affiché et ses prévisions. useSpot() les change ; tous les calculs ci-dessous lisent ces variables. */
 let SPOT = PORNICHET, D = null, ASOF_DATE = '', ASOF_H = 0;
-const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NB = '\u00A0';
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
