@@ -17,37 +17,64 @@ function sheet(title, texts, action) {
   el('sheet').showModal();
 }
 
-/* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
-function bindPull() {
+/* Recharge les prévisions sans recharger la page. Le jour choisi reste choisi */
+async function reload() {
+  const day = sel;
+  await loadAll(); redraw();
+  const i = view === 'spot' ? days.findIndex(d => d.iso === day) : -1;
+  if (i >= 0 && day !== sel) pick(i, false);
+}
+
+/* Tirer vers le bas pour actualiser : la mer monte dans la photo avec le doigt, y reste pendant le chargement, puis se retire.
+   box : l'écran, top : sa photo d'en-tête, said : le texte qui annonce le chargement.
+   Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
+function bindPull(box, top, said) {
   if (!onHomeScreen()) return;
-  const home = el('home'), top = home.querySelector('.welcome'), logo = home.querySelector('.logo'), GO = 70;
-  let y0 = null, pull = 0, busy = false;
-  const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); if (k) WAVE.icon(logo, k); };
-  /* pendant le chargement, la vague retombe et se redresse toutes les 1,5 s */
-  const roll = t0 => { const step = now => { if (!busy) return; WAVE.icon(logo, .5 + .5 * Math.cos((now - t0) / 1500 * 2 * Math.PI)); requestAnimationFrame(step); }; if (REDUCED) WAVE.icon(logo, 1); else requestAnimationFrame(step); };
-  async function refresh() {
-    busy = true; pull = 26; draw(); home.style.setProperty('--p', 1); roll(performance.now());
-    el('sea').textContent = 'Je regarde la mer…';
-    await Promise.all([loadAll(), wait(1500)]);
-    busy = false; pull = 0; draw(); redraw();
-    const s = SPOTS.find(x => x.data); if (s && !s.data.stale) { useSpot(s); el('sea').textContent += ` ${badge()}.`; }
+  const cv = top.querySelector('.water'), g = cv.getContext('2d'), GO = 70, FULL = .62, MORE = 110;   // GO : distance qui déclenche, FULL : part de la photo sous l'eau
+  let from = null, pull = 0, level = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
+  function frame(now) {
+    const dt = last ? Math.min(34, now - last) / 1000 : 0; last = now; t += REDUCED ? 0 : dt;
+    const soft = REDUCED ? 1 : 1 - Math.exp(-dt * 9);
+    if (!held) pull += (0 - pull) * soft;
+    const goal = busy ? H * FULL : held ? H * FULL * Math.min(1.12, pull / GO) : 0;
+    level += (goal - level) * (held ? Math.max(soft, .5) : busy ? soft : soft * .6);
+    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.hidden = true; on = false; pull = level = last = 0; return; }
+    top.style.height = `${H + pull}px`;
+    WAVE.water(g, cv.clientWidth, H + MORE, level, t);
+    requestAnimationFrame(frame);
   }
-  home.addEventListener('touchstart', e => { if (!busy && scrollY <= 0) y0 = e.touches[0].clientY; }, { passive: true });
-  home.addEventListener('touchmove', e => {
-    if (y0 === null) return;
-    const d = e.touches[0].clientY - y0;
-    if (d <= 0) { if (pull) { pull = 0; draw(); } return; }
+  /* Le canvas a tout de suite sa taille maximale, calé en bas de la photo : il ne change pas de taille pendant le geste */
+  function wake() {
+    if (on) return;
+    const dpr = Math.min(3, devicePixelRatio || 1);
+    on = true; H = top.offsetHeight; cv.hidden = false; cv.style.height = `${H + MORE}px`;
+    cv.width = Math.round(top.clientWidth * dpr); cv.height = Math.round((H + MORE) * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestAnimationFrame(frame);
+  }
+  async function refresh() {
+    busy = true; said.textContent = 'Je regarde la mer…';
+    await wait(1400);   // le temps de voir l'eau monter, même si la réponse arrive tout de suite
+    await reload(); busy = false;
+    const s = SPOTS.find(x => x.data); if (view === 'home' && s && !s.data.stale) { useSpot(s); said.textContent += ` ${badge()}.`; }
+  }
+  box.addEventListener('touchstart', e => { from = !busy && !loading && scrollY <= 0 && e.touches.length === 1 && !e.target.closest('#hours') ? e.touches[0] : null; }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!from) return;
+    const dx = e.touches[0].clientX - from.clientX, dy = e.touches[0].clientY - from.clientY;
+    /* le sens se décide au premier mouvement : vers le haut on défile, sur le côté on change de jour */
+    if (!held) { if (Math.hypot(dx, dy) < 3) return; if (dy <= Math.abs(dx)) { from = null; return; } held = true; wake(); }
     if (e.cancelable) e.preventDefault();
-    home.classList.add('pulling'); pull = 110 * (1 - Math.exp(-d / 130)); draw();
+    pull = dy > 0 ? MORE * (1 - Math.exp(-dy / 130)) : 0;
   }, { passive: false });
-  const end = () => { if (y0 === null) return; y0 = null; home.classList.remove('pulling'); if (pull >= GO) refresh(); else { pull = 0; draw(); } };
-  home.addEventListener('touchend', end); home.addEventListener('touchcancel', end);
+  const end = () => { from = null; if (!held) return; held = false; if (pull >= GO) refresh(); };
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
 }
 
 (async () => {
-  const splash = el('splash'), wave = WAVE.start(splash.firstElementChild);
+  const splash = el('splash');
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindProfil(); bindPull();
+  drawBanners(); bind(); bindAdd(); bindProfil();
+  bindPull(el('home'), document.querySelector('.welcome'), el('sea')); bindPull(el('spot'), el('hero'), el('badge'));
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
@@ -64,8 +91,11 @@ function bindPull() {
   const data = loadAll().then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
   /* le temps que la vague se dresse au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
-  await Promise.all([wait(REDUCED ? 500 : 2200), Promise.race([wait(6000), Promise.all([data, photos])])]);
-  splash.classList.add('off'); setTimeout(wave.stop, 600);
+  await Promise.race([wait(6000), Promise.all([OPENING.done, data, photos])]);
+  splash.classList.add('off'); setTimeout(OPENING.stop, 600);
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && view !== 'moi' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
+  /* Retour dans l'appli après une demi-heure : les prévisions se mettent à jour sur place, sans repasser par l'écran d'ouverture */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && Date.now() - loadedAt > 30 * 60000) reload(); });
+  /* Garde l'appli dans le téléphone : elle s'ouvre sans attendre le réseau (voir sw.js) */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

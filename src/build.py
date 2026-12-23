@@ -1,10 +1,14 @@
 # Assemble la page : head.html (HTML + CSS) et les fichiers JS, dans l'ordre -> ../index.html
 from pathlib import Path
 
-ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'wave.js', 'start.js']
+ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'start.js']
 src = Path(__file__).parent
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ORDER)
 head = (src / 'head.html').read_text(encoding='utf-8')
+# La vague d'ouverture passe avant tout le reste : elle démarre dès que l'écran s'affiche
+MARK = '<!-- wave.js -->\n'
+assert MARK in head
+head = head.replace(MARK, '<script>\n' + (src / 'wave.js').read_text(encoding='utf-8') + '</script>\n')
 
 # ?v=2 : à augmenter quand l'icône change, sinon les navigateurs gardent l'ancienne
 CSP = "; ".join([
@@ -12,7 +16,7 @@ CSP = "; ".join([
     "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://data.geopf.fr",
     "connect-src https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr",
-    "base-uri 'none'", "form-action 'none'",
+    "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
 ])
 # Image affichée par iOS avant la page, une par taille d'écran (points x densité)
 SCREENS = [(390, 844, 3), (393, 852, 3)]
