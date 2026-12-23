@@ -1,6 +1,6 @@
-/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face, #moi/niveau).
+/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #reglages, #sources, #search, #place, #face, #moi/niveau).
    Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
-const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face', 'moi'];
+const VIEWS = ['home', 'spot', 'sessions', 'profil', 'reglages', 'sources', 'search', 'place', 'face', 'moi'];
 const TASK = ['search', 'place', 'face', 'moi'];   // l'ajout d'un spot et les questions du profil : plein écran, sans barre d'onglets
 const onShow = {};                          // ce que chaque écran fait en s'ouvrant
 let view = null, param = '', homeY = 0, move = '', depth = 0, pushed = false;   // depth : nombre d'écrans ouverts depuis l'accueil
@@ -20,7 +20,7 @@ function show() {
   move = '';
   document.body.classList.toggle('task', TASK.includes(next));
   document.querySelectorAll('.tabs a').forEach(a => {
-    if (a.dataset.t === (next === 'spot' ? 'home' : next)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.t === ({ spot: 'home', reglages: 'profil', sources: 'profil' }[next] || next)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   view = next; param = p;
   scrollTo(0, next === 'home' ? homeY : 0);
