@@ -392,25 +392,31 @@ const longDate = d => `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUT
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const fx = s => String(s).replace(/ ([:;?!])/g, '\u00A0$1').replace(/ (km\/h|m|s)\b/g, '\u00A0$1');
 
+/* Houle longue : plus les vagues sont espacées, plus elles sont puissantes à hauteur égale. Règle validée par Chris le 23/12/2026. */
+const P_LONG = 14, P_MAX = 18;
 /* Règles de verdict : voir doc 06. La règle « tempête » est une proposition de sécurité. */
 function classify(h, p, dir, wind, gust) {
   if (wind > 35 || (gust || 0) > 60) return { c: 'costaud', r: ['storm'] };
   if (h < 0.3) return { c: 'plat', r: ['flat'] };
   if (h > 1.5) return { c: 'costaud', r: ['big'] };
+  if (p >= P_MAX) return { c: 'costaud', r: ['surge'] };
   let c = (h >= 0.5 && h <= 1.0) ? 'go' : 'correct';
   const r = [];
   if (h < 0.5) r.push('small');
   if (h > 1.0) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
+  if (p >= P_LONG) { c = 'correct'; r.push('long'); }
   if (angdiff(dir, SPOT.swellIdeal) > SPOT.swellRange) { c = 'correct'; r.push('dir'); }
   return { c, r };
 }
-const PRIORITY = ['storm', 'big', 'flat', 'large', 'wind', 'period', 'dir', 'small'];
+const PRIORITY = ['storm', 'big', 'surge', 'flat', 'large', 'long', 'wind', 'period', 'dir', 'small'];
 const REASON = {
   storm: 'Tempête : vent très fort, on reste au sec.',
   flat: 'Presque pas de vagues : le déplacement ne vaut pas le coup.',
   big: 'Vagues trop grosses pour ton niveau : on reste sur le sable.',
+  surge: 'Houle très longue : des vagues trop puissantes pour ton niveau, même petites.',
+  long: 'Houle longue : des vagues plus puissantes que leur taille, prudence.',
   large: 'Vagues costaudes pour ton niveau : prudence, reste près du bord.',
   wind: 'Vent fort : la surface sera hachée.',
   period: 'Vagues trop rapprochées : la mer sera désordonnée.',
@@ -474,7 +480,7 @@ function buildDay(iso) {
   return o;
 }
 
-function periodWord(p) { return p >= 9 ? 'bien formées, bien espacées' : p >= 8 ? 'correctement espacées' : 'rapprochées, désordonnées'; }
+function periodWord(p) { return p >= P_LONG ? 'très espacées, donc puissantes' : p >= 9 ? 'bien formées, bien espacées' : p >= 8 ? 'correctement espacées' : 'rapprochées, désordonnées'; }
 function windWord(v) { return v < 5 ? 'quasi nul' : v <= 15 ? 'faible' : v <= 25 ? 'modéré' : v <= 35 ? 'fort' : 'très fort'; }
 function windDirWord(deg, v) { if (v < 5) return ''; const d = angdiff(deg, SPOT.offshore); return d <= 45 ? 'vient de la terre : surface lisse' : d <= 110 ? 'vient de côté' : 'vient de la mer : surface hachée'; }
 function tideWord(s) { const lv = s.lvl < 0.33 ? 'basse' : s.lvl < 0.66 ? 'mi-marée' : 'haute'; return `${lv}, ${s.slope >= 0 ? 'montante' : 'descendante'}`; }
@@ -507,8 +513,8 @@ let days = [], sheets = {}, hour = null;
 /* Couleur d'un indicateur : mêmes seuils que classify(), pour ne jamais contredire le verdict */
 function waveLevel(h, p, dir) {
   if (h < 0.3) return 'plat';
-  if (h > 1.5) return 'costaud';
-  return h >= 0.5 && h <= 1.0 && p >= 8 && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
+  if (h > 1.5 || p >= P_MAX) return 'costaud';
+  return h >= 0.5 && h <= 1.0 && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
@@ -588,7 +594,7 @@ function drawZones(o) {
     { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
       p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
         'La hauteur est celle de la houle, avant qu\'elle casse sur la plage. Entre 0,5 et 1 m, c\'est confortable pour un débutant.',
-        'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée.'] },
+        'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée. À partir de 14, elles sont plus puissantes qu\'elles n\'en ont l\'air.'] },
     { t: 'Vent', c: windLevel(v.w, v.g), b: fr(v.w, 0), u: 'km/h', s: dir ? `Il ${dir.split(' :')[0]}` : cap(windWord(v.w)),
       p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
         'Un vent qui vient de la terre lisse la surface. Un vent qui vient de la mer la hache.',
