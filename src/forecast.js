@@ -111,7 +111,7 @@ function gear(water, windy) {
   let lo, hi, acc = [];
   if (water >= 20) { lo = 0; hi = 1; }
   else if (water >= 17) { lo = 1; hi = 1; }
-  else if (water >= 14) { lo = 2; hi = 2; if (water >= 15) acc.push('chaussons'); }
+  else if (water >= 14) { lo = 2; hi = 2; if (water <= 15) acc.push('chaussons'); }
   else if (water >= 11) { lo = 2; hi = 3; acc.push('chaussons'); if (water <= 12) acc.push('cagoule'); }
   else { lo = 3; hi = 4; acc.push('chaussons', 'gants', 'cagoule'); }
   if (windy) { lo = Math.min(4, lo + 1); hi = Math.min(4, hi + 1); }
