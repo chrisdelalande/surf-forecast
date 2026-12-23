@@ -128,15 +128,16 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
 - Dessinée en code dans `src/wave.js` (canvas), rien à télécharger.
 - **Aucun temps mort.** La vague bouge dès sa première image, car iOS montre déjà la mer calme avant la page. Son code passe avant tout le reste de la page. Si le téléphone est occupé, elle ralentit au lieu de sauter.
-- L'appli est gardée dans le téléphone (`sw.js`) : elle s'ouvre sans attendre le réseau. Une nouvelle version du site s'affiche donc à la deuxième ouverture.
+- L'appli est gardée dans le téléphone (`sw.js`) : elle s'ouvre sans attendre le réseau. Une nouvelle version du site s'installe quand l'appli passe à l'arrière-plan, jamais sous les yeux.
 - Durée : 2 s au minimum plus 0,5 s de fondu, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
 - Pas de loader entre deux écrans, ni sur la page d'un spot.
 - `img/ouverture-*.png` : première image de l'animation, affichée par iOS avant la page. À refaire si `wave.js` change son départ. Une par taille d'écran, à compléter si le téléphone change.
 
 ## Tirer pour actualiser
 
-- La mer (`#103f45`, celle de l'icône) monte dans la photo d'en-tête avec le doigt. Au lâcher, elle reste aux deux tiers et roule pendant le chargement, puis se retire. Le texte reste lisible, au-dessus de l'eau. Pas d'icône ni de roue : l'ancienne petite icône a été refusée par Chris le 23/12/2026.
-- Sur l'accueil et la page d'un spot, les deux écrans qui affichent des prévisions. Mode appli uniquement. Le jour choisi reste choisi.
+- La mer (`#103f45`, celle de l'icône) remplit l'en-tête avec le doigt, jusqu'en haut de l'écran. Au lâcher, elle dépasse un peu son niveau et revient, roule pendant le chargement, puis se retire. Le texte reste lisible, au-dessus de l'eau. Pas d'icône ni de roue : l'ancienne petite icône a été refusée par Chris le 23/12/2026.
+- Le même geste sur l'accueil, la page d'un spot, Sessions et Profil. Mode appli uniquement. Le jour choisi reste choisi.
+- Sans photo (Sessions), le texte foncé passe en blanc exactement sous la vague : une copie blanche, découpée selon la surface.
 - Après une demi-heure sans ouvrir l'appli, les prévisions se mettent à jour sur place, sans écran d'ouverture.
 
 ## Mouvement

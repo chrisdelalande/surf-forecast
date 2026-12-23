@@ -14,7 +14,7 @@
 | `wave.js` | L'eau : la vague de l'écran d'ouverture et la mer qui monte quand on tire pour actualiser. Chargé avant le reste |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
-| `../sw.js` | À la racine, pas généré. Garde l'appli dans le téléphone pour l'ouvrir sans réseau. La mise à jour se fait derrière : une nouvelle version s'affiche à la deuxième ouverture |
+| `../sw.js` | À la racine, pas généré. Garde l'appli dans le téléphone pour l'ouvrir sans réseau. La mise à jour se fait derrière, et une nouvelle version s'installe quand l'appli passe à l'arrière-plan |
 
 Les photos sont dans `img/`. Les règles de design sont dans [`docs/DA.md`](../docs/DA.md) : à lire avant d'ajouter un écran.
 
