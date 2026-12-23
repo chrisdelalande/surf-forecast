@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4b04f">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; connect-src https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; connect-src https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -49,9 +49,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 #splash.off { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes say { to { opacity: 1; } }
 
-/* Actualiser en tirant l'accueil : la petite icône n'existe que pendant le geste et le chargement (--p : avancée de 0 à 1). wave.js y dessine la vague : elle monte avec le doigt */
-.logo { position: absolute; z-index: 3; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); width: 56px; height: 56px; margin-left: -28px; border-radius: var(--r-card); box-shadow: 0 2px 10px #0004; opacity: var(--p, 0); transform: scale(calc(.6 + var(--p, 0) * .4)); transition: transform .35s var(--ease), opacity .3s; pointer-events: none; }
-.welcome { transition: height .35s var(--ease); } .pulling .welcome, .pulling .logo { transition: none; }
+/* Actualiser en tirant : la mer monte dans la photo, sous le texte (voir bindPull, start.js) */
+.water { position: absolute; z-index: 1; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 
 /* Accueil */
 .photo { position: relative; overflow: hidden; background: var(--deep); color: #fff; }
@@ -266,9 +265,86 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
 <div id="splash" role="status" aria-label="Chargement des prévisions"><canvas aria-hidden="true"></canvas><p>Je regarde la mer…</p></div>
+<script>
+/* L'eau du site, dessinée sur un canvas à partir du seul temps écoulé. Une forme, un mouvement.
+   draw : la vague de l'icône qui se dresse autour du soleil, écran d'ouverture. Repère de l'icône (512 x 512).
+   water : la mer qui monte dans une photo quand on tire la page pour actualiser.
+   Ce fichier est chargé seul, juste après l'écran d'ouverture (voir build.py) : la vague part sans attendre le reste. */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WAVE = (() => {
+  const SKY = '#f4b04f', DEEP = '#103f45', CREAM = '#fffaf0';
+  /* Trois poses : mer calme, houle qui se dresse, vague de l'icône. Chaque ligne est un tronçon de courbe de Bézier :
+     deux poignées puis le point d'arrivée. Quatre tronçons du dos jusqu'à la lèvre, trois de la lèvre au creux. */
+  const POSES = [
+    [[-90, 392, -40, 391, 0, 388], [36, 385, 64, 384, 100, 380], [160, 373, 230, 364, 290, 364], [312, 364, 332, 365, 350, 367],
+      [354, 367.5, 358, 368, 362, 368.6], [370, 369.8, 380, 371, 392, 373], [414, 376, 440, 381, 480, 381]],
+    [[-90, 392, -40, 391, 0, 382], [50, 371, 72, 330, 110, 290], [158, 240, 230, 158, 292, 156], [316, 155, 334, 162, 348, 176],
+      [338, 182, 328, 194, 322, 208], [308, 240, 300, 268, 308, 300], [320, 350, 370, 381, 450, 381]],
+    [[-90, 392, -40, 392, 0, 384], [62, 372, 84, 290, 116, 214], [154, 124, 246, 72, 338, 78], [408, 83, 450, 130, 463, 186],
+      [424, 162, 378, 156, 338, 168], [278, 186, 248, 246, 259, 302], [271, 362, 345, 382, 440, 382]]
+  ];
+  const mix = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x);
+  /* k : 0 à 2, d'une pose à la suivante */
+  function pose(k) {
+    const i = Math.min(1, Math.floor(k));
+    return POSES[i].map((c, n) => c.map((v, j) => mix(v, POSES[i + 1][n][j], k - i)));
+  }
+  /* Le ciel, le soleil et la vague. up : 0 = mer calme, 1 = vague dressée. sink : léger creux de la respiration */
+  function scene(g, w, h, up, sink = 0) {
+    g.fillStyle = CREAM; g.beginPath(); g.arc(356, 264, 62, 0, 7); g.fill();
+    g.save(); g.translate(mix(-190, 0, up), 0); g.fillStyle = DEEP; g.beginPath();
+    g.moveTo(-w - 200, 392); g.lineTo(-160, 392); pose(up * 2 - sink).forEach(c => g.bezierCurveTo(...c)); g.bezierCurveTo(600, 382, 700, 380, w + 900, 380);
+    g.lineTo(w + 900, h); g.lineTo(-w - 200, h); g.fill(); g.restore();
+  }
+  /* iOS montre déjà la mer calme avant la page (img/ouverture-*.png) : la vague doit bouger dès sa première image, sinon l'appli semble figée.
+     D'où un départ franc, puis un ralenti */
+  const rise = x => .3 * smooth(x) + .7 * (1 - (1 - x) * (1 - x));
+  /* t : secondes depuis l'ouverture. La vague monte en 1,6 s, puis respire tant que les données chargent */
+  function draw(g, W, H, t) {
+    const S = Math.min(W, 480) / 430;
+    g.fillStyle = SKY; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2 - 282 * S, H * .58 - 380 * S); g.scale(S, S);
+    scene(g, W / S, H * 3, rise(clamp(t / 1.6)), t > 1.6 ? .09 * (1 - Math.cos((t - 1.6) * 2)) : 0);
+    g.restore();
+  }
+  /* La mer dans un en-tête de W x H : level = hauteur de l'eau depuis le bas, swell = hauteur de la houle, en pixels.
+     Des crêtes serrées et des creux larges, comme une vraie houle. La seconde, plus longue, évite l'effet de motif qui défile */
+  function water(g, W, H, level, t, swell = 12) {
+    g.clearRect(0, 0, W, H); if (level <= 0) return;
+    const a = Math.min(swell, level / 2), y = x => {
+      const p = x / W * 5.2 - t * 2.3, q = x / W * 2.1 - t * 1.1;
+      return H - level - a * (Math.cos(p) + .28 * Math.cos(2 * p) + .5 * Math.cos(q));
+    };
+    g.fillStyle = DEEP; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 4; x += 4) g.lineTo(x, y(x)); g.lineTo(W + 4, H); g.fill();
+  }
+  /* Le temps avance image par image, de 34 ms au plus : si le téléphone est occupé, la vague ralentit au lieu de sauter.
+     done : tenue quand la vague est dressée */
+  function start(cv) {
+    const box = cv.parentElement, g = cv.getContext('2d'), dpr = Math.min(3, devicePixelRatio || 1);
+    let on = true, t = 0, last = 0, up;
+    const done = new Promise(r => { up = r; });
+    const frame = now => {
+      if (!on) return;
+      if (last) t += Math.min(34, now - last) / 1000;
+      last = now;
+      const W = box.clientWidth, H = box.clientHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(g, W, H, REDUCED ? 1.6 : t);
+      if (REDUCED) { setTimeout(up, 500); return; }
+      if (t > 2) up();
+      requestAnimationFrame(frame);
+    };
+    frame(0);
+    return { done, stop: () => { on = false; } };
+  }
+  return { start, water };
+})();
+const OPENING = WAVE.start(document.querySelector('#splash canvas'));
+</script>
 <div class="page">
 <main id="home" hidden>
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="water" hidden aria-hidden="true"></canvas><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
@@ -279,6 +355,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
+  <canvas class="water" hidden aria-hidden="true"></canvas>
   <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
   <div class="sum" id="sum" aria-live="polite"><p class="why">Je regarde la mer…</p></div>
 </header>
@@ -640,13 +717,13 @@ async function liveLoad(spot) {
       const c = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (c && c.asof && Date.now() - new Date(c.asof + ':00').getTime() < 24 * 3600 * 1000) { spot.data = fill(c.marine, c.fc, c.asof); spot.data.stale = true; return true; }
     } catch (_) {}
+    spot.data = null;   // sinon une vieille prévision resterait affichée comme à jour
     return false;
   }
 }
 
 /* Le spot affiché et ses prévisions. useSpot() les change ; tous les calculs ci-dessous lisent ces variables. */
 let SPOT = PORNICHET, D = null, ASOF_DATE = '', ASOF_H = 0;
-const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NB = '\u00A0';
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -1323,63 +1400,6 @@ function bindAdd() {
   el('ok').onclick = () => confirmSpot(draft, ang, 'ok', 'fm');
 }
 
-/* La vague de l'icône, qui se dresse autour du soleil : écran d'ouverture (draw) et petite icône d'actualisation (icon).
-   Une forme, un mouvement. Dessin sur un canvas, dans le repère de l'icône (512 x 512), à partir du seul temps écoulé. */
-const WAVE = (() => {
-  const SKY = '#f4b04f', DEEP = '#103f45', CREAM = '#fffaf0';
-  /* Trois poses : mer calme, houle qui se dresse, vague de l'icône. Chaque ligne est un tronçon de courbe de Bézier :
-     deux poignées puis le point d'arrivée. Quatre tronçons du dos jusqu'à la lèvre, trois de la lèvre au creux. */
-  const POSES = [
-    [[-90, 392, -40, 391, 0, 388], [36, 385, 64, 384, 100, 380], [160, 373, 230, 364, 290, 364], [312, 364, 332, 365, 350, 367],
-      [354, 367.5, 358, 368, 362, 368.6], [370, 369.8, 380, 371, 392, 373], [414, 376, 440, 381, 480, 381]],
-    [[-90, 392, -40, 391, 0, 382], [50, 371, 72, 330, 110, 290], [158, 240, 230, 158, 292, 156], [316, 155, 334, 162, 348, 176],
-      [338, 182, 328, 194, 322, 208], [308, 240, 300, 268, 308, 300], [320, 350, 370, 381, 450, 381]],
-    [[-90, 392, -40, 392, 0, 384], [62, 372, 84, 290, 116, 214], [154, 124, 246, 72, 338, 78], [408, 83, 450, 130, 463, 186],
-      [424, 162, 378, 156, 338, 168], [278, 186, 248, 246, 259, 302], [271, 362, 345, 382, 440, 382]]
-  ];
-  const mix = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x);
-  /* k : 0 à 2, d'une pose à la suivante */
-  function pose(k) {
-    const i = Math.min(1, Math.floor(k));
-    return POSES[i].map((c, n) => c.map((v, j) => mix(v, POSES[i + 1][n][j], k - i)));
-  }
-  /* Le ciel, le soleil et la vague. up : 0 = mer calme, 1 = vague dressée. sink : léger creux de la respiration */
-  function scene(g, w, h, up, sink = 0) {
-    g.fillStyle = CREAM; g.beginPath(); g.arc(356, 264, 62, 0, 7); g.fill();
-    g.save(); g.translate(mix(-190, 0, up), 0); g.fillStyle = DEEP; g.beginPath();
-    g.moveTo(-w - 200, 392); g.lineTo(-160, 392); pose(up * 2 - sink).forEach(c => g.bezierCurveTo(...c)); g.bezierCurveTo(600, 382, 700, 380, w + 900, 380);
-    g.lineTo(w + 900, h); g.lineTo(-w - 200, h); g.fill(); g.restore();
-  }
-  /* t : secondes depuis l'ouverture. La vague monte en 1,6 s, puis respire tant que les données chargent */
-  function draw(g, W, H, t) {
-    const S = Math.min(W, 480) / 430;
-    g.fillStyle = SKY; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(W / 2 - 282 * S, H * .58 - 380 * S); g.scale(S, S);
-    scene(g, W / S, H * 3, smooth(clamp((t - .1) / 1.5)), t > 1.6 ? .09 * (1 - Math.cos((t - 1.6) * 2)) : 0);
-    g.restore();
-  }
-  /* La même image, cadrée comme l'icône, dans un petit canvas carré */
-  function icon(cv, up) {
-    const g = cv.getContext('2d'), k = cv.width / 512;
-    g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = SKY; g.fillRect(0, 0, 512, 512); scene(g, 512, 600, smooth(clamp(up)));
-  }
-  function start(cv) {
-    const box = cv.parentElement, g = cv.getContext('2d'), t0 = performance.now(), dpr = Math.min(3, devicePixelRatio || 1);
-    let on = true;
-    const frame = now => {
-      if (!on) return;
-      const W = box.clientWidth, H = box.clientHeight;
-      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(g, W, H, REDUCED ? 1.6 : Math.max(0, now - t0) / 1000);
-      if (!REDUCED) requestAnimationFrame(frame);
-    };
-    frame(t0);
-    return { stop: () => { on = false; } };
-  }
-  return { start, draw, icon };
-})();
-
 /* Démarrage : l'écran d'ouverture reste devant tant que l'accueil n'est pas complet dessous. */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let loadedAt = 0;
@@ -1399,37 +1419,64 @@ function sheet(title, texts, action) {
   el('sheet').showModal();
 }
 
-/* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
-function bindPull() {
+/* Recharge les prévisions sans recharger la page. Le jour choisi reste choisi */
+async function reload() {
+  const day = sel;
+  await loadAll(); redraw();
+  const i = view === 'spot' ? days.findIndex(d => d.iso === day) : -1;
+  if (i >= 0 && day !== sel) pick(i, false);
+}
+
+/* Tirer vers le bas pour actualiser : la mer monte dans la photo avec le doigt, y reste pendant le chargement, puis se retire.
+   box : l'écran, top : sa photo d'en-tête, said : le texte qui annonce le chargement.
+   Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
+function bindPull(box, top, said) {
   if (!onHomeScreen()) return;
-  const home = el('home'), top = home.querySelector('.welcome'), logo = home.querySelector('.logo'), GO = 70;
-  let y0 = null, pull = 0, busy = false;
-  const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); if (k) WAVE.icon(logo, k); };
-  /* pendant le chargement, la vague retombe et se redresse toutes les 1,5 s */
-  const roll = t0 => { const step = now => { if (!busy) return; WAVE.icon(logo, .5 + .5 * Math.cos((now - t0) / 1500 * 2 * Math.PI)); requestAnimationFrame(step); }; if (REDUCED) WAVE.icon(logo, 1); else requestAnimationFrame(step); };
-  async function refresh() {
-    busy = true; pull = 26; draw(); home.style.setProperty('--p', 1); roll(performance.now());
-    el('sea').textContent = 'Je regarde la mer…';
-    await Promise.all([loadAll(), wait(1500)]);
-    busy = false; pull = 0; draw(); redraw();
-    const s = SPOTS.find(x => x.data); if (s && !s.data.stale) { useSpot(s); el('sea').textContent += ` ${badge()}.`; }
+  const cv = top.querySelector('.water'), g = cv.getContext('2d'), GO = 70, FULL = .62, MORE = 110;   // GO : distance qui déclenche, FULL : part de la photo sous l'eau
+  let from = null, pull = 0, level = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
+  function frame(now) {
+    const dt = last ? Math.min(34, now - last) / 1000 : 0; last = now; t += REDUCED ? 0 : dt;
+    const soft = REDUCED ? 1 : 1 - Math.exp(-dt * 9);
+    if (!held) pull += (0 - pull) * soft;
+    const goal = busy ? H * FULL : held ? H * FULL * Math.min(1.12, pull / GO) : 0;
+    level += (goal - level) * (held ? Math.max(soft, .5) : busy ? soft : soft * .6);
+    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.hidden = true; on = false; pull = level = last = 0; return; }
+    top.style.height = `${H + pull}px`;
+    WAVE.water(g, cv.clientWidth, H + MORE, level, t);
+    requestAnimationFrame(frame);
   }
-  home.addEventListener('touchstart', e => { if (!busy && scrollY <= 0) y0 = e.touches[0].clientY; }, { passive: true });
-  home.addEventListener('touchmove', e => {
-    if (y0 === null) return;
-    const d = e.touches[0].clientY - y0;
-    if (d <= 0) { if (pull) { pull = 0; draw(); } return; }
+  /* Le canvas a tout de suite sa taille maximale, calé en bas de la photo : il ne change pas de taille pendant le geste */
+  function wake() {
+    if (on) return;
+    const dpr = Math.min(3, devicePixelRatio || 1);
+    on = true; H = top.offsetHeight; cv.hidden = false; cv.style.height = `${H + MORE}px`;
+    cv.width = Math.round(top.clientWidth * dpr); cv.height = Math.round((H + MORE) * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestAnimationFrame(frame);
+  }
+  async function refresh() {
+    busy = true; said.textContent = 'Je regarde la mer…';
+    await wait(1400);   // le temps de voir l'eau monter, même si la réponse arrive tout de suite
+    await reload(); busy = false;
+    const s = SPOTS.find(x => x.data); if (view === 'home' && s && !s.data.stale) { useSpot(s); said.textContent += ` ${badge()}.`; }
+  }
+  box.addEventListener('touchstart', e => { from = !busy && !loading && scrollY <= 0 && e.touches.length === 1 && !e.target.closest('#hours') ? e.touches[0] : null; }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!from) return;
+    const dx = e.touches[0].clientX - from.clientX, dy = e.touches[0].clientY - from.clientY;
+    /* le sens se décide au premier mouvement : vers le haut on défile, sur le côté on change de jour */
+    if (!held) { if (Math.hypot(dx, dy) < 3) return; if (dy <= Math.abs(dx)) { from = null; return; } held = true; wake(); }
     if (e.cancelable) e.preventDefault();
-    home.classList.add('pulling'); pull = 110 * (1 - Math.exp(-d / 130)); draw();
+    pull = dy > 0 ? MORE * (1 - Math.exp(-dy / 130)) : 0;
   }, { passive: false });
-  const end = () => { if (y0 === null) return; y0 = null; home.classList.remove('pulling'); if (pull >= GO) refresh(); else { pull = 0; draw(); } };
-  home.addEventListener('touchend', end); home.addEventListener('touchcancel', end);
+  const end = () => { from = null; if (!held) return; held = false; if (pull >= GO) refresh(); };
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
 }
 
 (async () => {
-  const splash = el('splash'), wave = WAVE.start(splash.firstElementChild);
+  const splash = el('splash');
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindProfil(); bindPull();
+  drawBanners(); bind(); bindAdd(); bindProfil();
+  bindPull(el('home'), document.querySelector('.welcome'), el('sea')); bindPull(el('spot'), el('hero'), el('badge'));
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
@@ -1446,10 +1493,13 @@ function bindPull() {
   const data = loadAll().then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
   /* le temps que la vague se dresse au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
-  await Promise.all([wait(REDUCED ? 500 : 2200), Promise.race([wait(6000), Promise.all([data, photos])])]);
-  splash.classList.add('off'); setTimeout(wave.stop, 600);
+  await Promise.race([wait(6000), Promise.all([OPENING.done, data, photos])]);
+  splash.classList.add('off'); setTimeout(OPENING.stop, 600);
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && view !== 'moi' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
+  /* Retour dans l'appli après une demi-heure : les prévisions se mettent à jour sur place, sans repasser par l'écran d'ouverture */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && Date.now() - loadedAt > 30 * 60000) reload(); });
+  /* Garde l'appli dans le téléphone : elle s'ouvre sans attendre le réseau (voir sw.js) */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 
 </script>
