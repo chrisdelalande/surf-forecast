@@ -106,7 +106,8 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot s'ouvre sur ce jour-là.
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
-- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions et Profil sont des emplacements vides pour l'instant.
+- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.
+- **Profil** : rubrique « Sources » (Open-Meteo, licence, IGN, Pexels). Rien sur l'accueil (demande de Chris). Le lien Open-Meteo.com reste aussi en bas de la page d'un spot, car leur licence le demande à côté des données. « © IGN » reste sur les cartes.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 
 ## Écran d'ouverture
@@ -126,8 +127,8 @@ Lent ou bref, jamais les deux au même endroit. Les photos des bannières avance
 ## Ajouter un spot
 
 1. **Chercher** : les plages proches d'abord, avec leur vue aérienne. Le nom d'une plage ou d'une commune fonctionne.
-2. **Ou placer sur la carte** : on déplace la carte sous un repère fixe. Plan de loin, photo aérienne de près.
-3. **Orienter** : « Vers où regarde la plage ? ». La flèche est déjà tournée vers le large, on confirme ou on corrige.
+2. **Ou toucher la carte** : elle prend tout l'écran sous le titre. Le repère tombe là où on touche, on touche ailleurs ou on le tire pour le déplacer. Une carte de saisie monte du bas et demande le nom. Plan de loin, photo aérienne de près. L'ancien repère fixe au centre a été refusé par Chris le 23/12/2026.
+3. **Orienter** : la direction du large est devinée. Après la carte, elle s'affiche en cône sur le repère, avec « Corriger » ; après une recherche, ou si elle n'est pas sûre, l'écran « Vers où regarde la plage ? » la fait confirmer.
 
 Un spot ajouté se retire en bas de sa page. Pornichet ne se retire pas.
 

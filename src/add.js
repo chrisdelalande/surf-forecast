@@ -86,25 +86,63 @@ function loadLeaflet() {
   return leaflet;
 }
 const tiles = (layer, format) => `${IGN}/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${format}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+/* On touche la carte : le repère tombe à cet endroit, l'app cherche la mer autour et une carte demande le nom.
+   Toucher ailleurs ou tirer le repère le déplace. spotAt : le point choisi, facing : la direction du large devinée. */
+let marker = null, spotAt = null, tap = 0;
 onShow.place = async () => {
-  if (el('q').value && !el('nm').value) el('nm').value = cap(el('q').value.trim()).slice(0, 28);
-  hint(''); checkName();
-  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.', true); return; }
+  try { await loadLeaflet(); } catch (_) { sheet('La carte ne se charge pas', ['Vérifie ta connexion, puis réessaie.']); return; }
   if (view !== 'place') return;
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18 });
     /* de loin le plan et ses noms, de près la photo aérienne */
     L.tileLayer(tiles('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), { maxZoom: 13 }).addTo(map);
     L.tileLayer(tiles('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), { minZoom: 14, maxZoom: 18 }).addTo(map);
-    map.on('movestart', () => { el('pan').classList.add('drag'); hint(''); });
-    map.on('moveend', () => el('pan').classList.remove('drag'));
+    /* on attend un quart de seconde : deux touches rapides servent à zoomer, pas à poser le repère */
+    map.on('click', e => { clearTimeout(tap); tap = setTimeout(() => drop(e.latlng), 250); });
+    map.on('dblclick zoomstart dragstart', () => clearTimeout(tap));
+    el('map').addEventListener('keydown', e => { if (e.key === 'Enter') drop(map.getCenter()); });
   }
   map.invalidateSize();
   const c = town || SPOTS[0];
   if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
 };
-const hint = (t, bad) => say('ph', t, bad);
-const checkName = () => { el('put').disabled = !el('nm').value.trim(); };
+const PIN = '<svg class="cone" viewBox="0 0 220 220"><path d="M110 110L72.4 6.700A110 110 0 0 1 147.600 6.700z"/></svg><svg class="mark" viewBox="0 0 44 54"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg>';
+function lift() { clearTimeout(tap); if (marker) { marker.remove(); marker = null; } spotAt = null; el('nm').value = ''; el('card').hidden = true; }
+async function drop(at) {
+  if (view !== 'place') return;
+  const p = { lat: +at.lat.toFixed(5), lon: +at.lng.toFixed(5) };
+  p.id = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+  if (marker) marker.remove();
+  marker = L.marker(at, { draggable: true, icon: L.divIcon({ className: 'pin drop-in', html: PIN, iconSize: [0, 0] }) }).addTo(map);
+  marker.on('dragend', () => drop(marker.getLatLng()));
+  spotAt = p;
+  if (el('card').hidden) { el('card').hidden = false; if (el('q').value && !el('nm').value) el('nm').value = cap(el('q').value.trim()).slice(0, 28); }
+  say('ph', 'Je cherche où est la mer…'); checkName();
+  /* le repère se place au milieu de ce que la carte de saisie laisse visible ; de loin, on se rapproche */
+  const z = Math.max(map.getZoom(), 15), shift = el('card').offsetHeight / 2;
+  map.setView(map.unproject(map.project(at, z).add([0, shift]), z), z, { animate: !REDUCED });
+  if (SPOTS.some(s => s.id === p.id)) { p.bad = true; say('ph', 'Ce spot est déjà dans ta liste.', true); checkName(); return; }
+  let g = null; try { g = await guessFacing(p); } catch (_) {}
+  if (spotAt !== p) return;
+  p.ready = true;
+  if (g && (g.share < 0.05 || g.share > 0.95)) { p.bad = true; say('ph', g.share < 0.05 ? 'Pas de mer à moins de 1 km. Touche plus près de l\'eau.' : 'Tu es au large, ou hors de France. Touche plus près de la plage.', true); checkName(); return; }
+  p.facing = g && g.sure ? g.facing : null;
+  if (p.facing === null) say('ph', 'Il me manque la direction du large : tu l\'indiques juste après.');
+  else {
+    const c = marker.getElement().querySelector('.cone'); c.style.transform = `rotate(${p.facing}deg)`; c.classList.add('on');
+    say('ph', `La plage regarde vers ${TO[Math.round(p.facing / 45) % 8]}.`);
+    el('ph').insertAdjacentHTML('beforeend', '<button class="fix" type="button">Corriger</button>');
+  }
+  checkName();
+}
+const TO = ['le nord', 'le nord-est', 'l\'est', 'le sud-est', 'le sud', 'le sud-ouest', 'l\'ouest', 'le nord-ouest'];
+/* Sans direction du large sûre, on passe par l'écran d'orientation avant d'ajouter */
+function checkName() {
+  const p = spotAt;
+  el('put').disabled = !p || !p.ready || p.bad || !el('nm').value.trim();
+  el('put').textContent = p && p.ready && !p.bad && p.facing === null ? 'Continuer' : 'Ajouter ce spot';
+}
+const named = () => ({ id: spotAt.id, lat: spotAt.lat, lon: spotAt.lon, facing: spotAt.facing, name: el('nm').value.trim() || 'Mon spot' });
 
 /* ---------- Direction du large ---------- */
 /* On lit l'altitude de 72 points autour de la plage (IGN). Ceux au niveau de la mer donnent, en moyenne, la direction du large. */
@@ -117,7 +155,8 @@ async function guessFacing(p) {
   const z = (await getJSON(`${IGN}/altimetrie/1.0/calcul/alti/rest/elevation.json?resource=ign_rge_alti_wld&delimiter=%7C&zonly=true&lon=${encodeURIComponent(list('lon'))}&lat=${encodeURIComponent(list('lat'))}`)).elevations;
   if (!Array.isArray(z) || z.length !== pts.length) throw new Error('format');
   const sea = pts.filter((_, i) => z[i] < 0.5), sum = f => sea.reduce((t, x) => t + f(x.a), 0);
-  return { share: sea.length / pts.length, facing: (Math.atan2(sum(Math.sin), sum(Math.cos)) / RAD + 360) % 360 };
+  /* sure : faux quand la mer est de plusieurs côtés à la fois (pointe, presqu'île), la moyenne ne veut alors plus rien dire */
+  return { share: sea.length / pts.length, sure: Math.hypot(sum(Math.sin), sum(Math.cos)) > 0.4 * sea.length, facing: (Math.atan2(sum(Math.sin), sum(Math.cos)) / RAD + 360) % 360 };
 }
 let draft = null, ang = 0, turn = 0;
 const FROM = ['Du nord', 'Du nord-est', 'D\'est', 'Du sud-est', 'Du sud', 'Du sud-ouest', 'D\'ouest', 'Du nord-ouest'];
@@ -151,15 +190,15 @@ onShow.face = async () => {
 };
 let touched = false;
 
-/* Le spot n'est ajouté que si Open-Meteo prévoit une houle à cet endroit */
-async function confirmSpot() {
-  const p = draft, facing = ang;
-  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; say('fm', '');
+/* Le spot n'est ajouté que si Open-Meteo prévoit une houle à cet endroit. btn et msg : le bouton et le message de l'écran d'où l'on vient */
+async function confirmSpot(p, facing, btn, msg) {
+  const from = view, still = () => view === from && (from === 'face' ? draft === p : spotAt && spotAt.id === p.id);
+  el(btn).disabled = true; el(btn).textContent = 'Je regarde la mer…'; say(msg, '');
   const probe = { id: p.id, lat: p.lat, lon: p.lon }, ok = await liveLoad(probe);
-  if (draft !== p || view !== 'face') return;
-  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; say('fm', 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.', true); return; }
+  if (!still()) return;
+  if (!ok) { el(btn).disabled = false; el(btn).textContent = 'Réessayer'; say(msg, 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.', true); return; }
   const { spot, saved } = addSpot({ ...p, facing, data: probe.data });
-  draft = null; el('nm').value = ''; fresh = spot.id;
+  draft = null; lift(); fresh = spot.id;
   drawBanners(); drawHome();
   back(Math.max(depth, 1));
   onShow.home = () => {
@@ -177,24 +216,19 @@ function bindAdd() {
   el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };
   el('res').onclick = e => {
     const b = e.target.closest('.row'); if (!b) return;
-    if (b.id === 'tomap') { el('nm').value = ''; goTo('place'); return; }
+    if (b.id === 'tomap') { lift(); goTo('place'); return; }
     const p = found[+b.dataset.i]; openFace({ id: p.id, name: shortName(p.name), lat: p.lat, lon: p.lon });
   };
   /* défiler les résultats range le clavier */
   el('res').addEventListener('touchmove', () => el('q').blur(), { passive: true });
-  el('nm').oninput = checkName; el('nm').onkeydown = e => { if (e.key === 'Enter') el('nm').blur(); };
+  el('nm').oninput = checkName;
   el('zin').onclick = () => map && map.zoomIn(); el('zout').onclick = () => map && map.zoomOut();
-  el('put').onclick = async () => {
-    if (!map) return;
-    const c = map.getCenter(), p = { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), name: el('nm').value.trim() };
-    p.id = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
-    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.', true); return; }
-    el('put').disabled = true; hint('Je cherche où est la mer…');
-    let g = null; try { g = await guessFacing(p); } catch (_) {}
-    checkName(); if (view !== 'place') return;
-    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.', true); return; }
-    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.', true); return; }
-    hint(''); openFace({ ...p, facing: g ? g.facing : null });
+  el('cx').onclick = lift;
+  el('ph').onclick = e => { if (e.target.closest('.fix')) openFace(named()); };
+  el('card').onsubmit = e => {
+    e.preventDefault(); el('nm').blur();
+    if (el('put').disabled) return;
+    const p = named(); if (p.facing === null) openFace(p); else confirmSpot(p, p.facing, 'put', 'ph');
   };
   const d = el('dial'); let on = false;
   const set = e => { const r = d.getBoundingClientRect(); touched = true; setAngle(Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) / RAD); };
@@ -202,5 +236,5 @@ function bindAdd() {
   d.addEventListener('pointermove', e => { if (on) set(e); });
   ['pointerup', 'pointercancel'].forEach(t => d.addEventListener(t, () => { on = false; }));
   el('knob').onkeydown = e => { const k = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (k) { e.preventDefault(); touched = true; setAngle(ang + k); } };
-  el('ok').onclick = confirmSpot;
+  el('ok').onclick = () => confirmSpot(draft, ang, 'ok', 'fm');
 }
