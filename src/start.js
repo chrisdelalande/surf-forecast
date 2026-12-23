@@ -19,7 +19,7 @@ function sheet(title, texts, action) {
 
 /* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
 function bindPull() {
-  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return;
+  if (!onHomeScreen()) return;
   const home = el('home'), top = home.querySelector('.welcome'), logo = home.querySelector('.logo'), GO = 70;
   let y0 = null, pull = 0, busy = false;
   const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); if (k) WAVE.icon(logo, k); };

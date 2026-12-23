@@ -355,12 +355,15 @@ const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' 
 function readSpots() {
   try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
 }
+/* Vrai si l'appli est ouverte depuis l'écran d'accueil, faux dans un navigateur */
+const onHomeScreen = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 /* Première ouverture du raccourci iPhone : l'adresse contient le profil et les spots remplis dans Safari (voir showInstall, profil.js).
-   Lu une seule fois, et seulement si ce téléphone n'a pas encore de profil. readSpots et readProfil vérifient ensuite le contenu. */
+   Lu une seule fois, si ce téléphone n'a pas encore de profil, et jamais dans un navigateur : un ami qui reçoit ce lien doit créer le sien.
+   readSpots et readProfil vérifient ensuite le contenu. */
 (function unpack() {
   if (!location.hash.startsWith('#ici/')) return;
   try {
-    if (!localStorage.getItem('surf-profil')) {
+    if (onHomeScreen() && !localStorage.getItem('surf-profil')) {
       const d = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
       localStorage.setItem('surf-profil', JSON.stringify(d.p)); localStorage.setItem(SPOTS_KEY, JSON.stringify(d.s));
       if (d.n) localStorage.setItem('surf-sans-pornichet', '1');
@@ -539,11 +542,11 @@ const hello = () => { el('hello').textContent = PROFIL ? `Hello ${PROFIL.name}` 
 /* ---------- Le raccourci sur l'écran d'accueil (iPhone) ---------- */
 /* Proposé sur l'accueil une fois qu'on a ouvert un spot, jamais avant. */
 const TIP_KEY = 'surf-tip';
-const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !onHomeScreen();
 const tipDue = () => { try { return canInstall() && !!localStorage.getItem('surf-hint') && !localStorage.getItem(TIP_KEY); } catch (_) { return false; } };
 const drawTip = () => { el('tip').hidden = !tipDue(); };
 /* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil et les spots :
-   le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Rien ne part sur internet : ce qui suit le # reste dans le téléphone. */
+   le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
   const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET) };
   sheet('Garde l\'appli sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
@@ -1398,7 +1401,7 @@ function sheet(title, texts, action) {
 
 /* Tirer l'accueil vers le bas pour actualiser. Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
 function bindPull() {
-  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return;
+  if (!onHomeScreen()) return;
   const home = el('home'), top = home.querySelector('.welcome'), logo = home.querySelector('.logo'), GO = 70;
   let y0 = null, pull = 0, busy = false;
   const draw = () => { top.style.height = pull ? `${290 + pull}px` : ''; const k = Math.min(1, pull / GO); home.style.setProperty('--p', k); if (k) WAVE.icon(logo, k); };

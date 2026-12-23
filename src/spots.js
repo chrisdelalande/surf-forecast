@@ -10,12 +10,15 @@ const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' 
 function readSpots() {
   try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
 }
+/* Vrai si l'appli est ouverte depuis l'écran d'accueil, faux dans un navigateur */
+const onHomeScreen = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 /* Première ouverture du raccourci iPhone : l'adresse contient le profil et les spots remplis dans Safari (voir showInstall, profil.js).
-   Lu une seule fois, et seulement si ce téléphone n'a pas encore de profil. readSpots et readProfil vérifient ensuite le contenu. */
+   Lu une seule fois, si ce téléphone n'a pas encore de profil, et jamais dans un navigateur : un ami qui reçoit ce lien doit créer le sien.
+   readSpots et readProfil vérifient ensuite le contenu. */
 (function unpack() {
   if (!location.hash.startsWith('#ici/')) return;
   try {
-    if (!localStorage.getItem('surf-profil')) {
+    if (onHomeScreen() && !localStorage.getItem('surf-profil')) {
       const d = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
       localStorage.setItem('surf-profil', JSON.stringify(d.p)); localStorage.setItem(SPOTS_KEY, JSON.stringify(d.s));
       if (d.n) localStorage.setItem('surf-sans-pornichet', '1');

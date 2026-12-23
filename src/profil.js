@@ -140,11 +140,11 @@ const hello = () => { el('hello').textContent = PROFIL ? `Hello ${PROFIL.name}` 
 /* ---------- Le raccourci sur l'écran d'accueil (iPhone) ---------- */
 /* Proposé sur l'accueil une fois qu'on a ouvert un spot, jamais avant. */
 const TIP_KEY = 'surf-tip';
-const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !onHomeScreen();
 const tipDue = () => { try { return canInstall() && !!localStorage.getItem('surf-hint') && !localStorage.getItem(TIP_KEY); } catch (_) { return false; } };
 const drawTip = () => { el('tip').hidden = !tipDue(); };
 /* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil et les spots :
-   le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Rien ne part sur internet : ce qui suit le # reste dans le téléphone. */
+   le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
   const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET) };
   sheet('Garde l\'appli sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
