@@ -128,7 +128,8 @@ function gear(water, windy) {
 }
 
 /* ---------- Rendu ---------- */
-const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const icon = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const CHEV = icon('chev');
 const color = c => `--c:var(--${c})`;
 const slotEnd = o => Math.min(o.best.h + 2, Math.floor(o.sun.set), 20);
 const surfable = o => o.best && (o.c === 'go' || o.c === 'correct');
@@ -165,7 +166,7 @@ function useSpot(s) {
   days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
 }
-const badge = () => `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
+const badge = () => `${D.stale ? `Hors ligne, ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour à'} ${+D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
 
 function drawDays() {
   el('h-days').textContent = `Les ${days.length} prochains jours`;
@@ -189,7 +190,7 @@ function pick(i, smooth = true) {
   el('prev').disabled = i === 0; el('next').disabled = i === days.length - 1;
   showPhoto(o.c);
   const when = `${dayName(o)}${surfable(o) ? `, ${o.best.h}h${NB}–${NB}${slotEnd(o)}h` : o.slots ? '' : ' (tendance)'}`;
-  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in${o.c === 'costaud' ? ' long' : ''}" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
+  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
   drawZones(o); drawHours(o); centerDay(i, smooth);
 }
 
@@ -241,7 +242,7 @@ function drawHours(o) {
   const box = el('hours');
   if (!o.slots) { box.innerHTML = '<p class="hnote">Les heures s\'affichent à J+3. D\'ici là, le verdict vient du maximum de la journée.</p>'; return; }
   const hr = o.hr, top = Math.max(1.8, ...o.slots.map(s => hr.sh[s.h])), end = slotEnd(o);
-  box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
+  box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb${o.slots.length > 10 ? ' many' : ''}" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
     const h = s.h, best = surfable(o) && h >= o.best.h && h < end;
     return `<button type="button" data-h="${h}" class="${best ? 'best' : ''}" style="${color(s.c)}" aria-label="${h} heures : ${LABEL[s.c]}, vagues ${fr(hr.sh[h])} m"><span>${fr(hr.sh[h])}</span><i style="height:${Math.max(4, Math.round(hr.sh[h] / top * 62))}px"></i><span class="hh">${h}${o.slots.length > 10 ? '' : 'h'}</span></button>`;
   }).join('')}</div>`;
@@ -350,7 +351,7 @@ function openSpot(id) {
   el('main').hidden = !s.data; el('badge').textContent = '';
   if (!s.data) {
     document.querySelectorAll('#photos img').forEach(i => i.classList.remove('on'));
-    el('sum').innerHTML = loading ? '<p class="why">Chargement des prévisions…</p>' : `<h1 class="verdict long">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
+    el('sum').innerHTML = loading ? '<p class="why">Je regarde la mer…</p>' : `<h1 class="fail">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
     return;
   }
   useSpot(s);

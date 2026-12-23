@@ -1,7 +1,7 @@
 /* Ajouter un spot : chercher une plage (IGN) ou la placer sur la carte, puis confirmer la direction du large. */
 const IGN = 'https://data.geopf.fr';
-const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
+/* Écrit un message sous un champ. bad : c'est une erreur, donc icône d'alerte et texte foncé */
+function say(id, text, bad) { el(id).classList.toggle('err', !!bad); el(id).innerHTML = bad ? `${icon('alert')}<span>${esc(text)}</span>` : esc(text); }
 const RAD = Math.PI / 180;
 const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lon - b.lon) * 111.32 * Math.cos(a.lat * RAD));
 const one = v => Array.isArray(v) ? v[0] : v || '';
@@ -54,15 +54,15 @@ async function search() {
     }
     if (n !== asked) return;
     found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
-  } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.'); } }
+  } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
-function drawResults(title, empty) {
-  el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none">${esc(empty)}</p>` : ''}${found.map((p, i) => {
+function drawResults(title, empty, bad) {
+  el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
-    return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEVRON}</button>`;
-  }).join('')}<button class="row map" type="button" id="tomap"><i>${PIN}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEVRON}</button>`;
+    return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEV}</button>`;
+  }).join('')}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
   el('res').scrollTop = 0;
   /* la commune arrive après : l'IGN ne la donne pas avec la plage */
   const list = found;
@@ -89,7 +89,7 @@ const tiles = (layer, format) => `${IGN}/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSI
 onShow.place = async () => {
   if (el('q').value && !el('nm').value) el('nm').value = cap(el('q').value.trim()).slice(0, 28);
   hint(''); checkName();
-  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.'); return; }
+  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.', true); return; }
   if (view !== 'place') return;
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18 });
@@ -103,7 +103,7 @@ onShow.place = async () => {
   const c = town || SPOTS[0];
   if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
 };
-const hint = t => { el('ph').textContent = t; };
+const hint = (t, bad) => say('ph', t, bad);
 const checkName = () => { el('put').disabled = !el('nm').value.trim(); };
 
 /* ---------- Direction du large ---------- */
@@ -140,7 +140,7 @@ function openFace(p) {
 onShow.face = async () => {
   if (!draft) { location.replace('#search'); return; }
   const p = draft, d = el('dial');
-  el('fn').textContent = p.name; el('fm').textContent = ''; el('ok').disabled = false; el('ok').textContent = 'Ajouter ce spot';
+  el('fn').textContent = p.name; say('fm', ''); el('ok').disabled = false; el('ok').textContent = 'Ajouter ce spot';
   el('air').src = aerial(p, 1500, 900);
   el('ft').textContent = 'Je cherche où est la mer…';
   turn = 225; setAngle(225); touched = false;
@@ -154,10 +154,10 @@ let touched = false;
 /* Le spot n'est ajouté que si Open-Meteo prévoit une houle à cet endroit */
 async function confirmSpot() {
   const p = draft, facing = ang;
-  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; el('fm').textContent = '';
+  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; say('fm', '');
   const probe = { id: p.id, lat: p.lat, lon: p.lon }, ok = await liveLoad(probe);
   if (draft !== p || view !== 'face') return;
-  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; el('fm').textContent = 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.'; return; }
+  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; say('fm', 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.', true); return; }
   const { spot, saved } = addSpot({ ...p, facing, data: probe.data });
   draft = null; el('nm').value = ''; fresh = spot.id;
   drawBanners(); drawHome();
@@ -188,12 +188,12 @@ function bindAdd() {
     if (!map) return;
     const c = map.getCenter(), p = { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), name: el('nm').value.trim() };
     p.id = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
-    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.'); return; }
+    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.', true); return; }
     el('put').disabled = true; hint('Je cherche où est la mer…');
     let g = null; try { g = await guessFacing(p); } catch (_) {}
     checkName(); if (view !== 'place') return;
-    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.'); return; }
-    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.'); return; }
+    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.', true); return; }
+    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.', true); return; }
     hint(''); openFace({ ...p, facing: g ? g.facing : null });
   };
   const d = el('dial'); let on = false;

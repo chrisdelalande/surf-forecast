@@ -20,7 +20,12 @@
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
+  --neutral: #c5cbc8; --deep: #22393d; --tide: #1f6a6c; --ocre: #f4b04f;
   --go: #1c7f49; --correct: #a85f00; --plat: #626c70; --costaud: #c0311f;
+  /* Les seules tailles de texte, les seuls arrondis et les seuls espacements du site : voir docs/DA.md */
+  --t-verdict: 56px; --t-title: 32px; --t-step: 24px; --t-section: 20px; --t-text: 16px; --t-detail: 14px; --t-mini: 12px;
+  --r-bar: 4px; --r-small: 8px; --r-card: 12px; --r-large: 20px;
+  --s4: 4px; --s8: 8px; --s12: 12px; --s16: 16px; --s24: 24px; --s32: 32px;
   --ease: cubic-bezier(.22, .8, .26, 1);
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -29,36 +34,37 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--ink); font: 400 16px/1.4 "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 .page { max-width: 480px; margin: 0 auto; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
 h1, h2, p { margin: 0; }
-h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+h2 { font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid #1769d2; outline-offset: 2px; }
 [hidden] { display: none !important; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.flip { transform: scaleX(-1); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 
 /* Écran d'ouverture : la vague est dessinée par wave.js. L'accueil est déjà complet dessous quand l'écran s'efface */
-#splash { position: fixed; inset: 0; z-index: 20; background: #f4b04f; overflow: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+#splash { position: fixed; inset: 0; z-index: 20; background: var(--ocre); overflow: hidden; transition: opacity .5s ease, visibility 0s .5s; }
 #splash canvas { display: block; width: 100%; height: 100%; }
-#splash p { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff; font-size: 17px; opacity: 0; animation: say .4s 3s forwards; }
+#splash p { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff; font-size: var(--t-text); opacity: 0; animation: say .4s 3s forwards; }
 #splash.off { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes say { to { opacity: 1; } }
 
 /* Actualiser en tirant l'accueil : la petite icône n'existe que pendant le geste et le chargement (--p : avancée de 0 à 1). wave.js y dessine la vague : elle monte avec le doigt */
-.logo { position: absolute; z-index: 3; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); width: 56px; height: 56px; margin-left: -28px; border-radius: 13px; box-shadow: 0 2px 10px #0004; opacity: var(--p, 0); transform: scale(calc(.6 + var(--p, 0) * .4)); transition: transform .35s var(--ease), opacity .3s; pointer-events: none; }
+.logo { position: absolute; z-index: 3; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); width: 56px; height: 56px; margin-left: -28px; border-radius: var(--r-card); box-shadow: 0 2px 10px #0004; opacity: var(--p, 0); transform: scale(calc(.6 + var(--p, 0) * .4)); transition: transform .35s var(--ease), opacity .3s; pointer-events: none; }
 .welcome { transition: height .35s var(--ease); } .pulling .welcome, .pulling .logo { transition: none; }
 
 /* Accueil */
-.photo { position: relative; overflow: hidden; background: #2f4b50; color: #fff; }
+.photo { position: relative; overflow: hidden; background: var(--deep); color: #fff; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0005, #0000 32%, #0000 42%, #000a); }
 .welcome { height: 290px; }
 .welcome img { transform: scale(-1.3, 1.3); transform-origin: 50% 100%; }
-.welcome > div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 20px; }
-.welcome h1 { font-size: 38px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
-.welcome p { font-size: 17px; line-height: 1.35; margin-top: 6px; text-wrap: balance; }
-.list { display: grid; gap: 12px; padding: 24px 16px 0; }
-.list h2 { font-size: 22px; } #banners { display: grid; gap: 12px; }
-.ban { display: block; width: 100%; height: 164px; border-radius: 16px; transition: transform .16s; }
+.welcome > div { position: absolute; z-index: 1; left: var(--s16); right: var(--s16); bottom: var(--s16); }
+.welcome h1 { font-size: var(--t-title); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.welcome p { font-size: var(--t-text); line-height: 1.3; margin-top: var(--s8); text-wrap: balance; }
+.list { display: grid; gap: var(--s12); padding: var(--s24) var(--s16) 0; }
+#banners { display: grid; gap: var(--s12); }
+.ban { display: block; width: 100%; height: 164px; border-radius: var(--r-large); transition: transform .16s; }
 .ban:active, .add:active { transform: scale(.97); }
 /* Les photos avancent très lentement, chacune à son rythme : la page respire sans attirer l'œil */
 .ban img { animation: breathe 13s ease-in-out infinite alternate; will-change: transform; } .ban:nth-child(even) img { animation-direction: alternate-reverse; animation-duration: 16s; }
@@ -66,94 +72,94 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 /* Toucher une bannière : sa photo grandit jusqu'à devenir l'en-tête du spot, et l'inverse au retour (View Transitions) */
 ::view-transition-group(spot) { animation-duration: .46s; animation-timing-function: var(--ease); } ::view-transition-old(spot), ::view-transition-new(spot) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
 ::view-transition-old(root) { animation-duration: .16s; } ::view-transition-new(root) { animation-duration: .34s; }
-.ban .nm { position: absolute; z-index: 1; left: 16px; right: 16px; top: 14px; font-size: 30px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
-.tag { position: absolute; z-index: 1; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 7px; background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 11px; font-size: 14px; line-height: 18px; }
-.add { display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; border: 1.5px solid var(--ink); border-radius: 16px; padding: 0 16px; font-weight: 700; transition: transform .16s; }
+.ban .nm { position: absolute; z-index: 1; left: var(--s16); right: var(--s16); top: var(--s12); font-size: var(--t-title); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.tag { position: absolute; z-index: 1; left: var(--s16); bottom: var(--s16); display: flex; align-items: center; gap: var(--s8); background: #fff; color: var(--ink); border-radius: var(--r-small); padding: var(--s8) var(--s12); font-size: var(--t-detail); line-height: 18px; }
+.add { display: flex; align-items: center; gap: var(--s12); width: 100%; height: 76px; border: 1.5px solid var(--ink); border-radius: var(--r-large); padding: 0 var(--s16); font-weight: 700; transition: transform .16s; }
 .add svg { width: 28px; height: 28px; flex: none; }
-.add small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
-.note { padding: 16px 16px 0; font-size: 14px; color: var(--muted); }
-.plain { padding: calc(56px + env(safe-area-inset-top, 0px)) 20px 0; }
-.plain h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.1; }
-.plain p { color: var(--muted); margin-top: 8px; }
+.add small { display: block; font-weight: 400; font-size: var(--t-detail); color: var(--muted); }
+.note { padding: var(--s16) var(--s16) 0; font-size: var(--t-detail); color: var(--muted); }
+.plain { padding: calc(56px + env(safe-area-inset-top, 0px)) var(--s16) 0; }
+.plain h1 { font-size: var(--t-title); letter-spacing: -.03em; line-height: 1.1; }
+.plain p { color: var(--muted); margin-top: var(--s8); }
 
 /* Ajouter un spot : trois écrans pleine hauteur, sans barre d'onglets */
 .task .page { padding-bottom: 0; } .task .tabs { display: none; }
 .step { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-.bar1 { flex: none; display: flex; align-items: center; gap: 4px; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px 6px; }
-.bar1 button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .bar1 svg { width: 24px; height: 24px; } .bar1 b { font-size: 17px; }
-.ttl { font-size: 28px; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
-.find { flex: none; padding: 2px 16px 12px; }
-.field { display: flex; align-items: center; gap: 10px; height: 52px; margin-top: 14px; padding: 0 6px 0 14px; border-radius: 14px; background: var(--zone); }
+.bar1 { flex: none; display: flex; align-items: center; gap: var(--s4); padding: calc(var(--s8) + env(safe-area-inset-top, 0px)) var(--s16) var(--s8) var(--s8); }
+.bar1 button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .bar1 svg { width: 24px; height: 24px; } .bar1 b { font-size: var(--t-text); }
+.ttl { font-size: var(--t-step); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.find { flex: none; padding: var(--s4) var(--s16) var(--s12); }
+.field { display: flex; align-items: center; gap: var(--s12); height: 52px; margin-top: var(--s12); padding: 0 var(--s4) 0 var(--s12); border-radius: var(--r-card); background: var(--zone); font-size: var(--t-text); color: var(--ink); }
 .field:focus-within { box-shadow: inset 0 0 0 2px var(--ink); } .field svg { flex: none; width: 22px; height: 22px; color: var(--muted); }
 input { font: inherit; color: var(--ink); border: 0; outline: 0; border-radius: 0; -webkit-appearance: none; appearance: none; } input:focus-visible { outline: none; } input::placeholder { color: var(--muted); opacity: 1; } input::-webkit-search-cancel-button { display: none; }
-.field input { flex: 1; height: 100%; padding: 0; background: none; font-size: 17px; } .field button { width: 44px; height: 44px; display: grid; place-items: center; }
-.res { flex: 1; overflow-y: auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); } .res h2 { font-size: 16px; letter-spacing: 0; margin: 8px 0 4px; }
-.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.row img, .row i { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--zone); } .row i { display: grid; place-items: center; } .row i svg { width: 24px; height: 24px; color: var(--ink); }
-.row span { flex: 1; } .row b { display: block; line-height: 1.25; } .row small { font-size: 14px; color: var(--muted); } .row svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
-.row:disabled { opacity: .5; cursor: default; } .row.map { border: 0; } .none { padding: 10px 0 6px; color: var(--muted); }
-.pan { position: relative; flex: 1; min-height: 160px; overflow: hidden; background: #33474d; } #map { position: absolute; inset: 0; z-index: 0; background: #33474d; font: inherit; }
+.field input { flex: 1; height: 100%; padding: 0; background: none; } .field button { width: 44px; height: 44px; display: grid; place-items: center; }
+.res { flex: 1; overflow-y: auto; padding: 0 var(--s16) calc(var(--s16) + env(safe-area-inset-bottom, 0px)); } .res h2 { margin: var(--s8) 0 var(--s4); }
+.row { display: flex; align-items: center; gap: var(--s12); width: 100%; min-height: 68px; padding: var(--s8) 0; border-bottom: 1px solid var(--line); }
+.row img, .row i { flex: none; width: 52px; height: 52px; border-radius: var(--r-small); object-fit: cover; background: var(--zone); } .row i { display: grid; place-items: center; } .row i svg { width: 24px; height: 24px; color: var(--ink); }
+.row span { flex: 1; } .row b { display: block; line-height: 1.3; } .row small { font-size: var(--t-detail); color: var(--muted); } .row svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.row:disabled b { color: var(--muted); } .row.map { border: 0; } .none { padding: var(--s12) 0 var(--s8); color: var(--muted); }
+.pan { position: relative; flex: 1; min-height: 160px; overflow: hidden; background: var(--deep); } #map { position: absolute; inset: 0; z-index: 0; background: var(--deep); font: inherit; }
 .pin { position: absolute; z-index: 1; left: 50%; top: 50%; width: 44px; height: 54px; margin: -52px 0 0 -22px; pointer-events: none; transition: transform .18s var(--ease); filter: drop-shadow(0 3px 5px #0008); }
 .pin svg { width: 44px; height: 54px; stroke: #fff; stroke-width: 1.5; fill: var(--ink); } .pin circle { fill: #fff; stroke: none; } .pan.drag .pin { transform: translateY(-9px); }
-.zoom { position: absolute; z-index: 1; right: 12px; top: 12px; display: grid; background: #fff; border-radius: 12px; box-shadow: 0 1px 6px #0004; } .zoom button { width: 44px; height: 44px; display: grid; place-items: center; } .zoom svg { width: 20px; height: 20px; }
-.credit { position: absolute; z-index: 1; left: 8px; bottom: 6px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 3px #000, 0 0 5px #000; pointer-events: none; }
-.ask { flex: none; padding: 0 16px 14px; } .ask p { color: var(--muted); margin-top: 6px; font-size: 15px; min-height: 42px; }
-.dial { position: relative; flex: 1; min-height: 180px; overflow: hidden; background: #33474d; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; container-type: size; }
+.zoom { position: absolute; z-index: 1; right: var(--s12); top: var(--s12); display: grid; background: #fff; border-radius: var(--r-card); box-shadow: 0 1px 6px #0004; } .zoom button { width: 44px; height: 44px; display: grid; place-items: center; } .zoom svg { width: 20px; height: 20px; }
+.credit { position: absolute; z-index: 1; left: var(--s8); bottom: var(--s8); padding: var(--s4); border-radius: var(--r-bar); background: #fff; font-size: var(--t-mini); line-height: 1; pointer-events: none; }
+.ask { flex: none; padding: 0 var(--s16) var(--s12); } .ask p { color: var(--muted); margin-top: var(--s8); font-size: var(--t-detail); min-height: 40px; }
+.dial { position: relative; flex: 1; min-height: 180px; overflow: hidden; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; container-type: size; }
 .dial > img { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh); height: max(100cqw, 100cqh); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
 .dial > svg { position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px; overflow: visible; stroke: none; pointer-events: none; } #rot { transform-origin: 160px 160px; }
 #knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 10px #0007; cursor: inherit; } #knob svg { width: 26px; height: 26px; stroke-width: 2.4; }
 .auto #rot, .auto #knob { transition: transform .5s var(--ease); }
-.below { flex: none; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); } .below .cta { margin-top: 12px; }
-.name { display: block; font-size: 14px; color: var(--muted); } .name input { display: block; width: 100%; height: 50px; margin-top: 5px; padding: 0 14px; border-radius: 12px; background: var(--zone); font-size: 17px; } .name input:focus { box-shadow: inset 0 0 0 2px var(--ink); }
-.msg { font-size: 14px; color: var(--muted); margin-top: 10px; min-height: 20px; } #fm:empty { display: none; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .facts div { background: var(--zone); border-radius: 14px; padding: 11px 14px; font-size: 14px; line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: 3px; font-size: 17px; line-height: 1.25; color: var(--ink); }
+.below { flex: none; padding: var(--s12) var(--s16) calc(var(--s16) + env(safe-area-inset-bottom, 0px)); } .below .cta { margin-top: var(--s12); }
+.name { display: block; font-size: var(--t-detail); color: var(--muted); } .name .field { margin-top: var(--s4); padding-right: var(--s12); }
+.err { display: flex; gap: var(--s8); color: var(--ink) !important; } .err svg { flex: none; width: 20px; height: 20px; }
+.msg { font-size: var(--t-detail); color: var(--muted); margin-top: var(--s12); min-height: 20px; } #fm:empty { display: none; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); } .facts div { background: var(--zone); border-radius: var(--r-card); padding: var(--s12); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: var(--s4); font-size: var(--t-text); line-height: 1.3; color: var(--ink); }
 .ban.new { animation: born .6s .25s var(--ease) both; } @keyframes born { from { opacity: 0; transform: scale(.92) translateY(18px); } }
 
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -.5px 0 #0003; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs div { display: flex; max-width: 480px; margin: 0 auto; }
 /* 49 px : la hauteur de la barre d'onglets d'iOS, hors zone du bas de l'écran */
-.tabs a { flex: 1; height: 49px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 11px; line-height: 13px; color: var(--muted); text-decoration: none; }
+.tabs a { flex: 1; height: 49px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: var(--t-mini); line-height: 13px; color: var(--muted); text-decoration: none; }
 .tabs svg { width: 24px; height: 24px; }
 .tabs [aria-current] { color: var(--ink); font-weight: 700; }
 .fwd { animation: view .38s var(--ease); } .back { --from: -24%; animation: view .38s var(--ease); }
 @keyframes view { from { opacity: 0; transform: translateX(var(--from, 40%)); } }
 
 /* Photo et verdict */
-.hero { position: relative; height: max(33.33vh, 224px); height: max(33.33svh, 224px); overflow: hidden; background: #22393d; color: #fff; touch-action: pan-y; }
+.hero { position: relative; height: max(33.33vh, 224px); height: max(33.33svh, 224px); overflow: hidden; background: var(--deep); color: #fff; touch-action: pan-y; }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity .5s, transform .9s var(--ease); }
 .hero img.on { opacity: 1; transform: none; }
 .hero [data-v="go"] { object-position: 50% 78%; } .hero [data-v="correct"] { object-position: 50% 52%; } .hero [data-v="plat"] { object-position: 50% 52%; } .hero [data-v="costaud"] { object-position: 42% 50%; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0006, #0000 34%, #0002 45%, #000b); }
-.top { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); left: 20px; right: 20px; display: flex; align-items: center; gap: 12px; }
-.ic { flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -17px; display: grid; place-items: center; } .ic svg { width: 28px; height: 28px; stroke-width: 2.1; filter: drop-shadow(0 1px 3px #0007); }
-.spot { flex: 1; font-size: 17px; font-weight: 700; }
-.badge { font-size: 13px; text-align: right; }
-.sum { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 14px; }
-.when { font-weight: 500; }
-.verdict { font-size: 60px; font-weight: 700; letter-spacing: -.05em; line-height: .95; margin: 1px 0 5px -3px; }
-.verdict.long { font-size: 48px; margin-left: -2px; }
+.top { position: absolute; z-index: 1; top: calc(var(--s12) + env(safe-area-inset-top, 0px)); left: var(--s16); right: var(--s16); display: flex; align-items: center; gap: var(--s12); }
+.ic { flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -13px; display: grid; place-items: center; } .ic svg { width: 28px; height: 28px; stroke-width: 2.1; filter: drop-shadow(0 1px 3px #0007); }
+.spot { flex: 1; font-size: var(--t-text); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { flex: none; font-size: var(--t-detail); }
+.sum { position: absolute; z-index: 1; left: var(--s16); right: var(--s16); bottom: var(--s12); }
+.verdict { font-size: var(--t-verdict); font-weight: 700; letter-spacing: -.05em; line-height: .95; margin: 1px 0 5px -3px; }
+.fail { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; margin-bottom: var(--s4); }
 .why { line-height: 1.3; text-wrap: balance; }
-.retry { margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; }
+.retry { margin-top: var(--s12); height: 44px; padding: 0 var(--s16); border-radius: var(--r-card); background: #fff; color: var(--ink); font-weight: 700; }
 .in { animation: in .36s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
 @keyframes in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 18px)); } }
 
 /* Jours : la carte coupée au bord montre que la bande glisse */
-.dh { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px 6px 16px; }
+.dh { display: flex; justify-content: space-between; align-items: center; padding: var(--s12) var(--s8) var(--s8) var(--s16); }
 .arr { display: flex; }
 .arr button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
-.arr button:disabled { opacity: .25; }
+.arr button:disabled { color: var(--neutral); }
 .arr svg { width: 22px; height: 22px; }
-.days { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: 3px 16px; scrollbar-width: none; }
+.days { display: flex; gap: var(--s8); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: var(--s4) var(--s16); scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
-.day { flex: 0 0 88px; height: 120px; scroll-snap-align: center; border-radius: 14px; background: var(--zone); padding: 10px 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
+.day { flex: 0 0 88px; height: 120px; scroll-snap-align: center; border-radius: var(--r-card); background: var(--zone); padding: var(--s12) 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
 .day:active, .zone:active { transform: scale(.97); }
 .day.trend { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
-.day .j { font-size: 14px; color: var(--muted); }
-.day .n { font-size: 22px; font-weight: 700; line-height: 26px; letter-spacing: -.02em; }
-.day .bar { flex: 1; display: flex; align-items: flex-end; margin: 4px 0 5px; }
-.day .bar i { display: block; width: 28px; border-radius: 4px 4px 0 0; background: var(--c); transition: background .25s; }
-.day .h { font-size: 15px; font-weight: 700; line-height: 18px; }
+.day .j { font-size: var(--t-detail); color: var(--muted); }
+.day .n { font-size: var(--t-section); font-weight: 700; line-height: 26px; letter-spacing: -.02em; }
+.day .bar { flex: 1; display: flex; align-items: flex-end; margin: var(--s4) 0 var(--s4); }
+.day .bar i { display: block; width: 28px; border-radius: var(--r-bar) var(--r-bar) 0 0; background: var(--c); transition: background .25s; }
+.day .h { font-size: var(--t-text); font-weight: 700; line-height: 18px; }
 .day[aria-pressed="true"] { background: var(--c); box-shadow: none; color: #fff; }
 .day[aria-pressed="true"] .j { color: #fff; }
 .day[aria-pressed="true"] .bar i { background: #fff; }
@@ -161,59 +167,65 @@ input { font: inherit; color: var(--ink); border: 0; outline: 0; border-radius: 
 @keyframes hint { 35% { transform: translateX(-34px); } }
 
 /* Indicateurs */
-.zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 11px 16px 0; }
-.zone { background: var(--zone); border-radius: 14px; padding: 12px 14px; min-height: 104px; display: flex; flex-direction: column; transition: transform .16s; }
-.zone .l { display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.zones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); padding: var(--s12) var(--s16) 0; }
+.zone { background: var(--zone); border-radius: var(--r-card); padding: var(--s12); min-height: 104px; display: flex; flex-direction: column; transition: transform .16s; }
+.zone .l { display: flex; align-items: center; gap: var(--s8); font-size: var(--t-text); }
 .zone .l svg { margin-left: auto; width: 16px; height: 16px; color: var(--muted); }
-.zone .big { font-size: 32px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin: 9px 0 5px; }
-.zone .big small { font-size: 16px; font-weight: 500; letter-spacing: 0; margin-left: 4px; }
-.zone .s { font-size: 14px; line-height: 1.3; color: var(--muted); }
-.sky { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; background: var(--zone); border-radius: 14px; padding: 13px 14px; font-size: 15px; }
+.zone .big { font-size: var(--t-title); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin: var(--s8) 0 var(--s4); }
+.zone .big small { font-size: var(--t-text); font-weight: 400; letter-spacing: 0; margin-left: var(--s4); }
+.zone .s { font-size: var(--t-detail); line-height: 1.3; color: var(--muted); }
+.sky { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--s12); background: var(--zone); border-radius: var(--r-card); padding: var(--s12); font-size: var(--t-text); }
 .sky b { font-weight: 400; } .sky span { font-weight: 700; text-align: right; }
 
 .tide { display: block; width: 100%; height: 40px; margin: 6px 0 3px; overflow: visible; stroke-linecap: butt; }
-.tide .sea { fill: #1f6a6c26; stroke: none; } .tide .ln { stroke: #1f6a6c; stroke-width: 2; stroke-linecap: round; }
+.tide .sea { fill: var(--tide); fill-opacity: .15; stroke: none; } .tide .ln { stroke: var(--tide); stroke-width: 2; stroke-linecap: round; }
 .tide .now { stroke: var(--ink); stroke-width: 1.5; opacity: .3; } .tide circle { fill: var(--ink); stroke: var(--zone); stroke-width: 2.5; }
 
 /* Heures */
-.hours { margin: 8px 16px 0; background: var(--zone); border-radius: 14px; padding: 14px; }
-.hours h2 { font-size: 16px; }
-.readout { font-size: 14px; margin-top: 6px; min-height: 61px; color: var(--muted); }
+.hours { margin: var(--s8) var(--s16) 0; background: var(--zone); border-radius: var(--r-card); padding: var(--s12); }
+.readout { font-size: var(--t-detail); margin-top: var(--s8); min-height: 61px; color: var(--muted); }
 @media (max-width: 359px) { .readout { min-height: 81px; } }
-.readout b { color: var(--ink); display: block; font-size: 15px; } .readout .dot { margin-right: 7px; }
+.readout b { color: var(--ink); display: block; font-size: var(--t-text); } .readout .dot { margin-right: var(--s8); }
 .hb { display: flex; margin: 8px -2px 0; padding: 3px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ew-resize; }
-.hb button { flex: 1 1 0; height: 116px; padding: 0 2px; cursor: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
-.hb i { width: 100%; border-radius: 4px; background: #c5cbc8; }
+.hb button { flex: 1 1 0; height: 116px; padding: 0 2px; cursor: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: var(--t-detail); color: var(--muted); }
+.hb i { width: 100%; border-radius: var(--r-bar); background: var(--neutral); }
 .hb .best { color: var(--ink); font-weight: 700; } .hb .best i { background: var(--c); }
-.hb .hh { width: 100%; max-width: 36px; padding: 2px 0; border-radius: 6px; text-align: center; } .hb [aria-pressed="true"] .hh { background: var(--ink); color: #fff; }
-.hnote { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.hb .hh { width: 100%; max-width: 36px; padding: 2px 0; border-radius: var(--r-small); text-align: center; } .hb [aria-pressed="true"] .hh { background: var(--ink); color: #fff; }
+/* L'été, 13 heures à faire tenir */
+.hb.many button { font-size: var(--t-mini); } .hb.many .hh { border-radius: var(--r-bar); }
+.hnote { font-size: var(--t-detail); color: var(--muted); margin-top: var(--s8); }
 
 /* Bas de page */
-.foot { padding: 20px 16px 0; font-size: 14px; color: var(--muted); }
+.foot { padding: var(--s16) var(--s16) 0; font-size: var(--t-detail); color: var(--muted); }
 .foot b { color: var(--ink); }
-summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
+summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-text); font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary svg { width: 18px; height: 18px; transition: transform .2s; } details[open] summary svg { transform: rotate(90deg); }
-details { margin-top: 12px; border-top: 1px solid var(--line); } details p { margin-bottom: 10px; }
+details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p { margin-bottom: var(--s12); }
 
 /* Feuille de détail */
-.sheet { width: 100%; max-width: 480px; margin: auto auto 0; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: 20px 20px 0 0; }
-.sheet > div { padding: 26px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.sheet { width: 100%; max-width: 480px; margin: auto auto 0; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: var(--r-large) var(--r-large) 0 0; }
+.sheet > div { padding: var(--s24) var(--s16) calc(var(--s24) + env(safe-area-inset-bottom, 0px)); }
 .sheet[open] { animation: up .36s var(--ease); } @keyframes up { from { transform: translateY(100%); } }
 .sheet::backdrop { background: #0007; }
-.sheet h2 { font-size: 24px; } .sheet p { margin-top: 10px; } .sheet p:first-child { font-weight: 700; }
-.cta { display: block; width: 100%; height: 52px; margin-top: 22px; border-radius: 12px; background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
-.cta:disabled { background: #c9cdca; color: #4c5351; cursor: default; }
-.cta.stop { background: var(--costaud); } .cta.stop + .cta { margin-top: 8px; background: var(--zone); color: var(--ink); }
-.drop { display: block; min-height: 48px; margin-top: 8px; font-size: 16px; font-weight: 700; color: var(--costaud); }
+.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
+.cta { display: block; width: 100%; height: 52px; margin-top: var(--s24); border-radius: var(--r-card); background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
+.cta:disabled { background: var(--line); color: var(--muted); }
+.cta.stop { background: var(--costaud); } .cta.stop:not([hidden]) + .cta { margin-top: var(--s8); background: var(--zone); color: var(--ink); }
+.drop { display: block; min-height: 48px; margin-top: var(--s8); font-size: var(--t-text); font-weight: 700; color: var(--costaud); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- Icônes utilisées à plusieurs endroits : <svg><use href="#i-chev"/></svg>, class="flip" pour l'autre sens -->
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+</svg>
 <div id="splash" role="status" aria-label="Chargement des prévisions"><canvas aria-hidden="true"></canvas><p>Je regarde la mer…</p></div>
 <div class="page">
 <main id="home" hidden>
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Chargement des prévisions…</p></div></header>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
@@ -224,12 +236,12 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 <div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
-  <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
-  <div class="sum" id="sum" aria-live="polite"><p class="why">Chargement des prévisions…</p></div>
+  <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
+  <div class="sum" id="sum" aria-live="polite"><p class="why">Je regarde la mer…</p></div>
 </header>
 <main id="main" hidden>
   <section aria-labelledby="h-days">
-    <div class="dh"><h2 id="h-days"></h2><div class="arr"><button id="prev" type="button" aria-label="Jour précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" type="button" aria-label="Jour suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <div class="dh"><h2 id="h-days"></h2><div class="arr"><button id="prev" type="button" aria-label="Jour précédent"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><button id="next" type="button" aria-label="Jour suivant"><svg aria-hidden="true"><use href="#i-chev"/></svg></button></div></div>
     <div class="days" id="days" role="group" aria-label="Choisir un jour"></div>
   </section>
   <section class="zones" id="zones" aria-label="Conditions"></section>
@@ -237,7 +249,7 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
   <footer class="foot">
     <p><b>Sécurité.</b> Le verdict ne couvre que l'état de la mer. Il ne remplace ni les drapeaux ni les sauveteurs, et il ne prévoit pas les courants.</p>
     <details>
-      <summary>Sources et limites<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+      <summary>Sources et limites<svg aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <p>Houle, vent, marée, ciel, pluie, température de l'air et de l'eau : © Open-Meteo.com, licence CC BY 4.0. Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
       <p>Heures de Paris. Seuils de la version 1 prudents et génériques, à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
@@ -248,17 +260,17 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 </main>
 </div>
 <main class="step" id="search" hidden>
-  <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
   <div class="find"><h1 class="ttl">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></label></div>
   <div class="res" id="res" aria-live="polite"></div>
 </main>
 <main class="step" id="place" hidden>
-  <div class="bar1"><button type="button" data-back aria-label="Retour à la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Déplace la carte sous le repère</b></div>
+  <div class="bar1"><button type="button" data-back aria-label="Retour à la recherche"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><b>Déplace la carte sous le repère</b></div>
   <div class="pan" id="pan"><div id="map" aria-label="Carte"></div><div class="pin"><svg viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg></div><div class="zoom"><button id="zin" type="button" aria-label="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><span class="credit">© IGN</span></div>
-  <div class="below"><label class="name">Nom du spot<input id="nm" maxlength="28" placeholder="Comme tu l'appelles" autocomplete="off" enterkeyhint="done"></label><p class="msg" id="ph" aria-live="polite"></p><button class="cta" id="put" type="button">Placer ici</button></div>
+  <div class="below"><label class="name">Nom du spot<span class="field"><input id="nm" maxlength="28" placeholder="Comme tu l'appelles" autocomplete="off" enterkeyhint="done"></span></label><p class="msg" id="ph" aria-live="polite"></p><button class="cta" id="put" type="button">Placer ici</button></div>
 </main>
 <main class="step" id="face" hidden>
-  <div class="bar1"><button type="button" data-back aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="fn"></b></div>
+  <div class="bar1"><button type="button" data-back aria-label="Retour"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><b id="fn"></b></div>
   <div class="ask"><h1 class="ttl">Vers où regarde la plage ?</h1><p id="ft" aria-live="polite"></p></div>
   <div class="dial" id="dial"><img id="air" alt=""><svg viewBox="0 0 320 320" aria-hidden="true"><g id="rot"><path d="M160 160L105.3 9.6A160 160 0 0 1 214.7 9.6z" fill="#fff" opacity=".28"/><path d="M160 152V72" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="160" r="8" fill="#fff"/></svg><button id="knob" type="button" role="slider" aria-label="Direction du large" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></button><span class="credit">© IGN</span></div>
   <div class="below"><div class="facts" aria-live="polite"><div>Houle idéale<b id="f1"></b></div><div>Vent qui lisse la mer<b id="f2"></b></div></div><p class="msg" id="fm" aria-live="polite"></p><button class="cta" id="ok" type="button">Ajouter ce spot</button></div>
@@ -267,7 +279,7 @@ details { margin-top: 12px; border-top: 1px solid var(--line); } details p { mar
 <main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p></main>
 </div>
 <nav class="tabs" aria-label="Navigation"><div>
-  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Spots</a>
+  <a href="#home" data-t="home"><svg aria-hidden="true"><use href="#i-pin"/></svg>Spots</a>
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Profil</a>
 </div></nav>
@@ -504,7 +516,8 @@ function gear(water, windy) {
 }
 
 /* ---------- Rendu ---------- */
-const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const icon = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const CHEV = icon('chev');
 const color = c => `--c:var(--${c})`;
 const slotEnd = o => Math.min(o.best.h + 2, Math.floor(o.sun.set), 20);
 const surfable = o => o.best && (o.c === 'go' || o.c === 'correct');
@@ -541,7 +554,7 @@ function useSpot(s) {
   days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
 }
-const badge = () => `${D.stale ? `Hors ligne, données du ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour'} à ${D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
+const badge = () => `${D.stale ? `Hors ligne, ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour à'} ${+D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
 
 function drawDays() {
   el('h-days').textContent = `Les ${days.length} prochains jours`;
@@ -565,7 +578,7 @@ function pick(i, smooth = true) {
   el('prev').disabled = i === 0; el('next').disabled = i === days.length - 1;
   showPhoto(o.c);
   const when = `${dayName(o)}${surfable(o) ? `, ${o.best.h}h${NB}–${NB}${slotEnd(o)}h` : o.slots ? '' : ' (tendance)'}`;
-  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in${o.c === 'costaud' ? ' long' : ''}" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
+  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
   drawZones(o); drawHours(o); centerDay(i, smooth);
 }
 
@@ -617,7 +630,7 @@ function drawHours(o) {
   const box = el('hours');
   if (!o.slots) { box.innerHTML = '<p class="hnote">Les heures s\'affichent à J+3. D\'ici là, le verdict vient du maximum de la journée.</p>'; return; }
   const hr = o.hr, top = Math.max(1.8, ...o.slots.map(s => hr.sh[s.h])), end = slotEnd(o);
-  box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
+  box.innerHTML = `<p class="readout" id="readout" aria-live="polite"></p><div class="hb${o.slots.length > 10 ? ' many' : ''}" role="group" aria-label="Choisir une heure">${o.slots.map(s => {
     const h = s.h, best = surfable(o) && h >= o.best.h && h < end;
     return `<button type="button" data-h="${h}" class="${best ? 'best' : ''}" style="${color(s.c)}" aria-label="${h} heures : ${LABEL[s.c]}, vagues ${fr(hr.sh[h])} m"><span>${fr(hr.sh[h])}</span><i style="height:${Math.max(4, Math.round(hr.sh[h] / top * 62))}px"></i><span class="hh">${h}${o.slots.length > 10 ? '' : 'h'}</span></button>`;
   }).join('')}</div>`;
@@ -726,7 +739,7 @@ function openSpot(id) {
   el('main').hidden = !s.data; el('badge').textContent = '';
   if (!s.data) {
     document.querySelectorAll('#photos img').forEach(i => i.classList.remove('on'));
-    el('sum').innerHTML = loading ? '<p class="why">Chargement des prévisions…</p>' : `<h1 class="verdict long">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
+    el('sum').innerHTML = loading ? '<p class="why">Je regarde la mer…</p>' : `<h1 class="fail">Pas de données</h1><p class="why">${NO_DATA}</p>${RETRY}`;
     return;
   }
   useSpot(s);
@@ -790,8 +803,8 @@ function grow(from, slide, go) {
 
 /* Ajouter un spot : chercher une plage (IGN) ou la placer sur la carte, puis confirmer la direction du large. */
 const IGN = 'https://data.geopf.fr';
-const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
+/* Écrit un message sous un champ. bad : c'est une erreur, donc icône d'alerte et texte foncé */
+function say(id, text, bad) { el(id).classList.toggle('err', !!bad); el(id).innerHTML = bad ? `${icon('alert')}<span>${esc(text)}</span>` : esc(text); }
 const RAD = Math.PI / 180;
 const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lon - b.lon) * 111.32 * Math.cos(a.lat * RAD));
 const one = v => Array.isArray(v) ? v[0] : v || '';
@@ -844,15 +857,15 @@ async function search() {
     }
     if (n !== asked) return;
     found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
-  } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.'); } }
+  } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
-function drawResults(title, empty) {
-  el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none">${esc(empty)}</p>` : ''}${found.map((p, i) => {
+function drawResults(title, empty, bad) {
+  el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
-    return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEVRON}</button>`;
-  }).join('')}<button class="row map" type="button" id="tomap"><i>${PIN}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEVRON}</button>`;
+    return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEV}</button>`;
+  }).join('')}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
   el('res').scrollTop = 0;
   /* la commune arrive après : l'IGN ne la donne pas avec la plage */
   const list = found;
@@ -879,7 +892,7 @@ const tiles = (layer, format) => `${IGN}/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSI
 onShow.place = async () => {
   if (el('q').value && !el('nm').value) el('nm').value = cap(el('q').value.trim()).slice(0, 28);
   hint(''); checkName();
-  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.'); return; }
+  try { await loadLeaflet(); } catch (_) { hint('La carte ne se charge pas. Vérifie ta connexion, puis réessaie.', true); return; }
   if (view !== 'place') return;
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18 });
@@ -893,7 +906,7 @@ onShow.place = async () => {
   const c = town || SPOTS[0];
   if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
 };
-const hint = t => { el('ph').textContent = t; };
+const hint = (t, bad) => say('ph', t, bad);
 const checkName = () => { el('put').disabled = !el('nm').value.trim(); };
 
 /* ---------- Direction du large ---------- */
@@ -930,7 +943,7 @@ function openFace(p) {
 onShow.face = async () => {
   if (!draft) { location.replace('#search'); return; }
   const p = draft, d = el('dial');
-  el('fn').textContent = p.name; el('fm').textContent = ''; el('ok').disabled = false; el('ok').textContent = 'Ajouter ce spot';
+  el('fn').textContent = p.name; say('fm', ''); el('ok').disabled = false; el('ok').textContent = 'Ajouter ce spot';
   el('air').src = aerial(p, 1500, 900);
   el('ft').textContent = 'Je cherche où est la mer…';
   turn = 225; setAngle(225); touched = false;
@@ -944,10 +957,10 @@ let touched = false;
 /* Le spot n'est ajouté que si Open-Meteo prévoit une houle à cet endroit */
 async function confirmSpot() {
   const p = draft, facing = ang;
-  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; el('fm').textContent = '';
+  el('ok').disabled = true; el('ok').textContent = 'Je regarde la mer…'; say('fm', '');
   const probe = { id: p.id, lat: p.lat, lon: p.lon }, ok = await liveLoad(probe);
   if (draft !== p || view !== 'face') return;
-  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; el('fm').textContent = 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.'; return; }
+  if (!ok) { el('ok').disabled = false; el('ok').textContent = 'Réessayer'; say('fm', 'Pas de prévision de houle pour ce spot. Vérifie ta connexion ou l\'endroit choisi.', true); return; }
   const { spot, saved } = addSpot({ ...p, facing, data: probe.data });
   draft = null; el('nm').value = ''; fresh = spot.id;
   drawBanners(); drawHome();
@@ -978,12 +991,12 @@ function bindAdd() {
     if (!map) return;
     const c = map.getCenter(), p = { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), name: el('nm').value.trim() };
     p.id = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
-    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.'); return; }
+    if (SPOTS.some(s => s.id === p.id)) { hint('Ce spot est déjà dans ta liste.', true); return; }
     el('put').disabled = true; hint('Je cherche où est la mer…');
     let g = null; try { g = await guessFacing(p); } catch (_) {}
     checkName(); if (view !== 'place') return;
-    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.'); return; }
-    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.'); return; }
+    if (g && g.share < 0.05) { hint('Pas de mer à moins de 1 km : rapproche le repère de la plage.', true); return; }
+    if (g && g.share > 0.95) { hint('Tu es au large, ou hors de France : rapproche le repère de la plage.', true); return; }
     hint(''); openFace({ ...p, facing: g ? g.facing : null });
   };
   const d = el('dial'); let on = false;
