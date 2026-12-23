@@ -29,7 +29,8 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 | `niveau-1.webp` à `niveau-4.webp` | https://www.pexels.com/photo/1654495/, 8050357, 16354188, 7566641. Toutes les quatre teintées du même doré : une série, pas quatre images |
 | `taille.webp` | https://www.pexels.com/photo/147414/ |
 | `combi.webp`, `planches.webp` | https://www.pexels.com/photo/1654488/, 3660188 |
-| `bilan.webp` (fin des questions, onglet Profil) | https://www.pexels.com/photo/16354189/ |
+| `profil.webp` (onglet Profil), moins saturée pour rejoindre l'accueil | https://www.pexels.com/photo/12243507/ |
+| `bilan.webp` (fin des questions) | https://www.pexels.com/photo/16354189/ |
 | `spot-rochers.webp` (spots ajoutés) | https://www.pexels.com/photo/36423658/ |
 | `spot-large.webp` (spots ajoutés) | https://www.pexels.com/photo/4611988/ |
 
@@ -112,10 +113,13 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.
-- **Première ouverture** (proposée, à valider) : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
-- **Barème** : une seule vague, celle de l'icône, découpée aux couleurs du verdict.
+- **Première ouverture** : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
+- **Prénom** : écrit directement sur la photo, à la suite de « Bienvenue à l'eau, », dans les mêmes lettres. Pas de champ blanc. Un curseur clignote tant que c'est vide, et toucher la photo suffit pour écrire. 56, 32 ou 24 px selon la longueur.
+- **À l'aise jusqu'où** : l'eau monte jusqu'à la ligne choisie avec une houle en surface (0,95 s), puis l'écran suivant arrive.
+- **Barème** : la hauteur se lit de bas en haut, en mètres. La vague de l'icône traverse les zones et en prend les couleurs. L'échelle suit le niveau de la personne.
 - **Conseil d'installation** : une carte sur l'accueil, seulement après avoir ouvert un spot. Jamais avant les questions (demande de Chris, 23/12/2026).
-- **Profil** : le barème aux couleurs du verdict, les réponses modifiables une par une, puis la rubrique « Sources » (Open-Meteo, licence, IGN, Pexels). Rien sur l'accueil (demande de Chris). Le lien Open-Meteo.com reste aussi en bas de la page d'un spot, car leur licence le demande à côté des données. « © IGN » reste sur les cartes.
+- **Profil** : photo dans les tons de l'accueil, prénom en grand et une phrase sur sa façon de surfer, sans les chiffres du Go. Puis le barème et des entrées : « Mon profil » (`#reglages`, réponses modifiables une par une) et « Sources » (`#sources`). Rien sur l'accueil (demande de Chris).
+- **Sources** : un seul lien, Open-Meteo.com, car leur licence le demande. Il reste aussi en bas de la page d'un spot, à côté des données. Les autres sont de simples mentions : l'adresse de la licence CC BY 4.0 est écrite en texte (accepté par la licence, article 3.a.1.C), l'IGN demande son nom et la date des données (« lus en direct »), Pexels ne demande rien. « © IGN » reste sur les cartes.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 
 ## Écran d'ouverture
