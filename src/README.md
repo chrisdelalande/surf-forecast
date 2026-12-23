@@ -5,12 +5,12 @@
 | Fichier | Rôle |
 |---|---|
 | `head.html` | Structure des écrans et tout le CSS |
-| `spots.js` | Liste des spots. Pornichet est réglé dans le code, les autres sont enregistrés dans le téléphone (`localStorage`) |
+| `spots.js` | Liste des spots. Pornichet est réglé dans le code mais caché aux nouvelles personnes, les autres sont enregistrés dans le téléphone (`localStorage`) |
 | `profil.js` | Profil du surfeur, barème par palier, questions de la première ouverture et onglet Profil |
 | `live_loader.js` | Appel Open-Meteo pour un spot, copie hors ligne de 24 h |
 | `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
 | `router.js` | Navigation entre les écrans |
-| `add.js` | Ajout d'un spot : recherche, carte, direction du large |
+| `add.js` | Ajout d'un spot : recherche, « Autour de moi » (position demandée au toucher, jamais enregistrée), carte, direction du large |
 | `wave.js` | La vague de l'écran d'ouverture |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |

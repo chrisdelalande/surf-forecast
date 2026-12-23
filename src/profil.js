@@ -43,25 +43,28 @@ const kit = (key, list, a) => `<div class="kit">${list.map(([v, t, s]) => `<butt
 const nice = n => n.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('fr'));
 
 const known = () => { try { return SPOTS.length > 1 || !!localStorage.getItem('surf-hint'); } catch (_) { return false; } };
-const ASKS = ['prenom', 'niveau', 'taille', 'combinaison', 'planche'], STEPS = [...ASKS, 'bilan', 'spot'];
+const ASKS = ['prenom', 'niveau', 'taille', 'combinaison', 'planche'], STEPS = [...ASKS, 'bilan'];
 let answers = null, ended = null, leaving = false;
 const short = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 const goRange = l => `${short(l.lo)} à ${short(l.hi)}${NB}m`;
 
 /* Le barème est une vague : elle monte avec la hauteur de la houle, aux couleurs du verdict. Une découpe par zone, dans la même silhouette. */
+let swells = 0;
 function swell(l) {
   const W = 340, TOP = 3.9, H = 124, x = m => m / TOP * W;
   const zones = [[0, l.flat, 'plat'], [l.flat, l.lo, 'correct'], [l.lo, l.hi, 'go'], [l.hi, l.max, 'correct'], [l.max, TOP, 'costaud']].filter(([a, b]) => b > a);
   const mid = x((l.lo + l.hi) / 2).toFixed(1);
-  return `<div class="swell"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Go de ${goRange(l)}, trop costaud au-dessus de ${short(l.max)} mètres"><clipPath id="wv"><path d="M0 74C96 73 168 62 220 34C256 14 300 2 334 22C308 20 292 32 294 50C296 66 316 74 340 74V${H - 22}H0Z"/></clipPath>
-    <g clip-path="url(#wv)">${zones.map(([a, b, c]) => `<rect x="${x(a).toFixed(1)}" width="${(x(b) - x(a) - (b < TOP ? 2 : 0)).toFixed(1)}" height="${H}" style="fill:var(--${c})"/>`).join('')}</g>
+  const id = `wv${++swells}`;   // un identifiant par dessin : le bilan et l'onglet Profil peuvent coexister dans la page
+  return `<div class="swell"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Go de ${goRange(l)}, trop costaud au-dessus de ${short(l.max)} mètres"><clipPath id="${id}"><path d="M0 74C96 73 168 62 220 34C256 14 300 2 334 22C308 20 292 32 294 50C296 66 316 74 340 74V${H - 22}H0Z"/></clipPath>
+    <g clip-path="url(#${id})">${zones.map(([a, b, c]) => `<rect x="${x(a).toFixed(1)}" width="${(x(b) - x(a) - (b < TOP ? 2 : 0)).toFixed(1)}" height="${H}" style="fill:var(--${c})"/>`).join('')}</g>
     <text class="go" x="${mid}" y="${H - 32}">Go</text>${[...new Set([l.lo, l.hi, l.max])].map(m => `<text x="${(x(m) - 1).toFixed(1)}" y="${H - 5}">${short(m)}</text>`).join('')}</svg>
     <p class="key">${['plat', 'correct', 'go', 'costaud'].map(c => `<span style="${color(c)}"><i class="dot"></i>${LABEL[c]}</span>`).join('')}</p></div>`;
 }
 
 /* look : full = photo plein écran, half = photo en tête, sand = fond sable. b : texte du bouton ; sans b, le choix fait avancer. */
 const SCREENS = {
-  prenom: a => ({ look: 'full', img: 'debut', t: PROFIL ? 'Ton prénom' : 'Go, ou pas go ?', p: PROFIL ? '' : known() ? 'Le verdict s\'adapte maintenant à toi. Tes spots n\'ont pas bougé.' : 'Ça dépend de la mer, et surtout de toi. Cinq questions, une demi-minute.',
+  prenom: a => ({ look: PROFIL ? 'full hello' : 'full hello big', img: 'debut', t: PROFIL ? 'Ton prénom' : known() ? 'Du nouveau pour toi' : `Bienvenue à${NB}l'eau`,
+    p: PROFIL ? '' : known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.',
     h: `<label class="field"><input id="me" maxlength="20" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" value="${esc(a.name || '')}"></label>`, b: 'C\'est parti' }),
   niveau: a => ({ look: 'sand', t: `Sur l'eau, le${NB}plus${NB}souvent…`, p: '',
     h: `<div class="bands">${DOES.map(([t, s], i) => `<button class="photo" type="button" data-k="does" data-v="${i + 1}" aria-pressed="${a.does === i + 1}"><img src="img/niveau-${i + 1}.webp" alt=""><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>` }),
@@ -73,9 +76,7 @@ const SCREENS = {
     top: `<p>${esc(a.name)}, ton Go, c'est</p><h1 class="verdict">${goRange(l)}</h1>`,
     h: `<h2>Quand la houle monte, en mètres</h2>${swell(l)}${a.does !== a.size ? '<p class="note">Entre tes deux réponses sur le niveau, j\'ai gardé la plus prudente.</p>' : ''}
       <div class="care"><b>Une aide, pas une garantie</b><p>${l.n === 1 ? 'Choisis une plage surveillée, ou une école de surf. ' : ''}Le courant, les rochers et le monde à l'eau, ça se regarde sur place. Prends cinq minutes face à la mer. Un doute ? Reste au sec, il y aura d'autres vagues.</p></div>`,
-    b: known() ? 'Voir mes spots' : 'Choisir mon premier spot' }; },
-  spot: () => ({ look: 'sand', t: 'Et toi, tu surfes où ?', p: 'Un premier spot pour commencer. Les autres, tu les ajoutes quand tu veux.',
-    h: `<button class="photo ban" type="button" data-first="pornichet"><img src="img/spot-pornichet.webp" alt=""><span class="nm">Pornichet</span></button><button class="add" type="button" data-first="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Une autre plage<small>Partout en France métropolitaine</small></span></button>` })
+    b: known() ? 'Voir mes spots' : 'Choisir mon premier spot' }; }
 };
 
 /* Une seule page pour toutes les étapes. Depuis l'onglet Profil, une seule étape s'ouvre, puis on revient. */
@@ -97,7 +98,7 @@ function drawStep(step) {
   el('moi-t').textContent = fx(s.t); el('moi-p').textContent = fx(s.p); el('moi-p').hidden = !s.p;
   el('moi-h').innerHTML = s.h; el('moi-h').scrollTop = 0;
   if (step === 'taille' && answers.size) sea(answers.size);
-  const b = el('moi-ok'); b.parentElement.hidden = !s.b; b.textContent = PROFIL ? 'Enregistrer' : s.b || '';
+  const b = el('moi-ok'); b.parentElement.hidden = !s.b; b.textContent = PROFIL ? 'Enregistrer' : step === 'prenom' ? goLabel() : s.b || '';
   b.disabled = step === 'prenom' && !answers.name;
   /* la photo de l'étape suivante est prête avant qu'on y arrive */
   const next = STEPS[STEPS.indexOf(step) + 1];
@@ -113,10 +114,15 @@ function choose(b) {
   if (k === 'size') sea(+v);
   const at = param; setTimeout(() => { leaving = false; if (view === 'moi' && param === at) nextStep(); }, k === 'size' ? 480 : 260);
 }
+const goLabel = () => `C'est parti${answers.name ? `, ${answers.name}` : ''}`;
 function nextStep() {
   if (PROFIL) { keep(answers); back(); return; }
   const n = STEPS[STEPS.indexOf(param) + 1];
-  if (n && (n !== 'spot' || !known())) goTo(`moi/${n}`); else finish(() => {});
+  if (n) { goTo(`moi/${n}`); return; }
+  if (known()) { finish(() => {}); return; }
+  /* Nouvelle personne : on ne sait rien d'elle, donc aucun spot n'est proposé. Elle cherche le sien. */
+  hidePornichet(); drawBanners();
+  finish(() => addEventListener('hashchange', startAdding, { once: true }));
 }
 function keep(p) {
   const { name, does, size, suit = null, board = null } = p;
@@ -160,13 +166,9 @@ function bindProfil() {
   hello(); drawTip();
   onShow.moi = drawStep; onShow.profil = drawProfil;
   el('moi').onsubmit = e => { e.preventDefault(); if (el('moi-ok').disabled) return; if (document.activeElement) document.activeElement.blur(); nextStep(); };
-  el('moi-h').addEventListener('input', e => { if (e.target.id === 'me') { answers.name = nice(e.target.value); el('moi-ok').disabled = !answers.name; } });
+  el('moi-h').addEventListener('input', e => { if (e.target.id === 'me') { answers.name = nice(e.target.value); el('moi-ok').disabled = !answers.name; if (!PROFIL) el('moi-ok').textContent = goLabel(); } });
   el('moi-h').onclick = e => {
-    const c = e.target.closest('[data-k]'); if (c) { choose(c); return; }
-    const b = e.target.closest('[data-first]'); if (!b) return;
-    const other = b.dataset.first === 'other';
-    if (other) { hidePornichet(); drawBanners(); }
-    finish(() => { if (other) setTimeout(startAdding, 60); });
+    const c = e.target.closest('[data-k]'); if (c) choose(c);
   };
   el('me-box').onclick = e => { const b = e.target.closest('[data-step]'); if (b) goTo(`moi/${b.dataset.step}`); else if (e.target.closest('[data-install]')) showInstall(); };
   el('tip-do').onclick = showInstall;

@@ -125,14 +125,14 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 #moi { position: relative; background: var(--sand); } #moi.fwd, #moi.back { animation-duration: .32s; }
 #moi .bar1, .ask-me, .answers, #moi .below { position: relative; z-index: 1; }
 #moi-n { flex: 1; display: flex; gap: var(--s4); margin-right: 48px; } #moi-n i { flex: 1; height: 4px; border-radius: var(--r-bar); background: currentColor; opacity: .3; } #moi-n .on { opacity: 1; }
-#moi-pic { position: absolute; inset: 0; overflow: hidden; background: var(--deep); } #moi-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .sand #moi-pic { display: none; } #moi-pic [src*="debut"] { transform: scale(1.1); transform-origin: 50% 0; }
+#moi-pic { position: absolute; inset: 0; overflow: hidden; background: var(--deep); } #moi-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .sand #moi-pic { display: none; }
 .ask-me { flex: none; padding: var(--s8) var(--s16) var(--s16); } .ask-me h1 { font-size: var(--t-title); font-weight: 500; line-height: 1.1; } .ask-me p { margin-top: var(--s8); line-height: 1.3; text-wrap: balance; }
 .answers { flex: 1; overflow-y: auto; padding: 0 var(--s16) calc(var(--s16) + env(safe-area-inset-bottom, 0px)); }
 .full { color: #fff; } .full #moi-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0009, #0006 17%, #0000 32%); }
 .full .field { margin-top: 0; background: #fff; } .full .cta { margin-top: 0; }
 #moi { --pic: max(30dvh, min(44dvh, 100dvh - 440px)); } #moi.verdictlike { --pic: 34dvh; } .half #moi-pic { bottom: auto; height: var(--pic); } .half #moi-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000a, #0005 24%, #0000 50%); }
 .half .bar1 { color: #fff; margin-bottom: calc(var(--pic) - 60px - env(safe-area-inset-top, 0px)); } .half .ask-me { padding-top: var(--s24); }
-.bands { display: grid; grid-auto-rows: 1fr; gap: var(--s8); height: 100%; min-height: 456px; max-height: 620px; }
+.bands { display: grid; grid-auto-rows: 1fr; gap: var(--s12); height: 100%; min-height: 456px; max-height: 620px; }
 .bands button { width: 100%; border-radius: var(--r-large); transition: transform .16s; } .bands button::after { background: linear-gradient(75deg, #000a, #0005 45%, #0000 70%); }
 .bands span { position: absolute; z-index: 1; left: var(--s16); right: 32%; bottom: var(--s12); text-wrap: balance; } .bands b { display: block; font-size: var(--t-section); line-height: 1.15; letter-spacing: -.02em; } .bands small { display: block; margin-top: var(--s4); font-size: var(--t-detail); line-height: 1.3; }
 .bands button:active, .kit button:active { transform: scale(.98); } .bands [aria-pressed="true"], .kit [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sand), 0 0 0 5px var(--ink); }
@@ -141,7 +141,11 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .tall [aria-pressed="true"] b { background: var(--ink); color: #fff; } .tall .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--tide); opacity: .62; transition: height .42s var(--ease); }
 .kit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); padding: var(--s4) 0; } .kit button { min-height: 96px; padding: var(--s12); border-radius: var(--r-card); background: #fff; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .16s; }
 .kit b { font-size: var(--t-step); line-height: 1.1; letter-spacing: -.03em; } .kit small { margin-top: var(--s4); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); }
-#moi .answers .ban { height: 240px; margin-bottom: var(--s12); }
+.hello #moi-pic::after { background: linear-gradient(#0000 62%, #2a120a99), linear-gradient(#5a2c12d9, #6b3818bf 230px, #0000 380px); }
+.half #moi-pic [src*="combi"] { object-position: 50% 12%; }
+.hello .answers { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 0; } .hello .field { flex: none; }
+.big .ask-me h1 { font-size: var(--t-verdict); font-weight: 700; letter-spacing: -.05em; line-height: .95; } .big .ask-me p { margin-top: var(--s16); }
+#search.first { background: var(--sand); } .first .ttl { font-size: var(--t-title); font-weight: 500; } .first .field, .first .row i { background: #fff; } .first .row { border-color: #0000001f; }
 .verdictlike .bar1 { margin-bottom: calc(var(--pic) - 150px - env(safe-area-inset-top, 0px)); } .verdictlike #moi-pic::after { background: linear-gradient(#0006, #0002 40%, #000a); }
 #moi-top { position: relative; z-index: 1; flex: none; height: 90px; padding: 0 var(--s16) var(--s12); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; } #moi-top:empty { display: none; } #moi-top .verdict { white-space: nowrap; margin-bottom: 0; letter-spacing: -.04em; word-spacing: .05em; } #moi-top p { white-space: nowrap; } .verdictlike .ask-me { display: none; } .verdictlike .answers { padding-top: var(--s24); }
 .swell { margin-top: var(--s8); } .swell svg { display: block; width: 100%; height: auto; stroke: none; } .swell text { font-size: 14px; text-anchor: middle; fill: var(--muted); } .swell .go { fill: #fff; font-weight: 700; }
@@ -257,6 +261,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- Icônes utilisées à plusieurs endroits : <svg><use href="#i-chev"/></svg>, class="flip" pour l'autre sens -->
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-near" viewBox="0 0 24 24"><path d="M20 4L4 10.500l7 2.500 2.500 7z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
@@ -299,7 +304,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 </div>
 <main class="step" id="search" hidden>
   <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
-  <div class="find"><h1 class="ttl">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button></label></div>
+  <div class="find"><h1 class="ttl" id="find-t">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button></label></div>
   <div class="res" id="res" aria-live="polite"></div>
 </main>
 <main class="step" id="place" hidden>
@@ -363,7 +368,7 @@ function readSpots() {
   } catch (_) {}
   history.replaceState(null, '', '#home');
 })();
-/* Pornichet est proposé à la première ouverture. Qui surfe ailleurs ne le voit pas. */
+/* Pornichet est le spot d'origine de Chris. Une nouvelle personne ne le voit pas : elle choisit le sien (voir profil.js). */
 const NO_PORNICHET = 'surf-sans-pornichet';
 const withPornichet = () => { try { return !localStorage.getItem(NO_PORNICHET); } catch (_) { return true; } };
 const SPOTS = [...(withPornichet() ? [PORNICHET] : []), ...readSpots()];
@@ -437,25 +442,28 @@ const kit = (key, list, a) => `<div class="kit">${list.map(([v, t, s]) => `<butt
 const nice = n => n.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('fr'));
 
 const known = () => { try { return SPOTS.length > 1 || !!localStorage.getItem('surf-hint'); } catch (_) { return false; } };
-const ASKS = ['prenom', 'niveau', 'taille', 'combinaison', 'planche'], STEPS = [...ASKS, 'bilan', 'spot'];
+const ASKS = ['prenom', 'niveau', 'taille', 'combinaison', 'planche'], STEPS = [...ASKS, 'bilan'];
 let answers = null, ended = null, leaving = false;
 const short = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 const goRange = l => `${short(l.lo)} à ${short(l.hi)}${NB}m`;
 
 /* Le barème est une vague : elle monte avec la hauteur de la houle, aux couleurs du verdict. Une découpe par zone, dans la même silhouette. */
+let swells = 0;
 function swell(l) {
   const W = 340, TOP = 3.9, H = 124, x = m => m / TOP * W;
   const zones = [[0, l.flat, 'plat'], [l.flat, l.lo, 'correct'], [l.lo, l.hi, 'go'], [l.hi, l.max, 'correct'], [l.max, TOP, 'costaud']].filter(([a, b]) => b > a);
   const mid = x((l.lo + l.hi) / 2).toFixed(1);
-  return `<div class="swell"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Go de ${goRange(l)}, trop costaud au-dessus de ${short(l.max)} mètres"><clipPath id="wv"><path d="M0 74C96 73 168 62 220 34C256 14 300 2 334 22C308 20 292 32 294 50C296 66 316 74 340 74V${H - 22}H0Z"/></clipPath>
-    <g clip-path="url(#wv)">${zones.map(([a, b, c]) => `<rect x="${x(a).toFixed(1)}" width="${(x(b) - x(a) - (b < TOP ? 2 : 0)).toFixed(1)}" height="${H}" style="fill:var(--${c})"/>`).join('')}</g>
+  const id = `wv${++swells}`;   // un identifiant par dessin : le bilan et l'onglet Profil peuvent coexister dans la page
+  return `<div class="swell"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Go de ${goRange(l)}, trop costaud au-dessus de ${short(l.max)} mètres"><clipPath id="${id}"><path d="M0 74C96 73 168 62 220 34C256 14 300 2 334 22C308 20 292 32 294 50C296 66 316 74 340 74V${H - 22}H0Z"/></clipPath>
+    <g clip-path="url(#${id})">${zones.map(([a, b, c]) => `<rect x="${x(a).toFixed(1)}" width="${(x(b) - x(a) - (b < TOP ? 2 : 0)).toFixed(1)}" height="${H}" style="fill:var(--${c})"/>`).join('')}</g>
     <text class="go" x="${mid}" y="${H - 32}">Go</text>${[...new Set([l.lo, l.hi, l.max])].map(m => `<text x="${(x(m) - 1).toFixed(1)}" y="${H - 5}">${short(m)}</text>`).join('')}</svg>
     <p class="key">${['plat', 'correct', 'go', 'costaud'].map(c => `<span style="${color(c)}"><i class="dot"></i>${LABEL[c]}</span>`).join('')}</p></div>`;
 }
 
 /* look : full = photo plein écran, half = photo en tête, sand = fond sable. b : texte du bouton ; sans b, le choix fait avancer. */
 const SCREENS = {
-  prenom: a => ({ look: 'full', img: 'debut', t: PROFIL ? 'Ton prénom' : 'Go, ou pas go ?', p: PROFIL ? '' : known() ? 'Le verdict s\'adapte maintenant à toi. Tes spots n\'ont pas bougé.' : 'Ça dépend de la mer, et surtout de toi. Cinq questions, une demi-minute.',
+  prenom: a => ({ look: PROFIL ? 'full hello' : 'full hello big', img: 'debut', t: PROFIL ? 'Ton prénom' : known() ? 'Du nouveau pour toi' : `Bienvenue à${NB}l'eau`,
+    p: PROFIL ? '' : known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.',
     h: `<label class="field"><input id="me" maxlength="20" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" value="${esc(a.name || '')}"></label>`, b: 'C\'est parti' }),
   niveau: a => ({ look: 'sand', t: `Sur l'eau, le${NB}plus${NB}souvent…`, p: '',
     h: `<div class="bands">${DOES.map(([t, s], i) => `<button class="photo" type="button" data-k="does" data-v="${i + 1}" aria-pressed="${a.does === i + 1}"><img src="img/niveau-${i + 1}.webp" alt=""><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>` }),
@@ -467,9 +475,7 @@ const SCREENS = {
     top: `<p>${esc(a.name)}, ton Go, c'est</p><h1 class="verdict">${goRange(l)}</h1>`,
     h: `<h2>Quand la houle monte, en mètres</h2>${swell(l)}${a.does !== a.size ? '<p class="note">Entre tes deux réponses sur le niveau, j\'ai gardé la plus prudente.</p>' : ''}
       <div class="care"><b>Une aide, pas une garantie</b><p>${l.n === 1 ? 'Choisis une plage surveillée, ou une école de surf. ' : ''}Le courant, les rochers et le monde à l'eau, ça se regarde sur place. Prends cinq minutes face à la mer. Un doute ? Reste au sec, il y aura d'autres vagues.</p></div>`,
-    b: known() ? 'Voir mes spots' : 'Choisir mon premier spot' }; },
-  spot: () => ({ look: 'sand', t: 'Et toi, tu surfes où ?', p: 'Un premier spot pour commencer. Les autres, tu les ajoutes quand tu veux.',
-    h: `<button class="photo ban" type="button" data-first="pornichet"><img src="img/spot-pornichet.webp" alt=""><span class="nm">Pornichet</span></button><button class="add" type="button" data-first="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Une autre plage<small>Partout en France métropolitaine</small></span></button>` })
+    b: known() ? 'Voir mes spots' : 'Choisir mon premier spot' }; }
 };
 
 /* Une seule page pour toutes les étapes. Depuis l'onglet Profil, une seule étape s'ouvre, puis on revient. */
@@ -491,7 +497,7 @@ function drawStep(step) {
   el('moi-t').textContent = fx(s.t); el('moi-p').textContent = fx(s.p); el('moi-p').hidden = !s.p;
   el('moi-h').innerHTML = s.h; el('moi-h').scrollTop = 0;
   if (step === 'taille' && answers.size) sea(answers.size);
-  const b = el('moi-ok'); b.parentElement.hidden = !s.b; b.textContent = PROFIL ? 'Enregistrer' : s.b || '';
+  const b = el('moi-ok'); b.parentElement.hidden = !s.b; b.textContent = PROFIL ? 'Enregistrer' : step === 'prenom' ? goLabel() : s.b || '';
   b.disabled = step === 'prenom' && !answers.name;
   /* la photo de l'étape suivante est prête avant qu'on y arrive */
   const next = STEPS[STEPS.indexOf(step) + 1];
@@ -507,10 +513,15 @@ function choose(b) {
   if (k === 'size') sea(+v);
   const at = param; setTimeout(() => { leaving = false; if (view === 'moi' && param === at) nextStep(); }, k === 'size' ? 480 : 260);
 }
+const goLabel = () => `C'est parti${answers.name ? `, ${answers.name}` : ''}`;
 function nextStep() {
   if (PROFIL) { keep(answers); back(); return; }
   const n = STEPS[STEPS.indexOf(param) + 1];
-  if (n && (n !== 'spot' || !known())) goTo(`moi/${n}`); else finish(() => {});
+  if (n) { goTo(`moi/${n}`); return; }
+  if (known()) { finish(() => {}); return; }
+  /* Nouvelle personne : on ne sait rien d'elle, donc aucun spot n'est proposé. Elle cherche le sien. */
+  hidePornichet(); drawBanners();
+  finish(() => addEventListener('hashchange', startAdding, { once: true }));
 }
 function keep(p) {
   const { name, does, size, suit = null, board = null } = p;
@@ -554,13 +565,9 @@ function bindProfil() {
   hello(); drawTip();
   onShow.moi = drawStep; onShow.profil = drawProfil;
   el('moi').onsubmit = e => { e.preventDefault(); if (el('moi-ok').disabled) return; if (document.activeElement) document.activeElement.blur(); nextStep(); };
-  el('moi-h').addEventListener('input', e => { if (e.target.id === 'me') { answers.name = nice(e.target.value); el('moi-ok').disabled = !answers.name; } });
+  el('moi-h').addEventListener('input', e => { if (e.target.id === 'me') { answers.name = nice(e.target.value); el('moi-ok').disabled = !answers.name; if (!PROFIL) el('moi-ok').textContent = goLabel(); } });
   el('moi-h').onclick = e => {
-    const c = e.target.closest('[data-k]'); if (c) { choose(c); return; }
-    const b = e.target.closest('[data-first]'); if (!b) return;
-    const other = b.dataset.first === 'other';
-    if (other) { hidePornichet(); drawBanners(); }
-    finish(() => { if (other) setTimeout(startAdding, 60); });
+    const c = e.target.closest('[data-k]'); if (c) choose(c);
   };
   el('me-box').onclick = e => { const b = e.target.closest('[data-step]'); if (b) goTo(`moi/${b.dataset.step}`); else if (e.target.closest('[data-install]')) showInstall(); };
   el('tip-do').onclick = showInstall;
@@ -1091,13 +1098,25 @@ async function cityOf(p) {
   }
   return cities[p.id];
 }
-let found = [], town = null, asked = 0, timer = 0;
+let found = [], town = null, asked = 0, timer = 0, me = null;
+/* « Autour de moi » : seulement si on touche le bouton. La position sert à cette recherche, elle n'est pas enregistrée. */
+const whereAmI = () => new Promise((ok, ko) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), ko, { timeout: 10000, maximumAge: 600000 }) : ko());
+async function nearMe() {
+  const n = ++asked; el('q').value = ''; el('clr').hidden = true; found = [];
+  el('res').innerHTML = '<p class="none">Je cherche les plages autour de toi…</p>';
+  let at; try { at = await whereAmI(); } catch (_) { if (n === asked) drawResults('', 'Je n\'ai pas ta position. Tape plutôt le nom de ta plage.', true); return; }
+  try {
+    const l = inFrance(at) ? (await beaches('plage', at, 12)).sort((x, y) => km(at, x) - km(at, y)) : [];
+    if (n !== asked) return;
+    me = at; found = l; drawResults(l.length ? 'Autour de toi' : '', l.length ? '' : 'Aucune plage trouvée près de toi. Tape le nom de la tienne.');
+  } catch (_) { if (n === asked) drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); }
+}
 const shortName = n => n.replace(/^Plages? de la /i, 'La ').replace(/^Plages? des /i, 'Les ').replace(/^Plages? du /i, 'Le ').replace(/^Plages? de l['’]/i, 'L\'').replace(/^Plages? (de |d['’])?/i, '').replace(/^./, c => c.toUpperCase()).slice(0, 28);
 
 /* Une recherche par nom de plage, une par commune : « lacanau » n'est le nom d'aucune plage */
 async function search() {
   const q = el('q').value.trim(), n = ++asked;
-  el('clr').hidden = !q;
+  el('clr').hidden = !q; me = null;
   if (q.length === 1 || q.length === 2) return;
   const home = SPOTS[0];
   try {
@@ -1110,16 +1129,16 @@ async function search() {
       list = [...named.filter(start).sort((x, y) => home ? km(home, x) - km(home, y) : 0), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
     }
     if (n !== asked) return;
-    found = list; drawResults(title, list.length ? '' : q ? `Aucune plage trouvée pour « ${q} ».` : 'Tape le nom de ta plage, ou de sa commune.');
+    found = list; drawResults(title, list.length ? '' : q ? `Aucune plage trouvée pour « ${q} ».` : '');
   } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const distance = p => { if (!SPOTS.length) return ''; const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
+const distance = p => { const o = me || SPOTS[0]; if (!o) return ''; const d = km(p, o); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
 function drawResults(title, empty, bad) {
   el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
     return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEV}</button>`;
-  }).join('')}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
+  }).join('')}${me || el('q').value ? '' : `<button class="row map" type="button" id="near"><i>${icon('near')}</i><span><b>Autour de moi</b><small>Les plages les plus proches</small></span>${CHEV}</button>`}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
   el('res').scrollTop = 0;
   /* la commune arrive après : l'IGN ne la donne pas avec la plage */
   const list = found;
@@ -1130,7 +1149,10 @@ function drawResults(title, empty, bad) {
 }
 let pristine = true;
 onShow.search = () => { if (pristine) { pristine = false; search(); } };
-function startAdding() { el('q').value = ''; found = []; pristine = true; el('res').innerHTML = '<p class="none">Je cherche les plages…</p>'; goTo('search'); }
+function startAdding() {
+  const first = !SPOTS.length;
+  el('search').classList.toggle('first', first); el('find-t').textContent = first ? 'Et toi, tu surfes où ?' : 'Ajouter un spot';
+  me = null; el('q').value = ''; found = []; pristine = true; el('res').innerHTML = '<p class="none">Je cherche les plages…</p>'; goTo('search'); }
 
 /* ---------- Carte : Leaflet, chargé seulement ici ---------- */
 let map = null, leaflet = null;
@@ -1274,6 +1296,7 @@ function bindAdd() {
   el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };
   el('res').onclick = e => {
     const b = e.target.closest('.row'); if (!b) return;
+    if (b.id === 'near') { nearMe(); return; }
     if (b.id === 'tomap') { lift(); goTo('place'); return; }
     const p = found[+b.dataset.i]; openFace({ id: p.id, name: shortName(p.name), lat: p.lat, lon: p.lon });
   };

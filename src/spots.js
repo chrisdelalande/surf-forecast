@@ -23,7 +23,7 @@ function readSpots() {
   } catch (_) {}
   history.replaceState(null, '', '#home');
 })();
-/* Pornichet est proposé à la première ouverture. Qui surfe ailleurs ne le voit pas. */
+/* Pornichet est le spot d'origine de Chris. Une nouvelle personne ne le voit pas : elle choisit le sien (voir profil.js). */
 const NO_PORNICHET = 'surf-sans-pornichet';
 const withPornichet = () => { try { return !localStorage.getItem(NO_PORNICHET); } catch (_) { return true; } };
 const SPOTS = [...(withPornichet() ? [PORNICHET] : []), ...readSpots()];

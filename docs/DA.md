@@ -26,9 +26,9 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 | `accueil.webp` | https://www.pexels.com/photo/36913648/ |
 | `spot-pornichet.webp` | https://www.pexels.com/photo/33405063/ |
 | `debut.webp` (première question) | https://www.pexels.com/photo/8050356/ |
-| `niveau-1.webp` à `niveau-4.webp` | https://www.pexels.com/photo/1654495/, 8050357, 16354188, 7566641 |
+| `niveau-1.webp` à `niveau-4.webp` | https://www.pexels.com/photo/1654495/, 8050357, 16354188, 7566641. Toutes les quatre teintées du même doré : une série, pas quatre images |
 | `taille.webp` | https://www.pexels.com/photo/147414/ |
-| `combi.webp`, `planches.webp` | https://www.pexels.com/photo/5904868/, 3660188 |
+| `combi.webp`, `planches.webp` | https://www.pexels.com/photo/1654488/, 3660188 |
 | `bilan.webp` (fin des questions, onglet Profil) | https://www.pexels.com/photo/16354189/ |
 | `spot-rochers.webp` (spots ajoutés) | https://www.pexels.com/photo/36423658/ |
 | `spot-large.webp` (spots ajoutés) | https://www.pexels.com/photo/4611988/ |
@@ -139,6 +139,8 @@ Lent ou bref, jamais les deux au même endroit. Les photos des bannières avance
 3. **Orienter** : la direction du large est devinée. Après la carte, elle s'affiche en cône sur le repère, avec « Corriger » ; après une recherche, ou si elle n'est pas sûre, l'écran « Vers où regarde la plage ? » la fait confirmer.
 
 Un spot ajouté se retire en bas de sa page. Pornichet ne se retire pas.
+
+Une nouvelle personne ne se voit proposer aucun spot : elle arrive sur « Et toi, tu surfes où ? » et cherche sa plage, touche « Autour de moi » ou la place sur la carte. Pornichet ne reste que chez qui l'avait déjà.
 
 ## À éviter
 
