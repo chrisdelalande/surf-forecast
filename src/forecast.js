@@ -327,7 +327,7 @@ function drawBanners() {
   fresh = '';
 }
 function drawHome(done = true) {
-  document.querySelectorAll('.ban').forEach(b => {
+  document.querySelectorAll('#banners .ban').forEach(b => {
     const s = SPOTS.find(x => x.id === b.dataset.spot), tag = b.querySelector('.tag');
     if (!s.data) { tag.hidden = !done; tag.style = color('plat'); tag.textContent = 'Prévisions indisponibles'; return; }
     useSpot(s);

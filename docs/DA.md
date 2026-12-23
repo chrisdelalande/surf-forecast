@@ -25,6 +25,11 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 | `costaud.webp` | https://www.pexels.com/photo/19262891/ |
 | `accueil.webp` | https://www.pexels.com/photo/36913648/ |
 | `spot-pornichet.webp` | https://www.pexels.com/photo/33405063/ |
+| `debut.webp` (première question) | https://www.pexels.com/photo/8050356/ |
+| `niveau-1.webp` à `niveau-4.webp` | https://www.pexels.com/photo/1654495/, 8050357, 16354188, 7566641 |
+| `taille.webp` | https://www.pexels.com/photo/147414/ |
+| `combi.webp`, `planches.webp` | https://www.pexels.com/photo/5904868/, 3660188 |
+| `bilan.webp` (fin des questions, onglet Profil) | https://www.pexels.com/photo/16354189/ |
 | `spot-rochers.webp` (spots ajoutés) | https://www.pexels.com/photo/36423658/ |
 | `spot-large.webp` (spots ajoutés) | https://www.pexels.com/photo/4611988/ |
 
@@ -82,7 +87,7 @@ Fond blanc, zones gris clair `#f2f3f1`, texte `#111413`, texte secondaire `#5d64
 | Plat | `#626c70` |
 | Trop costaud | `#c0311f` |
 
-Autres couleurs nommées : `--deep` (fond sous les photos et les cartes), `--tide` (marée), `--ocre` (écran d'ouverture), `--neutral` (barres neutres, flèche désactivée), `--line` (traits, bouton désactivé).
+Autres couleurs nommées : `--sand` `#fbf0dc` (questions du profil, conseils), `--deep` (fond sous les photos et les cartes), `--tide` (marée), `--ocre` (écran d'ouverture), `--neutral` (barres neutres, flèche désactivée), `--line` (traits, bouton désactivé).
 
 La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée et l'eau n'ont pas de pastille, car elles ne changent pas le verdict.
 
@@ -107,7 +112,9 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.
-- **Première ouverture** : une question par écran, barre d'avancement en haut, bouton noir en bas. Des situations concrètes, jamais « débutant » ou « expert ». Exception à « pas de dessin » : la silhouette qui montre la hauteur de vague (proposée, à valider).
+- **Première ouverture** (proposée, à valider) : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
+- **Barème** : une seule vague, celle de l'icône, découpée aux couleurs du verdict.
+- **Conseil d'installation** : une carte sur l'accueil, seulement après avoir ouvert un spot. Jamais avant les questions (demande de Chris, 23/12/2026).
 - **Profil** : le barème aux couleurs du verdict, les réponses modifiables une par une, puis la rubrique « Sources » (Open-Meteo, licence, IGN, Pexels). Rien sur l'accueil (demande de Chris). Le lien Open-Meteo.com reste aussi en bas de la page d'un spot, car leur licence le demande à côté des données. « © IGN » reste sur les cartes.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 

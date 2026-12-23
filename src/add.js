@@ -204,7 +204,7 @@ async function confirmSpot(p, facing, btn, msg) {
   back(Math.max(depth, 1));
   onShow.home = () => {
     onShow.home = null;
-    const b = [...document.querySelectorAll('.ban')].pop();
+    const b = [...document.querySelectorAll('#banners .ban')].pop();
     b.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
     if (!saved) sheet('Spot non enregistré', ['Ton téléphone refuse d\'enregistrer le spot, par exemple en navigation privée. Il disparaîtra à la fermeture.']);
   };
