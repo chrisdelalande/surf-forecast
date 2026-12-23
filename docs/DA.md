@@ -5,7 +5,7 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 ## Principes
 
 1. **Le verdict d'abord.** Un mot (Go, Correct, Plat, Trop costaud), en très grand, sur la photo. Jamais de note chiffrée tant que le calcul n'est pas calibré sur de vraies sessions.
-2. **Pour Chris, pas pour tout le monde.** Les textes parlent de « ton niveau » et du spot, jamais de conditions générales.
+2. **Pour la personne qui regarde, pas pour tout le monde.** Le barème vient de son profil. Les textes parlent de « ton niveau » et du spot, jamais de conditions générales.
 3. **L'essentiel sans scroller.** Photo et verdict sur un tiers de l'écran. Les jours et les premiers chiffres tiennent dans le reste.
 4. **Le détail au clic.** Un indicateur montre un chiffre. L'explication s'ouvre dans une feuille en bas de l'écran.
 5. **Les codes d'une app mobile.** Une colonne, des cibles d'au moins 44 px de haut, des gestes, des transitions courtes.
@@ -102,12 +102,13 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Écrans
 
-- **Accueil** : photo générique (290 px), « Hello Chris » et une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
+- **Accueil** : photo générique (290 px), « Hello » et le prénom du profil, puis une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot s'ouvre sur ce jour-là.
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.
-- **Profil** : rubrique « Sources » (Open-Meteo, licence, IGN, Pexels). Rien sur l'accueil (demande de Chris). Le lien Open-Meteo.com reste aussi en bas de la page d'un spot, car leur licence le demande à côté des données. « © IGN » reste sur les cartes.
+- **Première ouverture** : une question par écran, barre d'avancement en haut, bouton noir en bas. Des situations concrètes, jamais « débutant » ou « expert ». Exception à « pas de dessin » : la silhouette qui montre la hauteur de vague (proposée, à valider).
+- **Profil** : le barème aux couleurs du verdict, les réponses modifiables une par une, puis la rubrique « Sources » (Open-Meteo, licence, IGN, Pexels). Rien sur l'accueil (demande de Chris). Le lien Open-Meteo.com reste aussi en bas de la page d'un spot, car leur licence le demande à côté des données. « © IGN » reste sur les cartes.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 
 ## Écran d'ouverture

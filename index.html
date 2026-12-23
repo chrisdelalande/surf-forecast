@@ -121,6 +121,24 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); } .facts div { background: var(--zone); border-radius: var(--r-card); padding: var(--s12); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: var(--s4); font-size: var(--t-text); line-height: 1.3; color: var(--ink); }
 .ban.new { animation: born .6s .25s var(--ease) both; } @keyframes born { from { opacity: 0; transform: scale(.92) translateY(18px); } }
 
+/* Profil : une question par écran, et le barème dans l'onglet */
+#moi .bar1 { min-height: 60px; } #moi-n { flex: 1; display: flex; gap: var(--s4); margin-right: 48px; } #moi-n i { flex: 1; height: 4px; border-radius: var(--r-bar); background: var(--line); } #moi-n .on { background: var(--ink); }
+.ask-me { flex: none; padding: var(--s8) var(--s16) var(--s16); } .ask-me p { color: var(--muted); margin-top: var(--s8); }
+.answers { flex: 1; overflow-y: auto; padding: var(--s4) var(--s16) var(--s16); }
+.lab { display: block; font-weight: 700; } .opts + .lab { margin-top: var(--s24); } .lab + .opts { margin-top: var(--s12); }
+.opts { display: grid; gap: var(--s8); } .opts.two { grid-template-columns: 1fr 1fr; }
+.opt { position: relative; display: flex; align-items: center; gap: var(--s16); min-height: 64px; padding: var(--s12) var(--s16); border-radius: var(--r-card); background: var(--zone); cursor: pointer; transition: transform .16s; } .opt:active { transform: scale(.98); }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: var(--r-card); cursor: pointer; } .opt input:checked { box-shadow: inset 0 0 0 2px var(--ink); } .opt input:focus-visible { outline: 3px solid #1769d2; outline-offset: 2px; }
+.opt span, .opt svg { pointer-events: none; position: relative; } .opt b { display: block; line-height: 1.3; } .opt small { display: block; margin-top: var(--s4); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); }
+.body { flex: none; width: 44px; height: 60px; stroke-width: 3; border-radius: var(--r-small); overflow: hidden; } .body circle { fill: currentColor; stroke: none; } .body .sea { fill: var(--tide); fill-opacity: .35; stroke: none; }
+.how { margin: 0; padding: 0; list-style: none; counter-reset: n; } .how li { counter-increment: n; position: relative; padding: var(--s16) 0 var(--s16) 40px; border-bottom: 1px solid var(--line); } .how li::before { content: counter(n); position: absolute; left: 0; font-size: var(--t-step); font-weight: 700; line-height: 1; }
+.scale { margin-top: var(--s16); } .track { display: flex; gap: 2px; height: 44px; } .track i { background: var(--c); color: #fff; font-style: normal; font-weight: 700; display: grid; place-items: center; } .track i:first-child { border-radius: var(--r-small) 0 0 var(--r-small); } .track i:last-child { border-radius: 0 var(--r-small) var(--r-small) 0; }
+.marks { position: relative; height: 24px; margin-top: var(--s4); font-size: var(--t-detail); color: var(--muted); } .marks span { position: absolute; transform: translateX(-50%); }
+.key { display: grid; gap: var(--s4); margin-top: var(--s8); color: var(--ink) !important; } .key .dot { margin-right: var(--s8); }
+.note { margin-top: var(--s16); font-size: var(--t-detail); color: var(--muted); }
+.care { margin-top: var(--s24); padding: var(--s16); border-radius: var(--r-card); background: var(--zone); } .care p { margin-top: var(--s4); }
+.mine { margin-top: var(--s32); } #profil .row small { display: block; } .mine h2 + p { margin-top: var(--s4); }
+
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -.5px 0 #0003; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs div { display: flex; max-width: 480px; margin: 0 auto; }
@@ -231,7 +249,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <div id="splash" role="status" aria-label="Chargement des prévisions"><canvas aria-hidden="true"></canvas><p>Je regarde la mer…</p></div>
 <div class="page">
 <main id="home" hidden>
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
@@ -257,7 +275,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
       <summary>Limites de la prévision<svg aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <p>Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
-      <p>Heures de Paris. Seuils de la version 1 prudents et génériques, à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
+      <p>Heures de Paris. Les hauteurs viennent de ton profil. Elles sont prudentes et à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
     </details>
     <a class="src" href="https://open-meteo.com/" target="_blank" rel="noopener">Prévisions : Open-Meteo.com</a>
     <button class="drop" id="remove" type="button" hidden>Retirer ce spot</button>
@@ -281,8 +299,14 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <div class="dial" id="dial"><img id="air" alt=""><svg viewBox="0 0 320 320" aria-hidden="true"><g id="rot"><path d="M160 160L105.3 9.6A160 160 0 0 1 214.7 9.6z" fill="#fff" opacity=".28"/><path d="M160 152V72" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="160" r="8" fill="#fff"/></svg><button id="knob" type="button" role="slider" aria-label="Direction du large" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></button><span class="credit">© IGN</span></div>
   <div class="below"><div class="facts" aria-live="polite"><div>Houle idéale<b id="f1"></b></div><div>Vent qui lisse la mer<b id="f2"></b></div></div><p class="msg" id="fm" aria-live="polite"></p><button class="cta" id="ok" type="button">Ajouter ce spot</button></div>
 </main>
+<form class="step" id="moi" hidden novalidate>
+  <div class="bar1"><button type="button" id="moi-back" data-back aria-label="Retour"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span id="moi-n" role="img"></span></div>
+  <div class="ask-me"><h1 class="ttl" id="moi-t"></h1><p id="moi-p"></p></div>
+  <div class="answers" id="moi-h"></div>
+  <div class="below"><button class="cta" id="moi-ok" type="submit">Continuer</button></div>
+</form>
 <main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
-<main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p>
+<main class="plain" id="profil" hidden><div id="me-box"></div>
   <section class="credits" aria-labelledby="h-src"><h2 id="h-src">Sources</h2>
     <a class="row" href="https://open-meteo.com/" target="_blank" rel="noopener"><span><b>Prévisions : Open-Meteo.com</b><small>Houle, vent, marée et météo. Le verdict est calculé par Surf Check à partir de ces données.</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
     <a class="row" href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener"><span><b>Licence des prévisions</b><small>CC BY 4.0</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
@@ -297,7 +321,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 </div></nav>
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
 <script>
-/* Les spots de Chris. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
+/* Les spots. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
    swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
    swellRange : écart accepté autour de swellIdeal. 30° pour Pornichet, réglé à la main. 50° pour un spot ajouté, dont on ne connaît que
    l'orientation : à Pornichet, le réglage accepte déjà une houle jusqu'à 53° de l'axe de la plage. Proposition à recaler avec les sessions.
@@ -309,26 +333,177 @@ const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' 
 function readSpots() {
   try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
 }
-const SPOTS = [PORNICHET, ...readSpots()];
+/* Pornichet est proposé à la première ouverture. Qui surfe ailleurs ne le voit pas. */
+const NO_PORNICHET = 'surf-sans-pornichet';
+const withPornichet = () => { try { return !localStorage.getItem(NO_PORNICHET); } catch (_) { return true; } };
+const SPOTS = [...(withPornichet() ? [PORNICHET] : []), ...readSpots()];
+function hidePornichet() {
+  const i = SPOTS.indexOf(PORNICHET); if (i >= 0) SPOTS.splice(i, 1);
+  try { localStorage.setItem(NO_PORNICHET, '1'); } catch (_) {}
+}
 /* Renvoie faux si le téléphone refuse d'enregistrer (navigation privée, mémoire pleine) */
 function saveSpots() {
   try {
-    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.slice(1).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.filter(s => s !== PORNICHET).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
     return true;
   } catch (_) { return false; }
 }
 /* facing : direction du large. La houle idéale vient du large, le vent de terre vient de l'opposé. */
 function addSpot({ id, name, lat, lon, facing, data }) {
-  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[(SPOTS.length - 1) % BANNERS.length];
+  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[SPOTS.length % BANNERS.length];
   const s = { id, name, lat, lon, swellIdeal: Math.round(facing) % 360, swellRange: RANGE, offshore: Math.round(facing + 180) % 360, img, data };
   SPOTS.push(s);
   return { spot: s, saved: saveSpots() };
 }
 function removeSpot(id) {
   const i = SPOTS.findIndex(s => s.id === id);
-  if (i < 1) return;
+  if (i < 0 || SPOTS[i] === PORNICHET) return;
   SPOTS.splice(i, 1); saveSpots();
   try { localStorage.removeItem(`surf-cache-${id}`); } catch (_) {}
+}
+
+/* Le profil du surfeur : prénom, niveau, équipement. Il reste dans le téléphone, comme les spots. Aucun compte, aucun envoi.
+   does : ce qu'on sait faire. size : la plus grosse vague où l'on reste à l'aise. Le palier retenu est le plus prudent des deux.
+   suit : combinaison, ou null. board : 'long', 'short' ou null. */
+const PROFIL_KEY = 'surf-profil';
+const okProfil = p => p && typeof p.name === 'string' && p.name.trim() && [p.does, p.size].every(n => [1, 2, 3, 4].includes(n));
+function readProfil() { try { const p = JSON.parse(localStorage.getItem(PROFIL_KEY) || 'null'); return okProfil(p) ? p : null; } catch (_) { return null; } }
+function saveProfil(p) { PROFIL = p; LIM = limits(p); try { localStorage.setItem(PROFIL_KEY, JSON.stringify(p)); return true; } catch (_) { return false; } }
+
+/* Hauteurs de houle, en mètres, par palier. En dessous de flat : Plat. De lo à hi : Go. Au-dessus de max : Trop costaud. Entre les deux : Correct.
+   ideal : la hauteur préférée pour choisir le créneau. Le palier 2 est le réglage d'origine de Chris. Les autres sont PROPOSÉS, à recaler avec les sessions.
+   Le vent fort, la tempête et la houle longue ne dépendent pas du niveau : ce sont des règles de sécurité, les mêmes pour tous. */
+const LEVELS = {
+  1: { flat: .3, lo: .3, hi: .7, max: 1, ideal: .5 },
+  2: { flat: .3, lo: .5, hi: 1, max: 1.5, ideal: .8 },
+  3: { flat: .4, lo: .7, hi: 1.5, max: 2, ideal: 1.1 },
+  4: { flat: .5, lo: .9, hi: 2.2, max: 3, ideal: 1.5 }
+};
+const levelOf = p => Math.min(p.does, p.size);
+/* Une planche longue part dans plus petit. Sans effet sur les paliers 1 et 2, déjà réglés pour les petites vagues. */
+function limits(p) {
+  const n = p ? levelOf(p) : 2, l = { ...LEVELS[n], n };
+  if (p && p.board === 'long' && n > 2) { l.flat = +(l.flat - .1).toFixed(1); l.lo = +(l.lo - .2).toFixed(1); }
+  return l;
+}
+let PROFIL = readProfil(), LIM = limits(PROFIL);
+
+/* ---------- Les questions ---------- */
+/* Des situations plutôt que « débutant » ou « expert » : on se juge mieux sur ce qu'on fait */
+const DOES = [
+  ['Je me lève dans la mousse', 'L\'eau blanche, une fois la vague cassée'],
+  ['Je prends des vagues vertes', 'Avant qu\'elles cassent, plutôt tout droit'],
+  ['Je longe la vague', 'À droite comme à gauche, et je passe la barre sans aide'],
+  ['J\'enchaîne les virages', 'Même quand la vague est rapide et creuse']
+];
+const SIZES = ['Aux genoux', 'À la taille', 'À la tête', 'Au-dessus de la tête'];
+const MINE = [['3/2', '3/2'], ['4/3', '4/3'], ['5/4', '5/4'], [null, 'Pas la mienne']];
+const BOARDS = [['long', 'Longue', 'Mousse, longboard'], ['short', 'Courte', 'Shortboard, fish'], [null, 'Ça dépend', 'Location, plusieurs']];
+/* La silhouette fait toujours la même taille, seule l'eau monte */
+const body = i => { const y = [47, 35, 13, 3][i]; return `<svg class="body" viewBox="0 0 44 60" aria-hidden="true"><path class="sea" d="M0 ${y}q5.500-4 11 0t11 0 11 0 11 0V60H0Z"/><circle cx="22" cy="14" r="5"/><path d="M22 23v17M14 30l8-6 8 6M22 40l-5 16M22 40l5 16"/></svg>`; };
+const opt = (group, val, on, inner) => `<label class="opt"><input type="radio" name="${group}" value="${val === null ? '' : val}"${on ? ' checked' : ''}>${inner}</label>`;
+
+/* Première ouverture sur iPhone : la mémoire de Safari et celle du raccourci sont séparées. Un profil rempli dans Safari serait à refaire. */
+const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const mustInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !standalone();
+const known = () => { try { return SPOTS.length > 1 || !!localStorage.getItem('surf-hint'); } catch (_) { return false; } };
+const STEPS = ['installer', 'prenom', 'niveau', 'taille', 'equipement', 'bilan', 'spot'];
+let answers = null, ended = null, skipInstall = false;
+const path = () => STEPS.filter(s => (s !== 'installer' || mustInstall()) && (s !== 'spot' || !known()));
+const firstStep = () => mustInstall() && !skipInstall ? 'installer' : 'prenom';
+
+/* Le barème en couleurs : les mêmes que le verdict */
+function scale(l) {
+  const TOP = 3.4, cuts = [[0, l.flat, 'plat'], [l.flat, l.lo, 'correct'], [l.lo, l.hi, 'go'], [l.hi, l.max, 'correct'], [l.max, TOP, 'costaud']].filter(([a, b]) => b > a);
+  const marks = [...new Set([l.lo, l.hi, l.max])];
+  return `<div class="scale" role="img" aria-label="Go de ${fr(l.lo)} à ${fr(l.hi)} mètre, trop costaud au-dessus de ${fr(l.max)} mètre"><div class="track">${cuts.map(([a, b, c]) => `<i style="${color(c)};flex:${(b - a).toFixed(2)}">${c === 'go' ? 'Go' : ''}</i>`).join('')}</div><div class="marks">${marks.map(m => `<span style="left:${(m / TOP * 100).toFixed(1)}%">${fr(m)}</span>`).join('')}</div></div>
+    <p class="key"><span style="${color('go')}"><i class="dot"></i>Go de ${fr(l.lo)} à ${fr(l.hi)}${NB}m</span><span style="${color('costaud')}"><i class="dot"></i>Trop costaud au-dessus de ${fr(l.max)}${NB}m</span></p>`;
+}
+
+const SCREENS = {
+  installer: () => ({ t: 'Mets d\'abord l\'appli sur ton écran d\'accueil', p: 'Ton profil et tes spots restent dans ton téléphone. Safari peut les effacer après une semaine sans visite. Le raccourci les garde.',
+    h: '<ol class="how"><li>Touche <b>Partager</b>, en bas de Safari ou derrière les trois points.</li><li>Choisis <b>Sur l\'écran d\'accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre l\'appli depuis ce raccourci.</li></ol>', b: 'Continuer sans raccourci' }),
+  prenom: a => ({ t: PROFIL ? 'Ton prénom' : 'J\'y vais, ou pas ?', p: PROFIL ? '' : known() ? 'Nouveau : le verdict s\'adapte à ton profil. Tes spots n\'ont pas bougé.' : 'La réponse dépend de toi. Quatre questions, et le verdict est à ta mesure.',
+    h: `<label class="lab" for="me">Comment tu t'appelles ?</label><span class="field"><input id="me" maxlength="20" placeholder="Ton prénom" autocomplete="given-name" enterkeyhint="next" value="${esc(a.name || '')}"></span>`, ok: () => !!a.name }),
+  niveau: a => ({ t: 'Qu\'est-ce que tu fais, la plupart du temps ?', p: 'Choisis ce que tu réussis souvent, pas ta meilleure vague.',
+    h: `<div class="opts" role="radiogroup">${DOES.map(([t, s], i) => opt('does', i + 1, a.does === i + 1, `<span><b>${t}</b><small>${s}</small></span>`)).join('')}</div>`, ok: () => !!a.does }),
+  taille: a => ({ t: 'Jusqu\'où tu restes à l\'aise ?', p: 'La hauteur de la vague quand tu es debout devant elle.',
+    h: `<div class="opts" role="radiogroup">${SIZES.map((t, i) => opt('size', i + 1, a.size === i + 1, `${body(i)}<span><b>${t}</b></span>`)).join('')}</div>`, ok: () => !!a.size }),
+  equipement: a => ({ t: 'Ton équipement', p: a.does && levelOf(a) > 2 ? 'La combinaison sert au conseil sur l\'eau. La planche change le verdict dans les petites vagues.' : 'Je te dirai si ta combinaison suffit pour la température de l\'eau.',
+    h: `<p class="lab">Ta combinaison</p><div class="opts two" role="radiogroup">${MINE.map(([v, t]) => opt('suit', v, a.suit === v, `<span><b>${t}</b></span>`)).join('')}</div>${levelOf(a) > 2 ? `<p class="lab">Ta planche</p><div class="opts" role="radiogroup">${BOARDS.map(([v, t, s]) => opt('board', v, a.board === v, `<span><b>${t}</b><small>${s}</small></span>`)).join('')}</div>` : ''}`, ok: () => a.suit !== undefined }),
+  bilan: a => ({ t: `${esc(a.name)}, voilà ton barème`, p: 'Hauteur de la houle au large, en mètres.',
+    h: `${scale(limits(a))}${a.does !== a.size ? '<p class="note">Tes deux réponses ne donnaient pas le même niveau. J\'ai gardé la plus prudente.</p>' : ''}
+      <div class="care"><b>Une aide, pas une garantie</b><p>${levelOf(a) === 1 ? 'Surfe dans une zone surveillée, ou avec une école. ' : ''}Je ne vois ni les courants, ni les rochers, ni le monde à l'eau. Regarde la mer avant d'entrer. Si tu hésites, n'y va pas.</p></div>`,
+    b: known() ? 'Voir mes spots' : 'J\'ai compris' }),
+  spot: () => ({ t: 'Où tu surfes ?', p: 'Ton premier spot. Tu en ajouteras d\'autres ensuite.',
+    h: `<button class="row" type="button" data-first="pornichet"><img src="img/spot-pornichet.webp" alt=""><span><b>Pornichet</b><small>Loire-Atlantique</small></span>${CHEV}</button><button class="row" type="button" data-first="other"><i>${icon('pin')}</i><span><b>Une autre plage</b><small>Partout en France métropolitaine</small></span>${CHEV}</button>`, b: '' })
+};
+
+/* Une seule page pour toutes les étapes. Depuis l'onglet Profil, une seule étape s'ouvre, puis on revient. */
+function drawStep(step) {
+  if (ended) { const next = ended; ended = null; location.replace('#home'); next(); return; }
+  if (!PROFIL && !answers) {
+    answers = {};
+    if (step !== firstStep()) { location.replace(`#moi/${firstStep()}`); return; }
+  }
+  if (PROFIL) answers = { ...PROFIL };
+  if (!STEPS.includes(step)) { location.replace(PROFIL ? '#profil' : `#moi/${firstStep()}`); return; }
+  const s = SCREENS[step](answers), all = path().filter(x => x !== 'installer'), k = all.indexOf(step);
+  el('moi-back').style.visibility = depth || PROFIL ? '' : 'hidden';
+  el('moi-n').innerHTML = PROFIL || k < 0 ? '' : all.map((_, i) => `<i${i <= k ? ' class="on"' : ''}></i>`).join('');
+  el('moi-n').setAttribute('aria-label', PROFIL || k < 0 ? '' : `Étape ${k + 1} sur ${all.length}`);
+  el('moi-t').innerHTML = s.t; el('moi-p').textContent = s.p; el('moi-p').hidden = !s.p;
+  el('moi-h').innerHTML = s.h; el('moi-h').scrollTop = 0;
+  const b = el('moi-ok'); b.hidden = s.b === ''; b.textContent = PROFIL ? 'Enregistrer' : s.b || 'Continuer';
+  b.disabled = !!s.ok && !s.ok();
+}
+function nextStep() {
+  if (el('moi-ok').disabled) return;
+  if (PROFIL) { keep(answers); back(); return; }
+  if (param === 'installer') skipInstall = true;
+  const all = path(), n = all[all.indexOf(param) + 1];
+  if (n) goTo(`moi/${n}`); else finish(() => {});
+}
+function keep(p) {
+  const { name, does, size, suit = null, board = null } = p;
+  const saved = saveProfil({ v: 1, name: name.trim(), does, size, suit, board });
+  hello(); drawHome(!loading);
+  if (!saved) sheet('Profil non enregistré', ['Ton téléphone refuse de l\'enregistrer, par exemple en navigation privée. Il faudra le remplir à nouveau.']);
+}
+/* Fin des questions : on enregistre et on vide l'historique des étapes, pour que le geste retour n'y ramène pas */
+function finish(then) {
+  keep(answers); answers = null;
+  if (depth) { ended = then; history.go(-depth); } else { location.replace('#home'); then(); }
+}
+const hello = () => { el('hello').textContent = PROFIL ? `Hello ${PROFIL.name}` : 'Hello'; };
+
+/* ---------- Onglet Profil ---------- */
+function drawProfil() {
+  if (!PROFIL) return;
+  const p = PROFIL, row = (step, t, v) => `<button class="row" type="button" data-step="${step}"><span><small>${t}</small><b>${esc(v)}</b></span>${CHEV}</button>`;
+  const kit = [p.suit ? `Combinaison ${p.suit}` : 'Pas de combinaison à toi', LIM.n > 2 && p.board ? `planche ${p.board === 'long' ? 'longue' : 'courte'}` : ''].filter(Boolean).join(', ');
+  el('me-box').innerHTML = `<h1>${esc(p.name)}</h1><section class="mine"><h2>Ton barème</h2><p>Hauteur de la houle au large, en mètres.</p>${scale(LIM)}</section>
+    <section class="mine"><h2>Tes réponses</h2>${row('prenom', 'Prénom', p.name)}${row('niveau', 'Ce que tu fais', DOES[p.does - 1][0])}${row('taille', 'À l\'aise', SIZES[p.size - 1])}${row('equipement', 'Équipement', kit)}<p class="note">Ton profil reste dans ce téléphone. Personne d'autre ne le voit.</p></section>`;
+}
+
+function bindProfil() {
+  hello();
+  onShow.moi = drawStep; onShow.profil = drawProfil;
+  el('moi').onsubmit = e => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); nextStep(); };
+  el('moi-h').addEventListener('input', e => {
+    const t = e.target, v = t.value;
+    if (t.id === 'me') answers.name = v.trim();
+    else if (t.name === 'does' || t.name === 'size') answers[t.name] = +v;
+    else if (t.name) answers[t.name] = v || null;
+    const s = SCREENS[param](answers); el('moi-ok').disabled = !!s.ok && !s.ok();
+  });
+  el('moi-h').onclick = e => {
+    const b = e.target.closest('[data-first]'); if (!b) return;
+    const other = b.dataset.first === 'other';
+    if (other) { hidePornichet(); drawBanners(); }
+    finish(() => { if (other) setTimeout(startAdding, 60); });
+  };
+  el('me-box').onclick = e => { const b = e.target.closest('[data-step]'); if (b) goTo(`moi/${b.dataset.step}`); };
 }
 
 /* Chargement live : Open-Meteo (marine + prévisions), heure de Paris. Un appel par spot : si l'un échoue, les autres s'affichent. */
@@ -418,16 +593,16 @@ const fx = s => String(s).replace(/ ([:;?!])/g, '\u00A0$1').replace(/ (km\/h|m|s
 
 /* Houle longue : plus les vagues sont espacées, plus elles sont puissantes à hauteur égale. Règle validée par Chris le 23/12/2026. */
 const P_LONG = 14, P_MAX = 18;
-/* Règles de verdict : voir doc 06. La règle « tempête » est une proposition de sécurité. */
+/* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « tempête » est une proposition de sécurité. */
 function classify(h, p, dir, wind, gust) {
   if (wind > 35 || (gust || 0) > 60) return { c: 'costaud', r: ['storm'] };
-  if (h < 0.3) return { c: 'plat', r: ['flat'] };
-  if (h > 1.5) return { c: 'costaud', r: ['big'] };
+  if (h < LIM.flat) return { c: 'plat', r: ['flat'] };
+  if (h > LIM.max) return { c: 'costaud', r: ['big'] };
   if (p >= P_MAX) return { c: 'costaud', r: ['surge'] };
-  let c = (h >= 0.5 && h <= 1.0) ? 'go' : 'correct';
+  let c = (h >= LIM.lo && h <= LIM.hi) ? 'go' : 'correct';
   const r = [];
-  if (h < 0.5) r.push('small');
-  if (h > 1.0) r.push('large');
+  if (h < LIM.lo) r.push('small');
+  if (h > LIM.hi) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
   if (p >= P_LONG) { c = 'correct'; r.push('long'); }
@@ -450,6 +625,7 @@ const REASON = {
 function reasonText(c, r, wind) {
   if (c === 'go') return `Bonne taille pour ton niveau, vent ${wind > 15 ? 'modéré' : 'faible'}.`;
   const k = PRIORITY.find(x => r.includes(x));
+  if (k === 'large' && LIM.n > 2) return 'Vagues costaudes pour ton niveau : prudence.';
   return REASON[k] || '';
 }
 
@@ -488,7 +664,7 @@ function buildDay(iso) {
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
       const bonus = !SPOT.tide ? 0 : (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
-      const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - 0.8) * 10 - hr.w[h] * 0.15 + bonus;
+      const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - LIM.ideal) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
     if (slots.length) {
@@ -513,7 +689,8 @@ const skyWord = c => c < 25 ? 'Ciel dégagé' : c < 60 ? 'Éclaircies' : c < 90 
 const rainWord = mm => mm < 0.2 ? 'sec' : mm < 1 ? 'quelques gouttes' : mm < 5 ? 'pluie faible' : 'pluie';
 
 const SUITS = ['2 mm', '3/2', '4/3', '5/4', '6/5'];
-function gear(water, windy) {
+/* mine : la combinaison du profil, ou null */
+function gear(water, windy, mine) {
   let lo, hi, acc = [];
   if (water >= 20) { lo = 0; hi = 1; }
   else if (water >= 17) { lo = 1; hi = 1; }
@@ -521,9 +698,9 @@ function gear(water, windy) {
   else if (water >= 11) { lo = 2; hi = 3; acc.push('chaussons'); if (water <= 12) acc.push('cagoule'); }
   else { lo = 3; hi = 4; acc.push('chaussons', 'gants', 'cagoule'); }
   if (windy) { lo = Math.min(4, lo + 1); hi = Math.min(4, hi + 1); }
-  const mine = 2;
+  const own = SUITS.indexOf(mine);
   const rec = lo === hi ? SUITS[lo] : `${SUITS[lo]} à ${SUITS[hi]}`;
-  const cmp = mine >= lo && mine <= hi ? 'adaptée' : mine < lo ? 'un peu juste' : 'plus épaisse que nécessaire';
+  const cmp = own < 0 ? '' : own >= lo && own <= hi ? 'adaptée' : own < lo ? 'un peu juste' : 'plus épaisse que nécessaire';
   return { rec, acc, cmp };
 }
 
@@ -537,9 +714,9 @@ let days = [], sheets = {}, hour = null;
 
 /* Couleur d'un indicateur : mêmes seuils que classify(), pour ne jamais contredire le verdict */
 function waveLevel(h, p, dir) {
-  if (h < 0.3) return 'plat';
-  if (h > 1.5 || p >= P_MAX) return 'costaud';
-  return h >= 0.5 && h <= 1.0 && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
+  if (h < LIM.flat) return 'plat';
+  if (h > LIM.max || p >= P_MAX) return 'costaud';
+  return h >= LIM.lo && h <= LIM.hi && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
@@ -611,14 +788,14 @@ function tideArt(hr, H) {
 function drawZones(o) {
   const H = o.best ? o.best.h : null, hr = o.hr, dl = o.dl, at = o.best;
   const v = at ? { sh: hr.sh[H], sp: hr.sp[H], sd: hr.sd[H], w: hr.w[H], g: hr.g[H] } : { sh: dl.sh, sp: dl.sp, sd: dl.wd, w: dl.wm, g: dl.gm };
-  const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25);
+  const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25, PROFIL && PROFIL.suit);
   const ref = at ? `Prévision pour ${H}h.` : 'Maximum de la journée, estimation grossière.';
   const dir = at ? windDirWord(hr.wd[H], v.w) : '';
   const off = angdiff(v.sd, SPOT.swellIdeal) > SPOT.swellRange;
   const list = [
     { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
       p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
-        'La hauteur est celle de la houle, avant qu\'elle casse sur la plage. Entre 0,5 et 1 m, c\'est confortable pour un débutant.',
+        `La hauteur est celle de la houle, avant qu'elle casse sur la plage. Pour toi, c'est Go de ${fr(LIM.lo)} à ${fr(LIM.hi)} m, et trop costaud au-dessus de ${fr(LIM.max)} m.`,
         'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée. À partir de 14, elles sont plus puissantes qu\'elles n\'en ont l\'air.'] },
     { t: 'Vent', c: windLevel(v.w, v.g), b: fr(v.w, 0), u: 'km/h', s: dir ? `Il ${dir.split(' :')[0]}` : cap(windWord(v.w)),
       p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
@@ -628,7 +805,7 @@ function drawZones(o) {
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
         SPOT.tide ? 'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.' : 'La meilleure marée pour ce spot n\'est pas encore connue. Elle n\'entre donc pas dans le choix du créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
-      p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
+      p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}.${suit.cmp ? ` Ta ${PROFIL.suit} est ${suit.cmp}.` : ''}`,
         `${v.w > 25 ? 'Avec ce vent fort, le conseil est monté d\'un cran. ' : ''}Température de l'eau prévue par Open-Meteo.`] }
   ];
   const rain = at ? hr.pr[H] + (hr.pr[H + 1] || 0) : dl.pr;
@@ -734,6 +911,7 @@ function drawHome(done = true) {
     tag.innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
     tag.hidden = false;
   });
+  if (!SPOTS.length) { el('sea').textContent = 'Ajoute ton premier spot pour voir la mer.'; return; }
   const ref = SPOTS.find(s => s.data);
   if (ref) { useSpot(ref); el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${badge()}.` : ''}`; } else if (done) {
     el('sea').innerHTML = `${NO_DATA}<br>${RETRY}`;
@@ -761,14 +939,16 @@ function openSpot(id) {
   pick(nextDay(), false); hintOnce();
 }
 
-/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face).
+/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face, #moi/niveau).
    Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
-const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face'];
-const TASK = ['search', 'place', 'face'];   // l'ajout d'un spot : plein écran, sans barre d'onglets
+const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face', 'moi'];
+const TASK = ['search', 'place', 'face', 'moi'];   // l'ajout d'un spot et les questions du profil : plein écran, sans barre d'onglets
 const onShow = {};                          // ce que chaque écran fait en s'ouvrant
 let view = null, param = '', homeY = 0, move = '', depth = 0, pushed = false;   // depth : nombre d'écrans ouverts depuis l'accueil
 function show() {
   const [name, arg = ''] = location.hash.slice(1).split('/');
+  /* Sans profil, pas de verdict : on commence par les questions */
+  if (!PROFIL && name !== 'moi') { location.replace(`#moi/${firstStep()}`); return; }
   const next = VIEWS.includes(name) ? name : 'home', p = decodeURIComponent(arg);
   if (next === view && p === param) return;
   if (view === 'home') homeY = scrollY;
@@ -860,19 +1040,19 @@ async function search() {
   const home = SPOTS[0];
   try {
     let list, title = '';
-    if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
+    if (!q && !home) { town = null; list = []; } else if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
       const [named, towns] = await Promise.all([beaches(q, null, 10), poi(q, 'commune', null, 1)]);
       town = towns.find(t => norm(t.name).startsWith(norm(q))) || null;
       const around = town ? (await beaches('plage', town, 12)).filter(p => km(p, town) < 15) : [];
       const start = p => norm(shortName(p.name)).startsWith(norm(q)) || norm(p.name).includes(norm(q));
-      list = [...named.filter(start).sort((x, y) => km(home, x) - km(home, y)), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
+      list = [...named.filter(start).sort((x, y) => home ? km(home, x) - km(home, y) : 0), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
     }
     if (n !== asked) return;
-    found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
+    found = list; drawResults(title, list.length ? '' : q ? `Aucune plage trouvée pour « ${q} ».` : 'Tape le nom de ta plage, ou de sa commune.');
   } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
+const distance = p => { if (!SPOTS.length) return ''; const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
 function drawResults(title, empty, bad) {
   el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
@@ -883,7 +1063,7 @@ function drawResults(title, empty, bad) {
   const list = found;
   list.forEach(async (p, i) => {
     const c = await cityOf(p), row = list === found && el('res').querySelector(`[data-i="${i}"] small`);
-    if (c && row) row.textContent = `${c}, ${SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)}`;
+    if (c && row) row.textContent = [c, SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)].filter(Boolean).join(', ');
   });
 }
 let pristine = true;
@@ -892,6 +1072,7 @@ function startAdding() { el('q').value = ''; found = []; pristine = true; el('re
 
 /* ---------- Carte : Leaflet, chargé seulement ici ---------- */
 let map = null, leaflet = null;
+const FRANCE = { lat: 46.4, lon: -1.2 };   // sans aucun spot : la côte atlantique, de loin
 function loadLeaflet() {
   leaflet = leaflet || new Promise((ok, ko) => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'lib/leaflet.css';
@@ -918,8 +1099,8 @@ onShow.place = async () => {
     el('map').addEventListener('keydown', e => { if (e.key === 'Enter') drop(map.getCenter()); });
   }
   map.invalidateSize();
-  const c = town || SPOTS[0];
-  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
+  const c = town || SPOTS[0] || FRANCE;
+  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : c === FRANCE ? 6 : 13, { animate: false }); }
 };
 const PIN = '<svg class="cone" viewBox="0 0 220 220"><path d="M110 110L72.4 6.700A110 110 0 0 1 147.600 6.700z"/></svg><svg class="mark" viewBox="0 0 44 54"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg>';
 function lift() { clearTimeout(tap); if (marker) { marker.remove(); marker = null; } spotAt = null; el('nm').value = ''; el('card').hidden = true; }
@@ -1160,7 +1341,7 @@ function bindPull() {
 (async () => {
   const splash = el('splash'), wave = WAVE.start(splash.firstElementChild);
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindPull();
+  drawBanners(); bind(); bindAdd(); bindProfil(); bindPull();
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
@@ -1180,7 +1361,7 @@ function bindPull() {
   await Promise.all([wait(REDUCED ? 500 : 2200), Promise.race([wait(6000), Promise.all([data, photos])])]);
   splash.classList.add('off'); setTimeout(wave.stop, 600);
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && view !== 'moi' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
 })();
 
 </script>

@@ -45,19 +45,19 @@ async function search() {
   const home = SPOTS[0];
   try {
     let list, title = '';
-    if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
+    if (!q && !home) { town = null; list = []; } else if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
       const [named, towns] = await Promise.all([beaches(q, null, 10), poi(q, 'commune', null, 1)]);
       town = towns.find(t => norm(t.name).startsWith(norm(q))) || null;
       const around = town ? (await beaches('plage', town, 12)).filter(p => km(p, town) < 15) : [];
       const start = p => norm(shortName(p.name)).startsWith(norm(q)) || norm(p.name).includes(norm(q));
-      list = [...named.filter(start).sort((x, y) => km(home, x) - km(home, y)), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
+      list = [...named.filter(start).sort((x, y) => home ? km(home, x) - km(home, y) : 0), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
     }
     if (n !== asked) return;
-    found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
+    found = list; drawResults(title, list.length ? '' : q ? `Aucune plage trouvée pour « ${q} ».` : 'Tape le nom de ta plage, ou de sa commune.');
   } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
+const distance = p => { if (!SPOTS.length) return ''; const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
 function drawResults(title, empty, bad) {
   el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
@@ -68,7 +68,7 @@ function drawResults(title, empty, bad) {
   const list = found;
   list.forEach(async (p, i) => {
     const c = await cityOf(p), row = list === found && el('res').querySelector(`[data-i="${i}"] small`);
-    if (c && row) row.textContent = `${c}, ${SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)}`;
+    if (c && row) row.textContent = [c, SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)].filter(Boolean).join(', ');
   });
 }
 let pristine = true;
@@ -77,6 +77,7 @@ function startAdding() { el('q').value = ''; found = []; pristine = true; el('re
 
 /* ---------- Carte : Leaflet, chargé seulement ici ---------- */
 let map = null, leaflet = null;
+const FRANCE = { lat: 46.4, lon: -1.2 };   // sans aucun spot : la côte atlantique, de loin
 function loadLeaflet() {
   leaflet = leaflet || new Promise((ok, ko) => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'lib/leaflet.css';
@@ -103,8 +104,8 @@ onShow.place = async () => {
     el('map').addEventListener('keydown', e => { if (e.key === 'Enter') drop(map.getCenter()); });
   }
   map.invalidateSize();
-  const c = town || SPOTS[0];
-  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
+  const c = town || SPOTS[0] || FRANCE;
+  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : c === FRANCE ? 6 : 13, { animate: false }); }
 };
 const PIN = '<svg class="cone" viewBox="0 0 220 220"><path d="M110 110L72.4 6.700A110 110 0 0 1 147.600 6.700z"/></svg><svg class="mark" viewBox="0 0 44 54"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg>';
 function lift() { clearTimeout(tap); if (marker) { marker.remove(); marker = null; } spotAt = null; el('nm').value = ''; el('card').hidden = true; }
