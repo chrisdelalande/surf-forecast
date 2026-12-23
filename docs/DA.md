@@ -46,15 +46,30 @@ L'icône, l'écran d'ouverture et la petite icône d'actualisation sont la même
 
 `"Helvetica Neue", Helvetica, Roboto, Arial, sans-serif`. Ces polices sont déjà sur les appareils : rien à télécharger.
 
-| Usage | Taille | Graisse |
-|---|---|---|
-| Verdict | 60 px (48 px pour « Trop costaud ») | 700 |
-| Chiffre clé | 32 px | 700 |
-| Titre de section | 20 px | 700 |
-| Texte | 16 px | 400 |
-| Détail | 14 px, jamais sous 13 px | 400 |
+**Sept tailles, pas une de plus.** Dans le code, on écrit le nom, jamais les pixels.
+
+| Nom | Taille | Graisse | Usage |
+|---|---|---|---|
+| `--t-verdict` | 56 px | 700 | Verdict, « Trop costaud » compris |
+| `--t-title` | 32 px | 700, 500 sur une photo | Titre d'écran, nom du spot sur sa bannière, chiffre clé |
+| `--t-step` | 24 px | 700 | Titre d'une étape, d'une feuille, d'une erreur |
+| `--t-section` | 20 px | 700 | Titre de section, date d'un jour |
+| `--t-text` | 16 px | 400 ou 700 | Texte, boutons, champs, noms d'indicateurs |
+| `--t-detail` | 14 px | 400 ou 700 | Détail, message, heures |
+| `--t-mini` | 12 px | 400 ou 700 | Barre d'onglets, crédit de carte, heures quand il y en a plus de dix |
 
 Casse normale partout : pas de petits labels en majuscules espacées.
+
+## Arrondis et espacements
+
+| Arrondi | Taille | Usage |
+|---|---|---|
+| `--r-bar` | 4 px | Barres des graphiques, crédit de carte |
+| `--r-small` | 8 px | Tag, vignette, heure choisie |
+| `--r-card` | 12 px | Cartes, boutons, champs |
+| `--r-large` | 20 px | Bannières, « Ajouter un spot », feuille |
+
+Espacements : 4, 8, 12, 16, 24 et 32 px (`--s4` à `--s32`). Marge latérale : 16 px partout, photos comprises. Seules exceptions : les réglages au pixel d'un dessin ou d'un alignement optique (repère de carte, chevron de retour, verdict, barres).
 
 ## Couleurs
 
@@ -67,14 +82,22 @@ Fond blanc, zones gris clair `#f2f3f1`, texte `#111413`, texte secondaire `#5d64
 | Plat | `#626c70` |
 | Trop costaud | `#c0311f` |
 
+Autres couleurs nommées : `--deep` (fond sous les photos et les cartes), `--tide` (marée), `--ocre` (écran d'ouverture), `--neutral` (barres neutres, flèche désactivée), `--line` (traits, bouton désactivé).
+
 La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée et l'eau n'ont pas de pastille, car elles ne changent pas le verdict.
 
 ## Composants
 
 - **Slider des jours** : cartes de 88 × 120 px. La dernière carte visible est coupée au bord pour montrer que la bande glisse, et la bande bouge une fois à la première visite. Au clic, le jour se centre et prend la couleur du verdict. Pas de verdict écrit : la couleur et la barre suffisent (il reste dans le libellé pour les lecteurs d'écran). Les jours en tendance ont un contour au lieu d'un fond.
-- **Indicateurs** : grille de 2 colonnes, coins de 14 px, sans ombre ni bordure.
+- **Indicateurs** : grille de 2 colonnes, coins de 12 px, sans ombre ni bordure.
 - **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement.
 - **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap.
+- **Boutons** : 52 px de haut, noir. Rouge pour retirer. Le second bouton d'une feuille est gris, mais « Fermer » reste noir quand il est seul. « Réessayer » : 44 px, blanc sur photo.
+- **Champ** : `.field`, 52 px de haut, le même partout.
+- **Erreur** : deux formes. Sur la photo, une phrase et « Réessayer ». Sous un champ, icône d'alerte et texte foncé (`say(id, texte, true)` dans `add.js`). Une recherche sans résultat n'est pas une erreur : texte gris.
+- **Désactivé** : du gris, jamais de transparence.
+- **Attente** : « Je regarde la mer… » pour les prévisions, partout.
+- **Icônes communes** : dessinées une seule fois en haut du `<body>` et appelées avec `icon('chev')` ou `<use href="#i-chev"/>`. `class="flip"` pour l'autre sens.
 - **Animations** : 200 à 400 ms, coupées si le téléphone demande moins d'animations.
 
 ## Écrans
