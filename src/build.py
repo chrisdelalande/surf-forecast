@@ -15,7 +15,7 @@ CSP = "; ".join([
     "default-src 'none'",
     "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://data.geopf.fr",
-    "connect-src https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr",
+    "connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr",
     "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
 ])
 # Image affichée par iOS avant la page, une par taille d'écran (points x densité)

@@ -60,7 +60,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .add { display: flex; align-items: center; gap: var(--s12); width: 100%; height: 76px; border: 1.5px solid var(--ink); border-radius: var(--r-large); padding: 0 var(--s16); font-weight: 700; transition: transform .16s; }
 .add svg { width: 28px; height: 28px; flex: none; }
 .add small { display: block; font-weight: 400; font-size: var(--t-detail); color: var(--muted); }
-.plain { padding: calc(56px + env(safe-area-inset-top, 0px)) var(--s16) 0; }
+/* Toute la hauteur répond au geste, même quand l'écran est presque vide */
+#home, #sessions, #profil { min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
+.plain { position: relative; overflow: hidden; padding: calc(56px + env(safe-area-inset-top, 0px)) var(--s16) var(--s24); }
+.plain.wet { position: absolute; z-index: 2; inset: 0; background: #103f45; } .plain.wet > * { color: #fff; }
 .plain h1 { font-size: var(--t-title); letter-spacing: -.03em; line-height: 1.1; }
 .plain p { color: var(--muted); margin-top: var(--s8); }
 
@@ -259,7 +262,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <!-- wave.js -->
 <div class="page">
 <main id="home" hidden>
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="water" hidden aria-hidden="true"></canvas><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
@@ -270,7 +273,6 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <div id="spot" hidden>
 <header class="hero" id="hero">
   <div id="photos"><img data-v="go" alt=""><img data-v="correct" alt=""><img data-v="plat" alt=""><img data-v="costaud" alt=""></div>
-  <canvas class="water" hidden aria-hidden="true"></canvas>
   <div class="top"><button class="ic" data-back type="button" aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="spot" id="spot-name"></span><span class="badge" id="badge"></span></div>
   <div class="sum" id="sum" aria-live="polite"><p class="why">Je regarde la mer…</p></div>
 </header>
@@ -319,7 +321,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <div class="answers" id="moi-h"></div>
   <div class="below"><button class="cta" id="moi-ok" type="submit"></button></div>
 </form>
-<main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
+<main id="sessions" hidden><header class="plain"><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></header></main>
 <main id="profil" hidden><div id="me-box"></div></main>
 <main class="sub" id="reglages" hidden><div class="bar1"><button type="button" data-back aria-label="Retour au profil"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div><h1>Mon profil</h1><div id="set-box"></div></main>
 <!-- Licences : Open-Meteo demande un lien. CC BY 4.0 accepte son adresse écrite. L'IGN demande son nom et la date des données. Pexels ne demande rien. -->

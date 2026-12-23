@@ -25,37 +25,50 @@ async function reload() {
   if (i >= 0 && day !== sel) pick(i, false);
 }
 
-/* Tirer vers le bas pour actualiser : la mer monte dans la photo avec le doigt, y reste pendant le chargement, puis se retire.
-   box : l'écran, top : sa photo d'en-tête, said : le texte qui annonce le chargement.
+/* Tirer vers le bas pour actualiser, sur les écrans qui ont un en-tête : la mer le remplit avec le doigt, y roule pendant le chargement, puis se retire.
+   box : l'écran, find : trouve son en-tête, text : dans l'en-tête, la phrase qui annonce le chargement.
    Seulement en mode appli : dans Safari, ce geste recharge déjà la page. */
-function bindPull(box, top, said) {
+function bindPull(box, find, text) {
   if (!onHomeScreen()) return;
-  const cv = top.querySelector('.water'), g = cv.getContext('2d'), GO = 70, FULL = .62, MORE = 110;   // GO : distance qui déclenche, FULL : part de la photo sous l'eau
-  let from = null, pull = 0, level = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
+  const GO = 70, FULL = .86, MORE = 110;   // GO : distance qui déclenche, FULL : part de l'en-tête sous l'eau pendant le chargement
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  cv.className = 'water'; cv.setAttribute('aria-hidden', 'true');
+  let top, copy, from = null, pull = 0, level = 0, speed = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
   function frame(now) {
     const dt = last ? Math.min(34, now - last) / 1000 : 0; last = now; t += REDUCED ? 0 : dt;
-    const soft = REDUCED ? 1 : 1 - Math.exp(-dt * 9);
-    if (!held) pull += (0 - pull) * soft;
-    const goal = busy ? H * FULL : held ? H * FULL * Math.min(1.12, pull / GO) : 0;
-    level += (goal - level) * (held ? Math.max(soft, .5) : busy ? soft : soft * .6);
-    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.hidden = true; on = false; pull = level = last = 0; return; }
+    if (!held) pull *= REDUCED ? 0 : Math.exp(-dt * 9);
+    const goal = busy ? H * FULL : held ? (H * FULL + pull) * Math.min(1, pull / GO) : 0;
+    /* L'eau a du poids : elle suit le doigt de près, puis dépasse un peu son niveau et revient, comme dans une bassine */
+    if (REDUCED) level = goal;
+    else if (held) { const was = level; level += (goal - level) * (1 - Math.exp(-dt * 28)); speed = dt ? (level - was) / dt : 0; }
+    else { speed += ((goal - level) * (busy ? 60 : 34) - speed * (busy ? 8 : 11)) * dt; level = Math.max(0, level + speed * dt); }
+    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.remove(); if (copy) copy.remove(); on = false; pull = level = speed = last = 0; return; }
     top.style.height = `${H + pull}px`;
-    WAVE.water(g, cv.clientWidth, H + MORE, level, t);
+    const W = cv.clientWidth, y = WAVE.water(g, W, H + MORE, level, t, 16);
+    if (copy) {
+      const line = []; for (let x = 0; x <= W + 6; x += 6) line.push(`${x}px ${y(x) - MORE + pull}px`);
+      copy.style.clipPath = `polygon(${line.join()}, 100% 100%, 0 100%)`;
+    }
     requestAnimationFrame(frame);
   }
-  /* Le canvas a tout de suite sa taille maximale, calé en bas de la photo : il ne change pas de taille pendant le geste */
+  /* Le canvas a tout de suite sa taille maximale, calé en bas de l'en-tête : il ne change pas de taille pendant le geste */
   function wake() {
     if (on) return;
     const dpr = Math.min(3, devicePixelRatio || 1);
-    on = true; H = top.offsetHeight; cv.hidden = false; cv.style.height = `${H + MORE}px`;
+    top = find(); copy = null;
+    /* Sans photo, le texte est foncé, donc illisible sous l'eau. Une copie en blanc, découpée selon la vague, le remplace là où l'eau passe */
+    if (top.classList.contains('plain')) { copy = top.cloneNode(true); copy.classList.add('wet'); copy.setAttribute('aria-hidden', 'true'); }
+    on = true; H = top.offsetHeight; top.prepend(cv); if (copy) top.append(copy); cv.style.height = `${H + MORE}px`;
     cv.width = Math.round(top.clientWidth * dpr); cv.height = Math.round((H + MORE) * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     requestAnimationFrame(frame);
   }
   async function refresh() {
-    busy = true; said.textContent = 'Je regarde la mer…';
+    const said = top.querySelector(text), was = said.textContent, from = view, say = s => { said.textContent = s; if (copy) copy.querySelector(text).textContent = s; };
+    busy = true; say('Je regarde la mer…');
     await wait(1400);   // le temps de voir l'eau monter, même si la réponse arrive tout de suite
     await reload(); busy = false;
-    const s = SPOTS.find(x => x.data); if (view === 'home' && s && !s.data.stale) { useSpot(s); said.textContent += ` ${badge()}.`; }
+    if (from === 'profil' || from === 'sessions') { say(was); return; }
+    const s = SPOTS.find(x => x.data); if (from === 'home' && s && !s.data.stale) { useSpot(s); said.textContent += ` ${badge()}.`; }
   }
   box.addEventListener('touchstart', e => { from = !busy && !loading && scrollY <= 0 && e.touches.length === 1 && !e.target.closest('#hours') ? e.touches[0] : null; }, { passive: true });
   box.addEventListener('touchmove', e => {
@@ -74,7 +87,8 @@ function bindPull(box, top, said) {
   const splash = el('splash');
   history.scrollRestoration = 'manual';
   drawBanners(); bind(); bindAdd(); bindProfil();
-  bindPull(el('home'), document.querySelector('.welcome'), el('sea')); bindPull(el('spot'), el('hero'), el('badge'));
+  bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
+  bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.plain'), 'p');
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
@@ -87,6 +101,11 @@ function bindPull(box, top, said) {
     const s = SPOTS.find(x => x.id === el('remove').dataset.spot);
     sheet(`Retirer ${s.name} ?`, ['Le spot disparaît de ton accueil. Tu pourras l\'ajouter à nouveau.'], { label: 'Retirer ce spot', run: () => { removeSpot(s.id); drawBanners(); drawHome(); homeY = 0; back(); } });
   };
+  /* Une nouvelle version du site est arrivée (message de sw.js) : elle s'installe dès que l'appli passe à l'arrière-plan,
+     jamais sous les yeux ni en pleine saisie. Au retour, on regarde s'il y a du nouveau */
+  let news = false;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nouvelle version') news = true; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch('./').catch(() => {}); else if (news && !TASK.includes(view)) location.reload(); });
   addEventListener('hashchange', show); show();
   const data = loadAll().then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
