@@ -1,7 +1,7 @@
 # Assemble la page : head.html (HTML + CSS) et les fichiers JS, dans l'ordre -> ../index.html
 from pathlib import Path
 
-ORDER = ['spots.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'wave.js', 'start.js']
+ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'wave.js', 'start.js']
 src = Path(__file__).parent
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ORDER)
 head = (src / 'head.html').read_text(encoding='utf-8')

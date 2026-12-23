@@ -18,16 +18,16 @@ const fx = s => String(s).replace(/ ([:;?!])/g, '\u00A0$1').replace(/ (km\/h|m|s
 
 /* Houle longue : plus les vagues sont espacées, plus elles sont puissantes à hauteur égale. Règle validée par Chris le 23/12/2026. */
 const P_LONG = 14, P_MAX = 18;
-/* Règles de verdict : voir doc 06. La règle « tempête » est une proposition de sécurité. */
+/* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « tempête » est une proposition de sécurité. */
 function classify(h, p, dir, wind, gust) {
   if (wind > 35 || (gust || 0) > 60) return { c: 'costaud', r: ['storm'] };
-  if (h < 0.3) return { c: 'plat', r: ['flat'] };
-  if (h > 1.5) return { c: 'costaud', r: ['big'] };
+  if (h < LIM.flat) return { c: 'plat', r: ['flat'] };
+  if (h > LIM.max) return { c: 'costaud', r: ['big'] };
   if (p >= P_MAX) return { c: 'costaud', r: ['surge'] };
-  let c = (h >= 0.5 && h <= 1.0) ? 'go' : 'correct';
+  let c = (h >= LIM.lo && h <= LIM.hi) ? 'go' : 'correct';
   const r = [];
-  if (h < 0.5) r.push('small');
-  if (h > 1.0) r.push('large');
+  if (h < LIM.lo) r.push('small');
+  if (h > LIM.hi) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
   if (p >= P_LONG) { c = 'correct'; r.push('long'); }
@@ -50,6 +50,7 @@ const REASON = {
 function reasonText(c, r, wind) {
   if (c === 'go') return `Bonne taille pour ton niveau, vent ${wind > 15 ? 'modéré' : 'faible'}.`;
   const k = PRIORITY.find(x => r.includes(x));
+  if (k === 'large' && LIM.n > 2) return 'Vagues costaudes pour ton niveau : prudence.';
   return REASON[k] || '';
 }
 
@@ -88,7 +89,7 @@ function buildDay(iso) {
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
       const bonus = !SPOT.tide ? 0 : (lvl < 0.66 && slope > 0) ? 1.5 : (lvl < 0.35 ? 1 : 0);
-      const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - 0.8) * 10 - hr.w[h] * 0.15 + bonus;
+      const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - LIM.ideal) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
     if (slots.length) {
@@ -113,7 +114,8 @@ const skyWord = c => c < 25 ? 'Ciel dégagé' : c < 60 ? 'Éclaircies' : c < 90 
 const rainWord = mm => mm < 0.2 ? 'sec' : mm < 1 ? 'quelques gouttes' : mm < 5 ? 'pluie faible' : 'pluie';
 
 const SUITS = ['2 mm', '3/2', '4/3', '5/4', '6/5'];
-function gear(water, windy) {
+/* mine : la combinaison du profil, ou null */
+function gear(water, windy, mine) {
   let lo, hi, acc = [];
   if (water >= 20) { lo = 0; hi = 1; }
   else if (water >= 17) { lo = 1; hi = 1; }
@@ -121,9 +123,9 @@ function gear(water, windy) {
   else if (water >= 11) { lo = 2; hi = 3; acc.push('chaussons'); if (water <= 12) acc.push('cagoule'); }
   else { lo = 3; hi = 4; acc.push('chaussons', 'gants', 'cagoule'); }
   if (windy) { lo = Math.min(4, lo + 1); hi = Math.min(4, hi + 1); }
-  const mine = 2;
+  const own = SUITS.indexOf(mine);
   const rec = lo === hi ? SUITS[lo] : `${SUITS[lo]} à ${SUITS[hi]}`;
-  const cmp = mine >= lo && mine <= hi ? 'adaptée' : mine < lo ? 'un peu juste' : 'plus épaisse que nécessaire';
+  const cmp = own < 0 ? '' : own >= lo && own <= hi ? 'adaptée' : own < lo ? 'un peu juste' : 'plus épaisse que nécessaire';
   return { rec, acc, cmp };
 }
 
@@ -137,9 +139,9 @@ let days = [], sheets = {}, hour = null;
 
 /* Couleur d'un indicateur : mêmes seuils que classify(), pour ne jamais contredire le verdict */
 function waveLevel(h, p, dir) {
-  if (h < 0.3) return 'plat';
-  if (h > 1.5 || p >= P_MAX) return 'costaud';
-  return h >= 0.5 && h <= 1.0 && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
+  if (h < LIM.flat) return 'plat';
+  if (h > LIM.max || p >= P_MAX) return 'costaud';
+  return h >= LIM.lo && h <= LIM.hi && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 ? 'correct' : 'go'; }
 
@@ -211,14 +213,14 @@ function tideArt(hr, H) {
 function drawZones(o) {
   const H = o.best ? o.best.h : null, hr = o.hr, dl = o.dl, at = o.best;
   const v = at ? { sh: hr.sh[H], sp: hr.sp[H], sd: hr.sd[H], w: hr.w[H], g: hr.g[H] } : { sh: dl.sh, sp: dl.sp, sd: dl.wd, w: dl.wm, g: dl.gm };
-  const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25);
+  const water = Math.round(at ? hr.sst[H] : D.sstWeek), suit = gear(water, v.w > 25, PROFIL && PROFIL.suit);
   const ref = at ? `Prévision pour ${H}h.` : 'Maximum de la journée, estimation grossière.';
   const dir = at ? windDirWord(hr.wd[H], v.w) : '';
   const off = angdiff(v.sd, SPOT.swellIdeal) > SPOT.swellRange;
   const list = [
     { t: 'Vagues', c: waveLevel(v.sh, v.sp, v.sd), b: fr(v.sh), u: 'm', s: `Toutes les ${fr(v.sp, 0)} s`,
       p: [`${fr(v.sh, 2)} m, une vague toutes les ${fr(v.sp)} s : ${periodWord(v.sp)}. ${off ? 'La houle est mal orientée pour la plage.' : 'La houle est bien orientée pour la plage.'} ${ref}`,
-        'La hauteur est celle de la houle, avant qu\'elle casse sur la plage. Entre 0,5 et 1 m, c\'est confortable pour un débutant.',
+        `La hauteur est celle de la houle, avant qu'elle casse sur la plage. Pour toi, c'est Go de ${fr(LIM.lo)} à ${fr(LIM.hi)} m, et trop costaud au-dessus de ${fr(LIM.max)} m.`,
         'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée. À partir de 14, elles sont plus puissantes qu\'elles n\'en ont l\'air.'] },
     { t: 'Vent', c: windLevel(v.w, v.g), b: fr(v.w, 0), u: 'km/h', s: dir ? `Il ${dir.split(' :')[0]}` : cap(windWord(v.w)),
       p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
@@ -228,7 +230,7 @@ function drawZones(o) {
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
         SPOT.tide ? 'Pornichet marche mieux de la marée basse à la mi-montante. Ce critère ne change pas le verdict, il aide seulement à choisir le créneau.' : 'La meilleure marée pour ce spot n\'est pas encore connue. Elle n\'entre donc pas dans le choix du créneau.'] },
     { t: 'Eau', b: `${water}°`, s: `${suit.rec}${suit.acc.length ? ` et ${suit.acc[0]}` : ''}`,
-      p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}. Ta 4/3 est ${suit.cmp}.`,
+      p: [`Combinaison conseillée : ${[suit.rec, ...suit.acc].join(', ')}.${suit.cmp ? ` Ta ${PROFIL.suit} est ${suit.cmp}.` : ''}`,
         `${v.w > 25 ? 'Avec ce vent fort, le conseil est monté d\'un cran. ' : ''}Température de l'eau prévue par Open-Meteo.`] }
   ];
   const rain = at ? hr.pr[H] + (hr.pr[H + 1] || 0) : dl.pr;
@@ -325,7 +327,7 @@ function drawBanners() {
   fresh = '';
 }
 function drawHome(done = true) {
-  document.querySelectorAll('.ban').forEach(b => {
+  document.querySelectorAll('#banners .ban').forEach(b => {
     const s = SPOTS.find(x => x.id === b.dataset.spot), tag = b.querySelector('.tag');
     if (!s.data) { tag.hidden = !done; tag.style = color('plat'); tag.textContent = 'Prévisions indisponibles'; return; }
     useSpot(s);
@@ -334,6 +336,7 @@ function drawHome(done = true) {
     tag.innerHTML = `<i class="dot"></i><span><b>${LABEL[o.c]}</b> ${dayName(o).toLowerCase()}${surfable(o) ? ` ${o.best.h}h` : ''}</span>`;
     tag.hidden = false;
   });
+  if (!SPOTS.length) { el('sea').textContent = 'Ajoute ton premier spot pour voir la mer.'; return; }
   const ref = SPOTS.find(s => s.data);
   if (ref) { useSpot(ref); el('sea').textContent = `${seaPhrase()}${D.stale ? ` ${badge()}.` : ''}`; } else if (done) {
     el('sea').innerHTML = `${NO_DATA}<br>${RETRY}`;

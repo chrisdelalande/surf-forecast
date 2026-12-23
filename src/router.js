@@ -1,11 +1,13 @@
-/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face).
+/* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #search, #place, #face, #moi/niveau).
    Le bouton retour du navigateur et le geste retour de l'iPhone marchent donc sans code en plus. */
-const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face'];
-const TASK = ['search', 'place', 'face'];   // l'ajout d'un spot : plein écran, sans barre d'onglets
+const VIEWS = ['home', 'spot', 'sessions', 'profil', 'search', 'place', 'face', 'moi'];
+const TASK = ['search', 'place', 'face', 'moi'];   // l'ajout d'un spot et les questions du profil : plein écran, sans barre d'onglets
 const onShow = {};                          // ce que chaque écran fait en s'ouvrant
 let view = null, param = '', homeY = 0, move = '', depth = 0, pushed = false;   // depth : nombre d'écrans ouverts depuis l'accueil
 function show() {
   const [name, arg = ''] = location.hash.slice(1).split('/');
+  /* Sans profil, pas de verdict : on commence par les questions */
+  if (!PROFIL && name !== 'moi') { location.replace('#moi/prenom'); return; }
   const next = VIEWS.includes(name) ? name : 'home', p = decodeURIComponent(arg);
   if (next === view && p === param) return;
   if (view === 'home') homeY = scrollY;
@@ -22,6 +24,7 @@ function show() {
   });
   view = next; param = p;
   scrollTo(0, next === 'home' ? homeY : 0);
+  if (next === 'home') drawTip();
   if (onShow[next]) onShow[next](p);
 }
 function goTo(hash, from) { grow(from, 'fwd', () => { pushed = true; location.hash = hash; }); }

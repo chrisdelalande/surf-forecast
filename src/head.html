@@ -4,7 +4,7 @@
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
-  --neutral: #c5cbc8; --deep: #22393d; --tide: #1f6a6c; --ocre: #f4b04f;
+  --neutral: #c5cbc8; --deep: #22393d; --tide: #1f6a6c; --ocre: #f4b04f; --sand: #fbf0dc;
   --go: #1c7f49; --correct: #a85f00; --plat: #626c70; --costaud: #c0311f;
   /* Les seules tailles de texte, les seuls arrondis et les seuls espacements du site : voir docs/DA.md */
   --t-verdict: 56px; --t-title: 32px; --t-step: 24px; --t-section: 20px; --t-text: 16px; --t-detail: 14px; --t-mini: 12px;
@@ -104,6 +104,42 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .msg { font-size: var(--t-detail); color: var(--muted); margin-top: var(--s12); min-height: 20px; } #fm:empty { display: none; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); } .facts div { background: var(--zone); border-radius: var(--r-card); padding: var(--s12); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); } .facts b { display: block; margin-top: var(--s4); font-size: var(--t-text); line-height: 1.3; color: var(--ink); }
 .ban.new { animation: born .6s .25s var(--ease) both; } @keyframes born { from { opacity: 0; transform: scale(.92) translateY(18px); } }
+
+/* Première ouverture et profil. full : photo plein écran. half : photo en tête. sand : fond sable. */
+#moi { position: relative; background: var(--sand); } #moi.fwd, #moi.back { animation-duration: .32s; }
+#moi .bar1, .ask-me, .answers, #moi .below { position: relative; z-index: 1; }
+#moi-n { flex: 1; display: flex; gap: var(--s4); margin-right: 48px; } #moi-n i { flex: 1; height: 4px; border-radius: var(--r-bar); background: currentColor; opacity: .3; } #moi-n .on { opacity: 1; }
+#moi-pic { position: absolute; inset: 0; overflow: hidden; background: var(--deep); } #moi-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .sand #moi-pic { display: none; }
+.ask-me { flex: none; padding: var(--s8) var(--s16) var(--s16); } .ask-me h1 { font-size: var(--t-title); font-weight: 500; line-height: 1.1; } .ask-me p { margin-top: var(--s8); line-height: 1.3; text-wrap: balance; }
+.answers { flex: 1; overflow-y: auto; padding: 0 var(--s16) calc(var(--s16) + env(safe-area-inset-bottom, 0px)); }
+.full { color: #fff; } .full #moi-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0009, #0006 17%, #0000 32%); }
+.full .field { margin-top: 0; background: #fff; } .full .cta { margin-top: 0; }
+#moi { --pic: max(30dvh, min(44dvh, 100dvh - 440px)); } #moi.verdictlike { --pic: 34dvh; } .half #moi-pic { bottom: auto; height: var(--pic); } .half #moi-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000a, #0005 24%, #0000 50%); }
+.half .bar1 { color: #fff; margin-bottom: calc(var(--pic) - 60px - env(safe-area-inset-top, 0px)); } .half .ask-me { padding-top: var(--s24); }
+.bands { display: grid; grid-auto-rows: 1fr; gap: var(--s12); height: 100%; min-height: 456px; max-height: 620px; }
+.bands button { width: 100%; border-radius: var(--r-large); transition: transform .16s; } .bands button::after { background: linear-gradient(75deg, #000a, #0005 45%, #0000 70%); }
+.bands span { position: absolute; z-index: 1; left: var(--s16); right: 32%; bottom: var(--s12); text-wrap: balance; } .bands b { display: block; font-size: var(--t-section); line-height: 1.15; letter-spacing: -.02em; } .bands small { display: block; margin-top: var(--s4); font-size: var(--t-detail); line-height: 1.3; }
+.bands button:active, .kit button:active { transform: scale(.98); } .bands [aria-pressed="true"], .kit [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sand), 0 0 0 5px var(--ink); }
+/* Les hauteurs : chaque ligne tombe sur le corps du surfeur, car la photo garde toujours toute sa hauteur */
+.lines .answers { position: static; } .tall { position: absolute; inset: 0; } .tall button { position: absolute; left: 0; right: 0; } .tall button::before { content: ""; position: absolute; left: 0; right: 0; top: var(--y); border-top: 1.5px solid #fff; } .tall b { position: absolute; left: var(--s16); top: var(--y); transform: translateY(-50%); padding: var(--s4) var(--s12); border-radius: var(--r-small); background: #fff; color: var(--ink); }
+.tall [aria-pressed="true"] b { background: var(--ink); color: #fff; } .tall .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--tide); opacity: .62; transition: height .42s var(--ease); }
+.kit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); padding: var(--s4) 0; } .kit button { min-height: 96px; padding: var(--s12); border-radius: var(--r-card); background: #fff; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .16s; }
+.kit b { font-size: var(--t-step); line-height: 1.1; letter-spacing: -.03em; } .kit small { margin-top: var(--s4); font-size: var(--t-detail); line-height: 1.3; color: var(--muted); }
+.hello #moi-pic::after { background: linear-gradient(#0000 62%, #2a120a99), linear-gradient(#5a2c12d9, #6b3818bf 230px, #0000 380px); }
+.half #moi-pic [src*="combi"] { object-position: 50% 12%; }
+.hello .answers { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 0; } .hello .field { flex: none; }
+.big .ask-me h1 { font-size: var(--t-verdict); font-weight: 700; letter-spacing: -.05em; line-height: .95; } .big .ask-me p { margin-top: var(--s16); }
+#search.first { background: var(--sand); } .first .ttl { font-size: var(--t-title); font-weight: 500; } .first .field, .first .row i { background: #fff; } .first .row { border-color: #0000001f; }
+.verdictlike .bar1 { margin-bottom: calc(var(--pic) - 150px - env(safe-area-inset-top, 0px)); } .verdictlike #moi-pic::after { background: linear-gradient(#0006, #0002 40%, #000a); }
+#moi-top { position: relative; z-index: 1; flex: none; height: 90px; padding: 0 var(--s16) var(--s12); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; } #moi-top:empty { display: none; } #moi-top .verdict { white-space: nowrap; margin-bottom: 0; letter-spacing: -.04em; word-spacing: .05em; } #moi-top p { white-space: nowrap; } .verdictlike .ask-me { display: none; } .verdictlike .answers { padding-top: var(--s24); }
+.swell { margin-top: var(--s8); } .swell svg { display: block; width: 100%; height: auto; stroke: none; } .swell text { font-size: 14px; text-anchor: middle; fill: var(--muted); } .swell .go { fill: #fff; font-weight: 700; }
+.key { display: flex; justify-content: space-between; gap: var(--s8); margin-top: var(--s4); font-size: var(--t-detail); } .key span { display: flex; align-items: center; gap: var(--s4); white-space: nowrap; }
+.note { text-wrap: balance; margin-top: var(--s16); font-size: var(--t-detail); color: var(--muted); }
+.care { margin-top: var(--s16); padding: var(--s16); border-radius: var(--r-card); background: #fff; } .care p { margin-top: var(--s4); }
+#profil { padding: 0; } .mehead { height: 224px; } .mehead > div { position: absolute; z-index: 1; left: var(--s16); right: var(--s16); bottom: var(--s16); } .mehead h1 { font-weight: 500; } #profil .mehead p { color: #fff; margin-top: var(--s4); }
+.mine, #profil .credits { padding: 0 var(--s16); margin-top: var(--s24); } #profil .row small { display: block; } #profil .key { color: var(--ink); }
+.tip { position: relative; display: flex; gap: var(--s12); padding: var(--s16); border-radius: var(--r-large); background: var(--sand); } .tip img { flex: none; width: 52px; height: 52px; border-radius: var(--r-card); } .tip b { display: block; padding-right: var(--s32); line-height: 1.3; } .tip p { margin-top: var(--s4); font-size: var(--t-detail); color: var(--muted); }
+#tip-do { min-height: 44px; margin-bottom: -12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } #tip-x { position: absolute; right: var(--s4); top: var(--s4); width: 44px; height: 44px; display: grid; place-items: center; } #tip-x svg { width: 20px; height: 20px; }
 
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -.5px 0 #0003; padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -209,17 +245,19 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- Icônes utilisées à plusieurs endroits : <svg><use href="#i-chev"/></svg>, class="flip" pour l'autre sens -->
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-near" viewBox="0 0 24 24"><path d="M20 4L4 10.500l7 2.500 2.500 7z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
 <div id="splash" role="status" aria-label="Chargement des prévisions"><canvas aria-hidden="true"></canvas><p>Je regarde la mer…</p></div>
 <div class="page">
 <main id="home" hidden>
-  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1>Hello Chris</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
+  <header class="photo welcome"><img src="img/accueil.webp" alt=""><canvas class="logo" width="168" height="168" aria-hidden="true"></canvas><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
     <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Cherche une plage ou place-la sur la carte</small></span></button>
+    <aside class="tip" id="tip" hidden><img src="img/apple-touch-icon.png" alt=""><div><b>Garde l'appli sous la main</b><p>Mets-la sur ton écran d'accueil. Tu l'ouvres en un geste, et tes spots restent en mémoire.</p><button id="tip-do" type="button">Voir comment</button></div><button id="tip-x" type="button" aria-label="Fermer ce conseil"><svg aria-hidden="true"><use href="#i-close"/></svg></button></aside>
   </section>
 </main>
 <div id="spot" hidden>
@@ -241,7 +279,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
       <summary>Limites de la prévision<svg aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <p>Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
-      <p>Heures de Paris. Seuils de la version 1 prudents et génériques, à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
+      <p>Heures de Paris. Les hauteurs viennent de ton profil. Elles sont prudentes et à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
     </details>
     <a class="src" href="https://open-meteo.com/" target="_blank" rel="noopener">Prévisions : Open-Meteo.com</a>
     <button class="drop" id="remove" type="button" hidden>Retirer ce spot</button>
@@ -250,7 +288,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 </div>
 <main class="step" id="search" hidden>
   <div class="bar1"><button type="button" data-back aria-label="Retour aux spots"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
-  <div class="find"><h1 class="ttl">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button></label></div>
+  <div class="find"><h1 class="ttl" id="find-t">Ajouter un spot</h1><label class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Nom de la plage ou commune" aria-label="Nom de la plage ou commune" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clr" type="button" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button></label></div>
   <div class="res" id="res" aria-live="polite"></div>
 </main>
 <main class="step" id="place" hidden>
@@ -265,8 +303,16 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <div class="dial" id="dial"><img id="air" alt=""><svg viewBox="0 0 320 320" aria-hidden="true"><g id="rot"><path d="M160 160L105.3 9.6A160 160 0 0 1 214.7 9.6z" fill="#fff" opacity=".28"/><path d="M160 152V72" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="160" r="8" fill="#fff"/></svg><button id="knob" type="button" role="slider" aria-label="Direction du large" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></button><span class="credit">© IGN</span></div>
   <div class="below"><div class="facts" aria-live="polite"><div>Houle idéale<b id="f1"></b></div><div>Vent qui lisse la mer<b id="f2"></b></div></div><p class="msg" id="fm" aria-live="polite"></p><button class="cta" id="ok" type="button">Ajouter ce spot</button></div>
 </main>
+<form class="step" id="moi" hidden novalidate>
+  <div id="moi-pic" aria-hidden="true"><img id="moi-img" alt=""></div>
+  <div class="bar1"><button type="button" id="moi-back" data-back aria-label="Retour"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span id="moi-n" role="img"></span></div>
+  <div id="moi-top"></div>
+  <div class="ask-me"><h1 class="ttl" id="moi-t"></h1><p id="moi-p"></p></div>
+  <div class="answers" id="moi-h"></div>
+  <div class="below"><button class="cta" id="moi-ok" type="submit"></button></div>
+</form>
 <main class="plain" id="sessions" hidden><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></main>
-<main class="plain" id="profil" hidden><h1>Profil</h1><p>Ton niveau, ton matériel et la connexion arriveront ici.</p>
+<main class="plain" id="profil" hidden><div id="me-box"></div>
   <section class="credits" aria-labelledby="h-src"><h2 id="h-src">Sources</h2>
     <a class="row" href="https://open-meteo.com/" target="_blank" rel="noopener"><span><b>Prévisions : Open-Meteo.com</b><small>Houle, vent, marée et météo. Le verdict est calculé par Surf Check à partir de ces données.</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>
     <a class="row" href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener"><span><b>Licence des prévisions</b><small>CC BY 4.0</small></span><svg aria-hidden="true"><use href="#i-chev"/></svg></a>

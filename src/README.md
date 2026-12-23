@@ -5,11 +5,12 @@
 | Fichier | Rôle |
 |---|---|
 | `head.html` | Structure des écrans et tout le CSS |
-| `spots.js` | Liste des spots. Pornichet est réglé dans le code, les autres sont enregistrés dans le téléphone (`localStorage`) |
+| `spots.js` | Liste des spots. Pornichet est réglé dans le code mais caché aux nouvelles personnes, les autres sont enregistrés dans le téléphone (`localStorage`) |
+| `profil.js` | Profil du surfeur, barème par palier, questions de la première ouverture et onglet Profil |
 | `live_loader.js` | Appel Open-Meteo pour un spot, copie hors ligne de 24 h |
 | `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
 | `router.js` | Navigation entre les écrans |
-| `add.js` | Ajout d'un spot : recherche, carte, direction du large |
+| `add.js` | Ajout d'un spot : recherche, « Autour de moi » (position demandée au toucher, jamais enregistrée), carte, direction du large |
 | `wave.js` | La vague de l'écran d'ouverture |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
@@ -31,4 +32,5 @@ Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `bui
 
 - **Direction du large** : devinée avec 72 altitudes IGN à 300, 600 et 1 000 m de la plage. Elle se trompe près d'une pointe ou d'une île, d'où l'étape de confirmation.
 - **Verdict d'un spot ajouté** : mêmes seuils que Pornichet, avec un écart de houle accepté de 50° au lieu de 30° (`RANGE` dans `spots.js`). À recaler avec les sessions.
-- **Mémoire** : effacer les données de Safari ou changer de téléphone fait perdre les spots ajoutés.
+- **Barème par palier** (`LEVELS` dans `profil.js`) : seul le palier 2 reprend le réglage d'origine de Chris. Les autres sont proposés, à recaler avec les sessions.
+- **Mémoire** : effacer les données de Safari ou changer de téléphone fait perdre le profil et les spots ajoutés. Sur iPhone, la mémoire de Safari et celle du raccourci sont séparées.

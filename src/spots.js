@@ -1,4 +1,4 @@
-/* Les spots de Chris. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
+/* Les spots. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
    swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
    swellRange : écart accepté autour de swellIdeal. 30° pour Pornichet, réglé à la main. 50° pour un spot ajouté, dont on ne connaît que
    l'orientation : à Pornichet, le réglage accepte déjà une houle jusqu'à 53° de l'axe de la plage. Proposition à recaler avec les sessions.
@@ -10,24 +10,44 @@ const okSpot = s => s && typeof s.id === 'string' && typeof s.name === 'string' 
 function readSpots() {
   try { const l = JSON.parse(localStorage.getItem(SPOTS_KEY) || '[]'); return Array.isArray(l) ? l.filter(okSpot).map(s => ({ ...s, swellRange: RANGE })) : []; } catch (_) { return []; }
 }
-const SPOTS = [PORNICHET, ...readSpots()];
+/* Première ouverture du raccourci iPhone : l'adresse contient le profil et les spots remplis dans Safari (voir showInstall, profil.js).
+   Lu une seule fois, et seulement si ce téléphone n'a pas encore de profil. readSpots et readProfil vérifient ensuite le contenu. */
+(function unpack() {
+  if (!location.hash.startsWith('#ici/')) return;
+  try {
+    if (!localStorage.getItem('surf-profil')) {
+      const d = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
+      localStorage.setItem('surf-profil', JSON.stringify(d.p)); localStorage.setItem(SPOTS_KEY, JSON.stringify(d.s));
+      if (d.n) localStorage.setItem('surf-sans-pornichet', '1');
+    }
+  } catch (_) {}
+  history.replaceState(null, '', '#home');
+})();
+/* Pornichet est le spot d'origine de Chris. Une nouvelle personne ne le voit pas : elle choisit le sien (voir profil.js). */
+const NO_PORNICHET = 'surf-sans-pornichet';
+const withPornichet = () => { try { return !localStorage.getItem(NO_PORNICHET); } catch (_) { return true; } };
+const SPOTS = [...(withPornichet() ? [PORNICHET] : []), ...readSpots()];
+function hidePornichet() {
+  const i = SPOTS.indexOf(PORNICHET); if (i >= 0) SPOTS.splice(i, 1);
+  try { localStorage.setItem(NO_PORNICHET, '1'); } catch (_) {}
+}
 /* Renvoie faux si le téléphone refuse d'enregistrer (navigation privée, mémoire pleine) */
 function saveSpots() {
   try {
-    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.slice(1).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(SPOTS.filter(s => s !== PORNICHET).map(({ id, name, lat, lon, swellIdeal, offshore, img }) => ({ id, name, lat, lon, swellIdeal, offshore, img }))));
     return true;
   } catch (_) { return false; }
 }
 /* facing : direction du large. La houle idéale vient du large, le vent de terre vient de l'opposé. */
 function addSpot({ id, name, lat, lon, facing, data }) {
-  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[(SPOTS.length - 1) % BANNERS.length];
+  const used = SPOTS.map(s => s.img), img = BANNERS.find(b => !used.includes(b)) || BANNERS[SPOTS.length % BANNERS.length];
   const s = { id, name, lat, lon, swellIdeal: Math.round(facing) % 360, swellRange: RANGE, offshore: Math.round(facing + 180) % 360, img, data };
   SPOTS.push(s);
   return { spot: s, saved: saveSpots() };
 }
 function removeSpot(id) {
   const i = SPOTS.findIndex(s => s.id === id);
-  if (i < 1) return;
+  if (i < 0 || SPOTS[i] === PORNICHET) return;
   SPOTS.splice(i, 1); saveSpots();
   try { localStorage.removeItem(`surf-cache-${id}`); } catch (_) {}
 }

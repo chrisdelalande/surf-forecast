@@ -34,49 +34,65 @@ async function cityOf(p) {
   }
   return cities[p.id];
 }
-let found = [], town = null, asked = 0, timer = 0;
+let found = [], town = null, asked = 0, timer = 0, me = null;
+/* « Autour de moi » : seulement si on touche le bouton. La position sert à cette recherche, elle n'est pas enregistrée. */
+const whereAmI = () => new Promise((ok, ko) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), ko, { timeout: 10000, maximumAge: 600000 }) : ko());
+async function nearMe() {
+  const n = ++asked; el('q').value = ''; el('clr').hidden = true; found = [];
+  el('res').innerHTML = '<p class="none">Je cherche les plages autour de toi…</p>';
+  let at; try { at = await whereAmI(); } catch (_) { if (n === asked) drawResults('', 'Je n\'ai pas ta position. Tape plutôt le nom de ta plage.', true); return; }
+  try {
+    const l = inFrance(at) ? (await beaches('plage', at, 12)).sort((x, y) => km(at, x) - km(at, y)) : [];
+    if (n !== asked) return;
+    me = at; found = l; drawResults(l.length ? 'Autour de toi' : '', l.length ? '' : 'Aucune plage trouvée près de toi. Tape le nom de la tienne.');
+  } catch (_) { if (n === asked) drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); }
+}
 const shortName = n => n.replace(/^Plages? de la /i, 'La ').replace(/^Plages? des /i, 'Les ').replace(/^Plages? du /i, 'Le ').replace(/^Plages? de l['’]/i, 'L\'').replace(/^Plages? (de |d['’])?/i, '').replace(/^./, c => c.toUpperCase()).slice(0, 28);
 
 /* Une recherche par nom de plage, une par commune : « lacanau » n'est le nom d'aucune plage */
 async function search() {
   const q = el('q').value.trim(), n = ++asked;
-  el('clr').hidden = !q;
+  el('clr').hidden = !q; me = null;
   if (q.length === 1 || q.length === 2) return;
   const home = SPOTS[0];
   try {
     let list, title = '';
-    if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
+    if (!q && !home) { town = null; list = []; } else if (!q) { town = null; title = `Près de ${home.name}`; list = (await beaches('plage', home, 12)).sort((x, y) => km(home, x) - km(home, y)); } else {
       const [named, towns] = await Promise.all([beaches(q, null, 10), poi(q, 'commune', null, 1)]);
       town = towns.find(t => norm(t.name).startsWith(norm(q))) || null;
       const around = town ? (await beaches('plage', town, 12)).filter(p => km(p, town) < 15) : [];
       const start = p => norm(shortName(p.name)).startsWith(norm(q)) || norm(p.name).includes(norm(q));
-      list = [...named.filter(start).sort((x, y) => km(home, x) - km(home, y)), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
+      list = [...named.filter(start).sort((x, y) => home ? km(home, x) - km(home, y) : 0), ...around, ...named].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 12);
     }
     if (n !== asked) return;
-    found = list; drawResults(title, list.length ? '' : `Aucune plage trouvée pour « ${q} ».`);
+    found = list; drawResults(title, list.length ? '' : q ? `Aucune plage trouvée pour « ${q} ».` : '');
   } catch (_) { if (n === asked) { found = []; drawResults('', 'La recherche ne répond pas. Vérifie ta connexion, puis réessaie.', true); } }
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const distance = p => { const d = km(p, SPOTS[0]); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
+const distance = p => { const o = me || SPOTS[0]; if (!o) return ''; const d = km(p, o); return `à\u00A0${fr(d, d < 10 ? 1 : 0)}\u00A0km`; };
 function drawResults(title, empty, bad) {
   el('res').innerHTML = `${title ? `<h2>${esc(title)}</h2>` : ''}${empty ? `<p class="none${bad ? ' err' : ''}">${bad ? icon('alert') : ''}<span>${esc(empty)}</span></p>` : ''}${found.map((p, i) => {
     const has = SPOTS.some(s => s.id === p.id);
     return `<button class="row" type="button" data-i="${i}"${has ? ' disabled' : ''}><img src="${aerial(p, 1100, 156)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${has ? 'Déjà ajoutée' : distance(p)}</small></span>${has ? '' : CHEV}</button>`;
-  }).join('')}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
+  }).join('')}${me || el('q').value ? '' : `<button class="row map" type="button" id="near"><i>${icon('near')}</i><span><b>Autour de moi</b><small>Les plages les plus proches</small></span>${CHEV}</button>`}<button class="row map" type="button" id="tomap"><i>${icon('pin')}</i><span><b>Placer sur la carte</b><small>Si ta plage n'est pas dans la liste</small></span>${CHEV}</button>`;
   el('res').scrollTop = 0;
   /* la commune arrive après : l'IGN ne la donne pas avec la plage */
   const list = found;
   list.forEach(async (p, i) => {
     const c = await cityOf(p), row = list === found && el('res').querySelector(`[data-i="${i}"] small`);
-    if (c && row) row.textContent = `${c}, ${SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)}`;
+    if (c && row) row.textContent = [c, SPOTS.some(s => s.id === p.id) ? 'déjà ajoutée' : distance(p)].filter(Boolean).join(', ');
   });
 }
 let pristine = true;
 onShow.search = () => { if (pristine) { pristine = false; search(); } };
-function startAdding() { el('q').value = ''; found = []; pristine = true; el('res').innerHTML = '<p class="none">Je cherche les plages…</p>'; goTo('search'); }
+function startAdding() {
+  const first = !SPOTS.length;
+  el('search').classList.toggle('first', first); el('find-t').textContent = first ? 'Et toi, tu surfes où ?' : 'Ajouter un spot';
+  me = null; el('q').value = ''; found = []; pristine = true; el('res').innerHTML = '<p class="none">Je cherche les plages…</p>'; goTo('search'); }
 
 /* ---------- Carte : Leaflet, chargé seulement ici ---------- */
 let map = null, leaflet = null;
+const FRANCE = { lat: 46.4, lon: -1.2 };   // sans aucun spot : la côte atlantique, de loin
 function loadLeaflet() {
   leaflet = leaflet || new Promise((ok, ko) => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'lib/leaflet.css';
@@ -103,8 +119,8 @@ onShow.place = async () => {
     el('map').addEventListener('keydown', e => { if (e.key === 'Enter') drop(map.getCenter()); });
   }
   map.invalidateSize();
-  const c = town || SPOTS[0];
-  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : 13, { animate: false }); }
+  const c = town || SPOTS[0] || FRANCE;
+  if (map.at !== c) { map.at = c; map.setView([c.lat, c.lon], town ? 12 : c === FRANCE ? 6 : 13, { animate: false }); }
 };
 const PIN = '<svg class="cone" viewBox="0 0 220 220"><path d="M110 110L72.4 6.700A110 110 0 0 1 147.600 6.700z"/></svg><svg class="mark" viewBox="0 0 44 54"><path d="M22 52C16 42 5 33 5 20a17 17 0 0 1 34 0c0 13-11 22-17 32z"/><circle cx="22" cy="20" r="6"/></svg>';
 function lift() { clearTimeout(tap); if (marker) { marker.remove(); marker = null; } spotAt = null; el('nm').value = ''; el('card').hidden = true; }
@@ -203,7 +219,7 @@ async function confirmSpot(p, facing, btn, msg) {
   back(Math.max(depth, 1));
   onShow.home = () => {
     onShow.home = null;
-    const b = [...document.querySelectorAll('.ban')].pop();
+    const b = [...document.querySelectorAll('#banners .ban')].pop();
     b.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
     if (!saved) sheet('Spot non enregistré', ['Ton téléphone refuse d\'enregistrer le spot, par exemple en navigation privée. Il disparaîtra à la fermeture.']);
   };
@@ -216,6 +232,7 @@ function bindAdd() {
   el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };
   el('res').onclick = e => {
     const b = e.target.closest('.row'); if (!b) return;
+    if (b.id === 'near') { nearMe(); return; }
     if (b.id === 'tomap') { lift(); goTo('place'); return; }
     const p = found[+b.dataset.i]; openFace({ id: p.id, name: shortName(p.name), lat: p.lat, lon: p.lon });
   };

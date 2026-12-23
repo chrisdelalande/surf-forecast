@@ -47,7 +47,7 @@ function bindPull() {
 (async () => {
   const splash = el('splash'), wave = WAVE.start(splash.firstElementChild);
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindPull();
+  drawBanners(); bind(); bindAdd(); bindProfil(); bindPull();
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
@@ -67,5 +67,5 @@ function bindPull() {
   await Promise.all([wait(REDUCED ? 500 : 2200), Promise.race([wait(6000), Promise.all([data, photos])])]);
   splash.classList.add('off'); setTimeout(wave.stop, 600);
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && view !== 'place' && view !== 'face' && view !== 'moi' && Date.now() - loadedAt > 30 * 60000) location.reload(); });
 })();
