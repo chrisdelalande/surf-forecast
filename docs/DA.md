@@ -46,6 +46,8 @@ Une vague sombre `#103f45` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Chois
 | `img/icon.svg` | Favicon, coins arrondis |
 | `img/favicon.png` | Favicon de secours, 48 px |
 
+Nom sous l'icône : « nalugo » (`apple-mobile-web-app-title` dans `src/build.py`). L'iPhone l'enregistre quand on ajoute le raccourci : un raccourci existant garde l'ancien nom.
+
 L'icône et l'écran d'ouverture sont la même vague : la dernière pose de `src/wave.js`. Si elle change, refaire les trois fichiers et augmenter `?v=` dans `src/build.py`.
 
 ## Typographie
@@ -131,6 +133,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - La vague de l'icône se dresse autour d'un soleil fixe, sur fond ocre, puis l'écran s'efface en fondu sur un accueil déjà complet.
 - **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
 - **Une vague qui se crée** : une houle ronde arrive de la gauche, se cambre, puis sa lèvre se jette vers l'avant. Une version où la vague finie sortait de l'eau a été refusée par Chris le 31/12/2026 : « comme une montagne qui monte d'un coup ».
+- **Le nom** : « nalugo », en minuscules, crème, dans la mer sous la vague. Il est là dès la première image et chaque lettre se soulève au passage de la houle. Comfortaa 700, choisie par Chris le 31/12/2026, en tracés dans `src/wave.js` : rien à télécharger. Ses premiers essais en Helvetica gras et en lettres tribales ont été écartés. Cette police ne sert qu'au nom, jamais aux textes.
 - Dessinée en code dans `src/wave.js` (canvas), chargé avant le reste. Elle bouge dès sa première image. Pendant 1,4 s, l'appli ne fait que télécharger : construire l'accueil la ferait saccader.
 - Ce qui précède la page (le lancement par iOS) n'est pas réglable. iOS affiche alors l'image d'ouverture enregistrée à l'ajout du raccourci. Les temps mesurés dans la page sont en bas de Profil, Sources.
 - L'appli est gardée dans le téléphone (`sw.js`) : elle s'ouvre sans attendre le réseau. Une nouvelle version du site s'installe quand l'appli passe à l'arrière-plan, jamais sous les yeux.

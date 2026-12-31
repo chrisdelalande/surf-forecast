@@ -21,7 +21,7 @@ CSP = "; ".join([
 # Image affichée par iOS avant la page, une par taille d'écran (points x densité)
 SCREENS = [(390, 844, 3), (393, 852, 3)]
 startup = '\n'.join(
-    f'<link rel="apple-touch-startup-image" href="img/ouverture-{w}x{h}.png" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)">'
+    f'<link rel="apple-touch-startup-image" href="img/ouverture-{w}x{h}.png?v=2" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)">'
     for w, h, d in SCREENS)
 page = f'''<!doctype html>
 <html lang="fr">
@@ -33,7 +33,7 @@ page = f'''<!doctype html>
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Surf Check">
+<meta name="apple-mobile-web-app-title" content="nalugo">
 <link rel="icon" href="img/favicon.png?v=2" sizes="48x48" type="image/png">
 <link rel="icon" href="img/icon.svg?v=2" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
