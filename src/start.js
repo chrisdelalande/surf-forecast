@@ -84,7 +84,12 @@ function bindPull(box, find, text) {
 }
 
 (async () => {
-  const splash = el('splash');
+  const splash = el('splash'), t0 = performance.now();
+  /* La vague d'abord : le reste attend que son premier affichage soit parti */
+  await Promise.race([new Promise(r => requestAnimationFrame(() => setTimeout(r))), wait(300)]);
+  /* Mesure lisible sur le téléphone, en bas de Sources. Le temps que met l'iPhone à lancer l'appli, avant la page, n'y est pas */
+  const nav = performance.getEntriesByType('navigation')[0];
+  el('speed').textContent = `Dernière ouverture : page lue en ${Math.round(nav ? nav.responseEnd : 0)} ms, vague affichée à ${Math.round(performance.now())} ms.`;
   history.scrollRestoration = 'manual';
   drawBanners(); bind(); bindAdd(); bindProfil();
   bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
@@ -110,8 +115,8 @@ function bindPull(box, find, text) {
   const data = loadAll().then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
   /* le temps que la vague se dresse au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
-  await Promise.race([wait(6000), Promise.all([OPENING.done, data, photos])]);
-  splash.classList.add('off'); setTimeout(OPENING.stop, 600);
+  await Promise.race([wait(6000), Promise.all([wait(REDUCED ? 500 : Math.max(0, 1500 - performance.now() + t0)), data, photos])]);
+  splash.classList.add('off');
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
   /* Retour dans l'appli après une demi-heure : les prévisions se mettent à jour sur place, sans repasser par l'écran d'ouverture */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && Date.now() - loadedAt > 30 * 60000) reload(); });

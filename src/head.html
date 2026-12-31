@@ -26,9 +26,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .flip { transform: scaleX(-1); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 
-/* Écran d'ouverture : la vague est dessinée par wave.js. L'accueil est déjà complet dessous quand l'écran s'efface */
-#splash { position: fixed; inset: 0; z-index: 20; background: var(--ocre); overflow: hidden; transition: opacity .5s ease, visibility 0s .5s; }
-#splash canvas { display: block; width: 100%; height: 100%; }
+/* Écran d'ouverture : la vague de l'icône sort de l'eau (b, devant elle) et vient entourer le soleil (i). Tout est en CSS et seul transform bouge : c'est la puce graphique qui anime.
+   La vague part donc dès le premier affichage et reste fluide pendant que le JavaScript prépare l'accueil dessous.
+   --s : une unité de l'icône (512 de côté). Le niveau de la mer (380 dans l'icône) est à 58 % de l'écran */
+#splash { --s: calc(min(100vw, 480px) / 430); position: fixed; inset: 0; z-index: 20; background: var(--ocre); overflow: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+#splash i { position: absolute; left: calc(50% + 12 * var(--s)); top: calc(58% - 178 * var(--s)); width: calc(124 * var(--s)); height: calc(124 * var(--s)); border-radius: 50%; background: #fffaf0; }
+#splash svg { position: absolute; left: calc(50% - 372 * var(--s)); top: calc(58% - 320 * var(--s)); width: calc(700 * var(--s)); height: calc(332 * var(--s)); fill: #103f45; stroke: none; animation: rise 1.2s cubic-bezier(.25, .6, .3, 1), swell 1.7s 1.2s ease-in-out infinite alternate; }
+#splash b { position: absolute; left: 0; right: 0; top: calc(58% + var(--s)); bottom: 0; background: #103f45; }
+@keyframes rise { from { transform: translate(-27%, 87%); } } @keyframes swell { to { transform: translateY(3.5%); } }
 #splash p { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff; font-size: var(--t-text); opacity: 0; animation: say .4s 3s forwards; }
 #splash.off { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes say { to { opacity: 1; } }
@@ -258,8 +263,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
-<div id="splash" role="status" aria-label="Chargement des prévisions"><canvas aria-hidden="true"></canvas><p>Je regarde la mer…</p></div>
-<!-- wave.js -->
+<div id="splash" role="status" aria-label="Chargement des prévisions"><i></i><svg viewBox="-90 60 700 332" preserveAspectRatio="none" aria-hidden="true"><path d="M-90 392C-60 392-30 389 0 384C62 372 84 290 116 214C154 124 246 72 338 78C408 83 450 130 463 186C424 162 378 156 338 168C278 186 248 246 259 302C271 362 345 382 440 382H610V392Z"/></svg><b></b><p>Je regarde la mer…</p></div>
 <div class="page">
 <main id="home" hidden>
   <header class="photo welcome"><img src="img/accueil.webp" alt=""><div><h1 id="hello">Hello</h1><p id="sea" aria-live="polite">Je regarde la mer…</p></div></header>
@@ -330,6 +334,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <div class="row"><span><b>Licence des prévisions : CC BY 4.0</b><small>creativecommons.org/licenses/by/4.0</small></span></div>
   <div class="row"><span><b>Cartes et plages : IGN</b><small>Noms des plages, plans, vues aériennes et altitudes, lus en direct. Carte affichée avec Leaflet.</small></span></div>
   <div class="row"><span><b>Photos : Pexels</b><small>Elles illustrent le verdict et ne montrent pas les spots eux-mêmes.</small></span></div>
+  <p class="note" id="speed"></p>
 </main>
 </div>
 <nav class="tabs" aria-label="Navigation"><div>

@@ -11,7 +11,7 @@
 | `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
 | `router.js` | Navigation entre les écrans |
 | `add.js` | Ajout d'un spot : recherche, « Autour de moi » (position demandée au toucher, jamais enregistrée), carte, direction du large |
-| `wave.js` | L'eau : la vague de l'écran d'ouverture et la mer qui monte quand on tire pour actualiser. Chargé avant le reste |
+| `wave.js` | La mer qui monte quand on tire pour actualiser. La vague d'ouverture est dans `head.html` |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
 | `../sw.js` | À la racine, pas généré. Garde l'appli dans le téléphone pour l'ouvrir sans réseau. La mise à jour se fait derrière, et une nouvelle version s'installe quand l'appli passe à l'arrière-plan |
