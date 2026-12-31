@@ -161,6 +161,9 @@ function bindPull(box, find, text) {
     const s = SPOTS.find(x => x.id === el('remove').dataset.spot);
     sheet(`Retirer ${s.name} ?`, ['Le spot disparaît de ton accueil. Tu pourras l\'ajouter à nouveau.'], { label: 'Retirer ce spot', run: () => { removeSpot(s.id); drawBanners(); drawHome(); homeY = 0; back(); } });
   };
+  /* L'icône de l'écran d'accueil rouvre toujours l'adresse où elle a été créée, souvent #moi/prenom, la première question.
+     Une fois le profil rempli, on n'ouvre donc jamais l'appli sur une question ni sur l'ajout d'un spot */
+  if (PROFIL && TASK.includes(location.hash.slice(1).split('/')[0])) history.replaceState(null, '', '#home');
   addEventListener('hashchange', show); show();
   const data = load.then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
