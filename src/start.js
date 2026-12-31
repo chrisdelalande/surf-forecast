@@ -9,12 +9,49 @@ async function loadAll() {
 /* Redessine ce qui est visible après un chargement */
 function redraw() { drawHome(); if (view === 'spot') openSpot(param); }
 
+let sheetOut = 0;   // la feuille est en train de sortir
 function sheet(title, texts, action) {
+  clearTimeout(sheetOut); sheetOut = 0;
+  el('sheet').classList.remove('free'); el('sheet').removeAttribute('style');   // efface la position laissée par le doigt
   el('sheet-t').textContent = title;
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;
   if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { el('sheet').close(); action.run(); }; }
   el('sheet').showModal();
+}
+/* Glisser la feuille vers le bas la ferme : au-delà d'un tiers de sa hauteur, ou d'un geste vif. Sinon elle remonte. */
+function bindSheet() {
+  const box = el('sheet');
+  let from = null, held = false, y = 0, speed = 0, at = 0;
+  const put = v => { y = v; box.style.transform = `translateY(${v}px)`; box.style.setProperty('--away', Math.min(1, v / box.offsetHeight)); };
+  box.addEventListener('touchstart', e => {
+    /* un texte plus haut que l'écran défile d'abord : le geste ne ferme que depuis le haut */
+    from = !sheetOut && e.touches.length === 1 && box.scrollTop <= 0 ? e.touches[0] : null; y = speed = 0; at = e.timeStamp;
+    if (held && !from) letGo(false);   // un deuxième doigt annule
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!from) return;
+    const dx = e.touches[0].clientX - from.clientX, dy = e.touches[0].clientY - from.clientY;
+    if (!held) {
+      if (Math.hypot(dx, dy) < 3) return;
+      if (dy <= Math.abs(dx)) { from = null; return; }
+      held = true; box.classList.remove('free'); box.style.animation = 'none';
+    }
+    if (e.cancelable) e.preventDefault();
+    const was = y; put(Math.max(0, dy));
+    if (e.timeStamp > at) speed = speed * .4 + (y - was) / (e.timeStamp - at) * .6;   // en px par ms, lissé
+    at = e.timeStamp;
+  }, { passive: false });
+  function letGo(out) {
+    held = false; from = null; box.classList.add('free'); put(out ? box.offsetHeight : 0);
+    if (out) sheetOut = setTimeout(() => { sheetOut = 0; box.close(); }, REDUCED ? 0 : 240);
+  }
+  box.addEventListener('touchend', e => {
+    from = null; if (!held) return;
+    if (e.timeStamp - at > 80) speed = 0;   // le doigt s'est arrêté avant de lâcher
+    letGo(speed > -.3 && (y > box.offsetHeight / 3 || (speed > .5 && y > 16)));
+  });
+  box.addEventListener('touchcancel', () => { if (held) letGo(false); });
 }
 
 /* Recharge les prévisions sans recharger la page. Le jour choisi reste choisi */
@@ -87,7 +124,7 @@ function bindPull(box, find, text) {
 (async () => {
   const splash = el('splash');
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindProfil();
+  drawBanners(); bind(); bindAdd(); bindProfil(); bindSheet();
   bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
   bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.plain'), 'p');
   onShow.spot = openSpot;

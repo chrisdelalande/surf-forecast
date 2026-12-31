@@ -236,9 +236,12 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 
 /* Feuille de détail */
 .sheet { width: 100%; max-width: 480px; margin: auto auto 0; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: var(--r-large) var(--r-large) 0 0; }
-.sheet > div { padding: var(--s24) var(--s16) calc(var(--s24) + env(safe-area-inset-bottom, 0px)); }
+.sheet > div { position: relative; padding: var(--s24) var(--s16) calc(var(--s24) + env(safe-area-inset-bottom, 0px)); }
 .sheet[open] { animation: up .36s var(--ease); } @keyframes up { from { transform: translateY(100%); } }
-.sheet::backdrop { background: #0007; }
+/* La feuille suit le doigt (bindSheet, dans start.js). --away : 0 en place, 1 sortie. Le fond s'éclaircit avec elle */
+.sheet { overscroll-behavior: contain; } .sheet::backdrop { background: rgba(0, 0, 0, calc(.47 * (1 - var(--away, 0)))); }
+.sheet.free, .sheet.free::backdrop { transition: transform .24s ease-out, background .24s ease-out; }
+@media (pointer: coarse) { .sheet > div::before { content: ""; position: absolute; left: 50%; top: var(--s8); width: 36px; height: 4px; margin-left: -18px; border-radius: var(--r-bar); background: var(--neutral); } }
 .sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
 .cta { display: block; width: 100%; height: 52px; margin-top: var(--s24); border-radius: var(--r-card); background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
 .cta:disabled { background: var(--line); color: var(--muted); }
