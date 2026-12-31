@@ -5,7 +5,7 @@
    Ce fichier est chargé seul, juste après l'écran d'ouverture (voir build.py) : la vague part sans attendre le reste. */
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WAVE = (() => {
-  const SKY = '#f4b04f', DEEP = '#0e4358', CREAM = '#fffaf0';
+  const SKY = '#f6c445', DEEP = '#0e4358', CREAM = '#fffaf0';
   /* Quatre poses : mer calme, houle ronde qui arrive, houle qui se cambre, vague de l'icône. Chaque ligne est un tronçon de courbe de Bézier :
      deux poignées puis le point d'arrivée. Quatre tronçons du dos jusqu'à la lèvre, trois de la lèvre au creux.
      Dans la deuxième, aucun angle : la lèvre n'apparaît que quand la houle se cambre */

@@ -10,7 +10,7 @@ MARK = '<!-- wave.js -->\n'
 assert MARK in head
 head = head.replace(MARK, '<script>\n' + (src / 'wave.js').read_text(encoding='utf-8') + '</script>\n')
 
-# ?v=3 : à augmenter quand l'icône change, sinon les navigateurs gardent l'ancienne
+# ?v=4 : à augmenter quand l'icône change, sinon les navigateurs gardent l'ancienne
 CSP = "; ".join([
     "default-src 'none'",
     "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
@@ -21,7 +21,7 @@ CSP = "; ".join([
 # Image affichée par iOS avant la page, une par taille d'écran (points x densité)
 SCREENS = [(390, 844, 3), (393, 852, 3)]
 startup = '\n'.join(
-    f'<link rel="apple-touch-startup-image" href="img/ouverture-{w}x{h}.png?v=3" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)">'
+    f'<link rel="apple-touch-startup-image" href="img/ouverture-{w}x{h}.png?v=4" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)">'
     for w, h, d in SCREENS)
 # Aperçu quand on partage le lien. L'image doit avoir une adresse complète : SITE est à changer avec l'adresse du site
 SITE = 'https://chrisdelalande.github.io/surf-forecast/'
@@ -30,7 +30,7 @@ page = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4b04f">
+<meta name="theme-color" content="#f6c445">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,9 +44,9 @@ page = f'''<!doctype html>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.png?v=3" sizes="48x48" type="image/png">
-<link rel="icon" href="img/icon.svg?v=3" sizes="any" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
+<link rel="icon" href="img/favicon.png?v=4" sizes="48x48" type="image/png">
+<link rel="icon" href="img/icon.svg?v=4" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 {startup}
 {head}<script>
 {js}
