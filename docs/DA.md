@@ -38,7 +38,7 @@ Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution fac
 
 ## Icône
 
-Une vague bleue `#0e4358` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Forme choisie par Chris le 22/12/2026, bleu le 31/12/2026 (l'ancien, vert très sombre, tirait vers le noir). C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
+Une vague bleue `#0e4358` et un soleil `#fffaf0` sur fond jaune `#f6c445`. Forme choisie par Chris le 22/12/2026, bleu le 31/12/2026 (l'ancien, vert très sombre, tirait vers le noir), jaune le même jour (l'ancien ocre était plus orangé). C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
 
 | Fichier | Usage |
 |---|---|
