@@ -359,6 +359,7 @@ function openSpot(id) {
   useSpot(s);
   el('badge').textContent = badge();
   drawDays();
-  /* Le spot s'ouvre sur le jour annoncé par sa bannière. Il doit être visible pour centrer la carte du jour. */
-  pick(nextDay(), false); hintOnce();
+  /* Le spot s'ouvre sur le premier jour : aujourd'hui, ou demain quand le dernier créneau d'aujourd'hui est passé.
+     Il doit être visible pour centrer la carte du jour. */
+  pick(0, false); hintOnce();
 }
