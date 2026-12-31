@@ -78,10 +78,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .add small { display: block; font-weight: 400; font-size: var(--t-detail); color: var(--muted); }
 /* Toute la hauteur répond au geste, même quand l'écran est presque vide */
 #home, #sessions, #profil { min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
-.plain { position: relative; overflow: hidden; padding: calc(56px + env(safe-area-inset-top, 0px)) var(--s16) var(--s24); }
-.plain.wet { position: absolute; z-index: 2; inset: 0; background: #103f45; } .plain.wet > * { color: #fff; }
-.plain h1 { font-size: var(--t-title); letter-spacing: -.03em; line-height: 1.1; }
-.plain p { color: var(--muted); margin-top: var(--s8); }
 
 /* Ajouter un spot : trois écrans pleine hauteur, sans barre d'onglets */
 .task .page { padding-bottom: 0; } .task .tabs { display: none; }
@@ -163,6 +159,10 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .tip { position: relative; display: flex; gap: var(--s12); padding: var(--s16); border-radius: var(--r-large); background: var(--sand); } .tip img { flex: none; width: 52px; height: 52px; border-radius: var(--r-card); } .tip b { display: block; padding-right: var(--s32); line-height: 1.3; } .tip p { margin-top: var(--s4); font-size: var(--t-detail); color: var(--muted); }
 #tip-do { min-height: 44px; margin-bottom: -12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } #tip-x { position: absolute; right: var(--s4); top: var(--s4); width: 44px; height: 44px; display: grid; place-items: center; } #tip-x svg { width: 20px; height: 20px; }
 
+/* Mes sessions, et le bouton flottant au-dessus de la barre d'onglets. Le vide en bas évite qu'il cache la dernière ligne */
+.seshead { height: 220px; } .seshead img { object-position: 50% 60%; } .seshead h1 { font-size: var(--t-title); letter-spacing: -.03em; } #ses-l { padding: var(--s8) var(--s16) 64px; } #ses-l .row { min-height: 76px; } #ses-l small { display: block; } #main { padding-bottom: 64px; }
+#did { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(49px + var(--s12) + env(safe-area-inset-bottom, 0px)); height: 52px; padding: 0 var(--s24) 0 var(--s16); display: flex; align-items: center; gap: var(--s8); border-radius: var(--r-card); background: var(--ink); color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 16px #0005; } #did svg { width: 22px; height: 22px; } #did:active { transform: translateX(-50%) scale(.97); }
+
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -.5px 0 #0003; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs div { display: flex; max-width: 480px; margin: 0 auto; }
@@ -197,11 +197,14 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .arr button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
 .arr button:disabled { color: var(--neutral); }
 .arr svg { width: 22px; height: 22px; }
-.days { display: flex; gap: var(--s8); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: var(--s4) var(--s16); scrollbar-width: none; }
+.days { display: flex; gap: var(--s8); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 44px; padding: var(--s4) var(--s16); scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
-.day { flex: 0 0 88px; height: 120px; scroll-snap-align: center; border-radius: var(--r-card); background: var(--zone); padding: var(--s12) 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
+.day { position: relative; flex: 0 0 88px; height: 120px; scroll-snap-align: start; border-radius: var(--r-card); background: var(--zone); padding: var(--s12) 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
 .day:active, .zone:active { transform: scale(.97); }
 .day.trend { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+/* Jours passés : gris tant qu'on ne les choisit pas. La coche : une session notée ce jour-là */
+.day.past:not([aria-pressed="true"]) :is(.n, .h) { color: var(--muted); font-weight: 400; } .day.past:not([aria-pressed="true"]) .bar i { background: var(--neutral); }
+.day svg { position: absolute; top: var(--s8); right: var(--s8); width: 16px; height: 16px; stroke-width: 2.6; }
 .day .j { font-size: var(--t-detail); color: var(--muted); }
 .day .n { font-size: var(--t-section); font-weight: 700; line-height: 26px; letter-spacing: -.02em; }
 .day .bar { flex: 1; display: flex; align-items: flex-end; margin: var(--s4) 0 var(--s4); }
@@ -258,10 +261,18 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 .sheet { overscroll-behavior: contain; } .sheet::backdrop { background: rgba(0, 0, 0, calc(.47 * (1 - var(--away, 0)))); }
 .sheet.free, .sheet.free::backdrop { transition: transform .24s ease-out, background .24s ease-out; }
 @media (pointer: coarse) { .sheet > div::before { content: ""; position: absolute; left: 50%; top: var(--s8); width: 36px; height: 4px; margin-left: -18px; border-radius: var(--r-bar); background: var(--neutral); } }
-.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
+.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; padding-right: 44px; text-wrap: balance; } .sheet .facts { margin-top: var(--s16); } .sheet .facts .dot { margin-right: var(--s4); }
+/* La croix, en haut à droite de toutes les feuilles. Pendant les étapes, elle partage sa ligne avec la flèche et la progression */
+.shbar { position: absolute; right: var(--s16); top: var(--s16); display: flex; align-items: center; margin-right: -10px; } .shbar button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .shbar svg { width: 24px; height: 24px; }
+.steps .shbar { position: static; margin: -4px -10px var(--s8) 0; } #sheet-b { margin-left: -13px; }
+.segs { flex: 1; display: flex; gap: var(--s4); margin-right: var(--s12); } .segs:empty { display: none; } .segs i { flex: 1; height: 4px; border-radius: var(--r-bar); background: var(--ink); opacity: .2; } .segs .on { opacity: 1; }
+.quiz { background: var(--sand); } .quiz > div { padding-bottom: calc(var(--s32) + env(safe-area-inset-bottom, 0px)); } .steps h2 { padding: 0; } .steps h2 small { display: block; margin-bottom: var(--s4); font-size: var(--t-detail); font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); } .sheet .tight { margin-top: 0; }
+.pickone { display: grid; grid-auto-rows: 1fr; gap: var(--s8); min-height: 220px; margin-top: var(--s16); } .pickone button { min-height: 68px; padding: var(--s12) var(--s16); border-radius: var(--r-card); background: #fff; font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; transition: transform .16s; }
+.pickone.grid { grid-template-columns: repeat(4, 1fr); } .pickone.grid button { min-height: 52px; padding: 0; text-align: center; font-size: var(--t-text); } .pickone button:active { transform: scale(.98); } .pickone [aria-pressed="true"] { background: var(--ink); color: #fff; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
 .cta { display: block; width: 100%; height: 52px; margin-top: var(--s24); border-radius: var(--r-card); background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
 .cta:disabled { background: var(--line); color: var(--muted); }
-.cta.stop { background: var(--costaud); } .cta.stop:not([hidden]) + .cta { margin-top: var(--s8); background: var(--zone); color: var(--ink); }
+.cta.stop { background: var(--costaud); } .cta.soft { background: var(--zone); color: var(--costaud); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); margin-top: var(--s24); } .two .cta { margin: 0; }
 .drop { display: block; min-height: 48px; margin-top: var(--s8); font-size: var(--t-text); font-weight: 700; color: var(--costaud); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
@@ -274,6 +285,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
@@ -422,7 +434,7 @@ const OPENING = WAVE.start(document.querySelector('#splash canvas'));
   <div class="answers" id="moi-h"></div>
   <div class="below"><button class="cta" id="moi-ok" type="submit"></button></div>
 </form>
-<main id="sessions" hidden><header class="plain"><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></header></main>
+<main id="sessions" hidden><header class="photo mehead seshead"><img src="img/niveau-2.webp" alt=""><div><h1>Mes sessions</h1><p id="ses-p"></p></div></header><div id="ses-l"></div></main>
 <main id="profil" hidden><div id="me-box"></div></main>
 <main class="sub" id="reglages" hidden><div class="bar1"><button type="button" data-back aria-label="Retour au profil"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div><h1>Mon profil</h1><div id="set-box"></div></main>
 <!-- Licences : Open-Meteo demande un lien. CC BY 4.0 accepte son adresse écrite. L'IGN demande son nom et la date des données. Pexels ne demande rien. -->
@@ -434,12 +446,13 @@ const OPENING = WAVE.start(document.querySelector('#splash canvas'));
   <p class="note" id="speed"></p>
 </main>
 </div>
+<button id="did" type="button" hidden><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
 <nav class="tabs" aria-label="Navigation"><div>
   <a href="#home" data-t="home"><svg aria-hidden="true"><use href="#i-pin"/></svg>Spots</a>
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg aria-hidden="true"><use href="#i-user"/></svg>Profil</a>
 </div></nav>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><div class="shbar"><button id="sheet-b" type="button" aria-label="Étape précédente" hidden><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="segs" id="sheet-n" aria-hidden="true"></span><button id="sheet-x" type="button" aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button></div></dialog>
 <script>
 /* Les spots. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
    swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
@@ -464,6 +477,7 @@ const onHomeScreen = () => !!(navigator.standalone || matchMedia('(display-mode:
     if (onHomeScreen() && !localStorage.getItem('surf-profil')) {
       const d = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
       localStorage.setItem('surf-profil', JSON.stringify(d.p)); localStorage.setItem(SPOTS_KEY, JSON.stringify(d.s));
+      if (Array.isArray(d.j)) localStorage.setItem('surf-sessions', JSON.stringify(d.j));
       if (d.n) localStorage.setItem('surf-sans-pornichet', '1');
     }
   } catch (_) {}
@@ -665,10 +679,10 @@ const TIP_KEY = 'surf-tip';
 const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !onHomeScreen();
 const tipDue = () => { try { return canInstall() && !!localStorage.getItem('surf-hint') && !localStorage.getItem(TIP_KEY); } catch (_) { return false; } };
 const drawTip = () => { el('tip').hidden = !tipDue(); };
-/* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil et les spots :
+/* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil, les spots et les dernières sessions :
    le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
-  const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET) };
+  const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET), j: newestFirst(NOTES).slice(0, 10) };   // 10 sessions au plus : une adresse trop longue pourrait être refusée
   sheet('Garde l\'appli sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
   history.replaceState(history.state, '', `#ici/${btoa(encodeURIComponent(JSON.stringify(data)))}`);
   el('sheet').addEventListener('close', () => history.replaceState(history.state, '', before || '#home'), { once: true });
@@ -711,8 +725,10 @@ function bindProfil() {
 
 /* Chargement live : Open-Meteo (marine + prévisions), heure de Paris. Un appel par spot : si l'un échoue, les autres s'affichent. */
 const SHORT_MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+/* Les jours passés servent à noter une session. Ce sont des calculs de modèle, pas des mesures */
+const PAST = 7;
 const LIVE_URLS = spot => {
-  const q = `latitude=${spot.lat}&longitude=${spot.lon}&timezone=Europe%2FParis&forecast_days=8`;
+  const q = `latitude=${spot.lat}&longitude=${spot.lon}&timezone=Europe%2FParis&forecast_days=8&past_days=${PAST}`;
   return {
     marine: `https://marine-api.open-meteo.com/v1/marine?${q}&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl,sea_surface_temperature&daily=swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant`,
     fc: `https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,precipitation,cloud_cover&daily=wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum,temperature_2m_max`
@@ -732,15 +748,17 @@ function mergeLive(D, marine, fc, asof) {
   if (!mh || !fh || !md || !fd || !mh.time || mh.time.length < 24) throw new Error('format');
   const days = [...new Set(mh.time.map(t => t.slice(0, 10)))];
   const num = (a, i) => (a && a[i] != null ? a[i] : null);
-  days.forEach((iso, k) => {
+  const today = asof.slice(0, 10), last = addDays(today, 4);   // au-delà, seulement la tendance du jour
+  days.forEach(iso => {
     const idx = mh.time.map((t, i) => t.startsWith(iso) ? i : -1).filter(i => i >= 0);
     const di = md.time.indexOf(iso);
     let dl = { sh: num(md.swell_wave_height_max, di), sp: num(md.swell_wave_period_max, di), wd: num(md.swell_wave_direction_dominant, di), wm: num(fd.wind_speed_10m_max, di), gm: num(fd.wind_gusts_10m_max, di), pr: num(fd.precipitation_sum, di), tx: num(fd.temperature_2m_max, di) };
-    if (k <= 4 && idx.length === 24) {
+    if (iso <= last && idx.length === 24) {
       const pick = (src, key, fill = 0) => idx.map(i => { const v = src[key] ? src[key][i] : null; return v == null ? fill : v; });
       const h = { sh: pick(mh, 'swell_wave_height'), sp: pick(mh, 'swell_wave_period', 10), sd: pick(mh, 'swell_wave_direction', 258), t: pick(mh, 'sea_level_height_msl'), sst: pick(mh, 'sea_surface_temperature', 13), w: pick(fh, 'wind_speed_10m'), wd: pick(fh, 'wind_direction_10m'), g: pick(fh, 'wind_gusts_10m'), tmp: pick(fh, 'temperature_2m'), pr: pick(fh, 'precipitation'), cl: pick(fh, 'cloud_cover') };
       const okSwell = idx.every(i => mh.swell_wave_height && mh.swell_wave_height[i] != null);
-      if (okSwell) {
+      const okWind = iso >= today || idx.every(i => fh.wind_speed_10m && fh.wind_speed_10m[i] != null);   // un vent manquant compterait comme nul dans une note
+      if (okSwell && okWind) {
         D.hourly[iso] = h;
         const im = h.sh.indexOf(Math.max(...h.sh));
         dl = { sh: Math.max(...h.sh), sp: h.sp[im], wd: h.sd[im], wm: Math.max(...h.w), gm: Math.max(...h.g), pr: Math.round(h.pr.reduce((a, b) => a + b, 0) * 10) / 10, tx: Math.max(...h.tmp) };
@@ -748,9 +766,9 @@ function mergeLive(D, marine, fc, asof) {
     }
     if (dl.sh != null) D.daily[iso] = Object.fromEntries(Object.entries(dl).map(([a, b]) => [a, b == null ? 0 : b]));
   });
-  const sst = (mh.sea_surface_temperature || []).filter(v => v != null);
+  const sst = (mh.sea_surface_temperature || []).filter((v, i) => v != null && mh.time[i] >= today);
   D.sstWeek = sst.length ? Math.round(sst.reduce((a, b) => a + b, 0) / sst.length * 10) / 10 : 13;
-  D.asof = asof; D.firstDay = days[0];
+  D.asof = asof; D.firstDay = days.find(d => d >= today);
 }
 /* Remplit spot.data. Renvoie faux s'il n'y a ni réponse ni copie de moins de 24 h, ou aucune houle prévue à cet endroit. */
 async function liveLoad(spot) {
@@ -838,6 +856,14 @@ function reasonText(c, r, wind) {
   return REASON[k] || '';
 }
 
+/* Un jour passé : le constat, sans conseil */
+const WAS = {
+  storm: 'Tempête : vent très fort.', flat: 'Presque pas de vagues.', big: 'Vagues trop grosses pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
+  long: 'Houle longue, plus puissante que sa taille.', large: 'Vagues costaudes pour ton niveau.', wind: 'Vent fort, surface hachée.', onshore: 'Vent de mer, surface hachée.',
+  period: 'Vagues trop rapprochées, mer désordonnée.', dir: 'Houle mal orientée pour la plage.', small: 'Vagues toutes petites.'
+};
+const pastText = o => o.c === 'go' ? 'Bonne taille pour ton niveau.' : WAS[PRIORITY.find(x => o.r.includes(x))] || '';
+
 /* Heure de Paris : +2 h entre le dernier dimanche de mars et celui d'octobre, sinon +1 h */
 function parisOffset(date) {
   const y = date.getUTCFullYear();
@@ -866,9 +892,8 @@ function buildDay(iso) {
   if (hr) {
     const min = Math.min(...hr.t), max = Math.max(...hr.t);
     const first = Math.max(7, Math.ceil(o.sun.rise - 0.25));
-    const slots = [];
+    let slots = [];
     for (let h = first; h <= 19 && h + 1 <= o.sun.set; h++) {
-      if (iso === ASOF_DATE && h < ASOF_H) continue;
       const cl = classify(hr.sh[h], hr.sp[h], hr.sd[h], hr.w[h], hr.g[h], hr.wd[h]);
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
@@ -876,7 +901,12 @@ function buildDay(iso) {
       const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - LIM.ideal) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
+    /* done : les heures déjà passées, pour noter une session. La page n'affiche que la suite, sauf si toute la journée est passée */
+    o.done = slots.filter(s => iso < ASOF_DATE || (iso === ASOF_DATE && s.h < ASOF_H));
+    o.past = slots.length > 0 && o.done.length === slots.length;
+    if (!o.past) slots = slots.filter(s => !o.done.includes(s));
     if (slots.length) {
+      o.over = iso === ASOF_DATE && o.past;
       o.slots = slots; o.hr = hr;
       o.best = slots.reduce((a, b) => b.score > a.score ? b : a);
       o.c = o.best.c; o.r = o.best.r;
@@ -930,7 +960,7 @@ function waveLevel(h, p, dir) {
 function windLevel(w, g, wd) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 || seaWind(wd, w) ? 'correct' : 'go'; }
 
 function dayName(o) {
-  const n = o.iso === ASOF_DATE ? 'Aujourd\'hui' : o.iso === addDays(ASOF_DATE, 1) ? 'Demain' : cap(DAYS[o.date.getUTCDay()]);
+  const n = o.iso === ASOF_DATE ? 'Aujourd\'hui' : o.iso === addDays(ASOF_DATE, 1) ? 'Demain' : o.iso === addDays(ASOF_DATE, -1) ? 'Hier' : cap(DAYS[o.date.getUTCDay()]);
   return n;
 }
 
@@ -952,19 +982,27 @@ function useSpot(s) {
   days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
 }
+/* Les 7 jours passés, à gauche de la semaine sur la page d'un spot. ahead : la place du premier jour à venir */
+let ahead = 0;
+function pastDays() {
+  const l = [];
+  for (let iso = addDays(ASOF_DATE, -PAST); iso < START; iso = addDays(iso, 1)) if (D.hourly[iso]) l.push(buildDay(iso));
+  return l;
+}
 const badge = () => `${D.stale ? `Hors ligne, ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour à'} ${+D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
 
 function drawDays() {
-  el('h-days').textContent = `Les ${days.length} prochains jours`;
   el('days').innerHTML = days.map((o, i) => {
-    const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots;
-    return `<button type="button" class="day${trend ? ' trend' : ''}" data-i="${i}" style="${color(o.c)}" aria-label="${longDate(o.date)} : ${LABEL[o.c]}, vagues ${fr(h)} m${trend ? ' (tendance)' : ''}"><span class="j">${o.iso === ASOF_DATE ? 'Auj.' : DAYS3[o.date.getUTCDay()]}</span><span class="n">${o.date.getUTCDate()}</span><span class="bar"><i style="height:${Math.round(3 + Math.min(h, 2.7) * 8.5)}px"></i></span><span class="h">${fr(h)}${NB}m</span></button>`;
+    const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots, rated = NOTES.some(n => n.spot === SPOT.id && n.iso === o.iso);
+    return `<button type="button" class="day${trend ? ' trend' : i < ahead ? ' past' : ''}" data-i="${i}" style="${color(o.c)}" aria-label="${longDate(o.date)} : ${LABEL[o.c]}, vagues ${fr(h)} m${trend ? ' (tendance)' : ''}${rated ? ', session notée' : ''}"><span class="j">${o.iso === ASOF_DATE ? 'Auj.' : DAYS3[o.date.getUTCDay()]}</span><span class="n">${o.date.getUTCDate()}</span><span class="bar"><i style="height:${Math.round(3 + Math.min(h, 2.7) * 8.5)}px"></i></span><span class="h">${fr(h)}${NB}m</span>${rated ? icon('check') : ''}</button>`;
   }).join('');
 }
 
-function centerDay(i, smooth) {
+const pressDay = () => [...el('days').children].forEach((b, k) => b.setAttribute('aria-pressed', String(days[k].iso === sel)));
+/* Le jour choisi se cale à gauche. Le bord du jour précédent dépasse, pour montrer qu'on peut remonter le temps */
+function alignDay(i, smooth) {
   const c = el('days'), b = c.children[i];
-  c.scrollTo({ left: b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: smooth && !REDUCED ? 'smooth' : 'auto' });
+  c.scrollTo({ left: b.offsetLeft - c.offsetLeft - 44, behavior: smooth && !REDUCED ? 'smooth' : 'auto' });
 }
 
 function pick(i, smooth = true) {
@@ -972,12 +1010,13 @@ function pick(i, smooth = true) {
   const prev = days.findIndex(d => d.iso === sel), o = days[i];
   sel = o.iso; hour = o.best ? o.best.h : null;
   document.body.style.setProperty('--dir', i < prev ? -1 : 1);
-  [...el('days').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  pressDay();
+  el('h-days').textContent = i < ahead ? 'Les jours passés' : `Les ${days.length - ahead} prochains jours`;
   el('prev').disabled = i === 0; el('next').disabled = i === days.length - 1;
   showPhoto(o.c);
   const when = `${dayName(o)}${surfable(o) ? `, ${o.best.h}h${NB}–${NB}${slotEnd(o)}h` : o.slots ? '' : ' (tendance)'}`;
-  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
-  drawZones(o); drawHours(o); centerDay(i, smooth);
+  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(i < ahead ? pastText(o) : reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
+  drawZones(o); drawHours(o); alignDay(i, smooth); drawDid();
 }
 
 /* La marée du jour, de 6h à 22h : la courbe est la hauteur d'eau heure par heure, le point est le créneau conseillé */
@@ -1143,10 +1182,12 @@ function openSpot(id) {
   }
   useSpot(s);
   el('badge').textContent = badge();
+  const old = pastDays();
+  ahead = old.length; days = [...old, ...days];
   drawDays();
   /* Le spot s'ouvre sur le premier jour : aujourd'hui, ou demain quand le dernier créneau d'aujourd'hui est passé.
-     Il doit être visible pour centrer la carte du jour. */
-  pick(0, false); hintOnce();
+     Il doit être visible pour caler la carte du jour. */
+  pick(ahead, false); hintOnce();
 }
 
 /* Navigation : l'adresse dit quel écran afficher (#home, #spot/pornichet, #sessions, #profil, #reglages, #sources, #search, #place, #face, #moi/niveau).
@@ -1177,6 +1218,7 @@ function show() {
   scrollTo(0, next === 'home' ? homeY : 0);
   if (next === 'home') drawTip();
   if (onShow[next]) onShow[next](p);
+  drawDid();
 }
 function goTo(hash, from) { grow(from, 'fwd', () => { pushed = true; location.hash = hash; }); }
 /* Revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
@@ -1462,6 +1504,127 @@ function bindAdd() {
   el('ok').onclick = () => confirmSpot(draft, ang, 'ok', 'fm');
 }
 
+/* Les sessions notées : le spot, l'heure, si c'était bien, et si les vagues étaient à la taille du surfeur. Elles restent dans le téléphone, comme le profil.
+   like : 0 décevante, 1 ça allait, 2 gros kiff. size : 0 trop petites, 1 à sa taille, 2 trop costaudes. Deux questions, car on peut aimer une session trop costaude.
+   v : le verdict de l'appli pour cette heure. sea et level : la mer et le palier du moment, pour recaler un jour le barème sans dépendre des règles d'aujourd'hui. */
+const NOTES_KEY = 'surf-sessions';
+const LIKE = ['Décevante', 'Ça allait', 'Gros kiff'], SIZE = ['Trop petites', 'À ma taille', 'Trop costaudes'], SIZE_YOU = ['vagues trop petites', 'vagues à ta taille', 'vagues trop costaudes'];
+const okNote = n => n && [n.spot, n.name, n.img].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d$/.test(n.iso) && Number.isInteger(n.h) && [n.like, n.size].every(x => [0, 1, 2].includes(x)) && n.v && Object.hasOwn(LABEL, n.v.c);
+function readNotes() { try { const l = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); return Array.isArray(l) ? l.filter(okNote) : []; } catch (_) { return []; } }
+let NOTES = readNotes();
+function saveNotes(l) { NOTES = l; try { localStorage.setItem(NOTES_KEY, JSON.stringify(l)); return true; } catch (_) { return false; } }
+const sameHour = (a, b) => a.spot === b.spot && a.iso === b.iso && a.h === b.h;
+const newestFirst = l => [...l].sort((a, b) => b.iso.localeCompare(a.iso) || b.h - a.h);
+
+/* « hier », « lundi 28 », « le 12 décembre » : compté depuis aujourd'hui, même si les prévisions affichées sont plus anciennes */
+function whenWord(iso) {
+  const now = parisNow().slice(0, 10), d = new Date(iso + 'T12:00:00Z');
+  if (iso === now) return 'aujourd\'hui';
+  if (iso === addDays(now, -1)) return 'hier';
+  if (iso > addDays(now, -7)) return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}`;
+  return `le ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${iso.slice(0, 4) === now.slice(0, 4) ? '' : ` ${iso.slice(0, 4)}`}`;
+}
+const noteTitle = n => `${n.name}, ${whenWord(n.iso)} à ${n.h}h`;
+const noteText = n => `${LIKE[n.like]}, ${SIZE_YOU[n.size]}`;
+
+/* ---------- Le bouton flottant ---------- */
+/* Sur un spot, il suit le jour choisi et disparaît sur un jour à venir. Sur Mes sessions, il demande d'abord où et quand */
+const canNote = o => !!(o && o.done && o.done.length);
+function drawDid() {
+  const b = el('did'), o = view === 'spot' && SPOT.id === param && SPOT.data && days.find(d => d.iso === sel);
+  b.hidden = view === 'sessions' ? !SPOTS.length : !canNote(o);
+  if (b.hidden) return;
+  b.lastElementChild.textContent = o ? `J'ai surfé ${whenWord(o.iso)}` : 'Noter une session';
+  b.onclick = o ? () => askHour(SPOT, o, 0) : askSpot;
+}
+
+/* ---------- Les étapes ---------- */
+/* Un toucher suffit et l'étape suivante arrive. La flèche revient en arrière, la croix ferme. i sur of : la barre de progression */
+function askStep({ i, of, at, title, list, now, back, grid }, then) {
+  const box = clearSheet();
+  box.classList.add('quiz', 'steps');
+  el('sheet-b').hidden = !back; el('sheet-b').onclick = back || null;
+  el('sheet-n').innerHTML = Array.from({ length: of }, (_, k) => `<i${k < i ? ' class="on"' : ''}></i>`).join('');
+  el('sheet-t').innerHTML = `<small>Étape ${i} sur ${of}${at ? `, ${esc(at)}` : ''}</small>${fx(esc(title))}`;
+  el('sheet-p').innerHTML = `<div class="pickone${grid ? ' grid' : ''}">${list.map((t, k) => `<button type="button" data-i="${k}" aria-pressed="${now === k}">${esc(t)}</button>`).join('')}</div>`;
+  let done = false;
+  el('sheet-p').firstElementChild.onclick = e => {
+    const b = e.target.closest('button'); if (!b || done) return;
+    done = true;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    setTimeout(() => { if (box.open && b.isConnected) then(+b.dataset.i); }, 180);   // le temps de voir son choix, sauf si la feuille a été fermée
+  };
+  if (!box.open) box.showModal();
+}
+function askSpot() {
+  if (SPOTS.length === 1) { askDay(SPOTS[0]); return; }
+  const list = [...SPOTS];
+  askStep({ i: 1, of: 5, title: 'Tu as surfé où ?', list: list.map(s => s.name) }, k => askDay(list[k]));
+}
+function askDay(s) {
+  if (!s.data) { sheet('Pas de données', [`La houle et le vent de ${s.name} n'ont pas pu être chargés. Réessaie avec du réseau.`]); return; }
+  useSpot(s);
+  const l = [...pastDays(), ...days].filter(canNote).reverse(), lead = SPOTS.length > 1 ? 2 : 1, now = parisNow().slice(0, 10);
+  if (!l.length) { sheet('Pas de données', ['Les jours passés ne sont pas encore chargés. Réessaie avec du réseau.']); return; }
+  askStep({ i: lead, of: 3 + lead, at: s.name, title: 'C\'était quel jour ?', grid: true, back: lead > 1 && askSpot,
+    list: l.map(o => o.iso === now ? 'Auj.' : o.iso === addDays(now, -1) ? 'Hier' : `${DAYS3[o.date.getUTCDay()]} ${o.date.getUTCDate()}`) }, k => askHour(s, l[k], lead));
+}
+/* lead : le nombre d'étapes déjà passées. n : la note en cours, quand on revient en arrière */
+function askHour(s, o, lead, n) {
+  askStep({ i: 1 + lead, of: 3 + lead, at: whenWord(o.iso), title: 'Tu as surfé à quelle heure ?', grid: true, back: lead && (() => askDay(s)),
+    list: o.done.map(x => `${x.h}h`), now: n ? o.done.findIndex(x => x.h === n.h) : -1 }, k => {
+    const x = o.done[k], h = x.h, hr = o.hr;
+    const note = { spot: s.id, name: s.name, img: s.img, iso: o.iso, h, v: { c: x.c, r: x.r }, sea: { sh: hr.sh[h], sp: hr.sp[h], sd: hr.sd[h], w: hr.w[h], wd: hr.wd[h], g: hr.g[h] }, level: LIM.n };
+    const old = NOTES.find(y => sameHour(y, note)) || n || {};   // heure déjà notée : on repart de son avis
+    askLike({ ...note, like: old.like, size: old.size }, 1 + lead, y => askHour(s, o, lead, y));
+  });
+}
+/* before : le nombre d'étapes déjà passées, 0 quand on corrige une note */
+function askLike(n, before, back) {
+  const at = `${whenWord(n.iso)} à ${n.h}h`;
+  askStep({ i: before + 1, of: before + 2, at, title: 'C\'était comment ?', list: [...LIKE].reverse(), now: 2 - n.like, back: back && (() => back(n)) }, k => askSize({ ...n, like: 2 - k }, before, back));
+}
+function askSize(n, before, back) {
+  askStep({ i: before + 2, of: before + 2, at: `${whenWord(n.iso)} à ${n.h}h`, title: 'Et les vagues, pour toi ?', list: SIZE, now: n.size, back: () => askLike(n, before, back) }, k => {
+    const note = { ...n, size: k }, saved = saveNotes([...NOTES.filter(x => !sameHour(x, note)), note]);
+    refreshNotes(); noted(note, saved);
+  });
+}
+function noted(n, saved) {
+  if (!saved) { sheet('Session non enregistrée', ['Ton téléphone refuse de l\'enregistrer, par exemple en navigation privée. Elle disparaîtra à la fermeture.']); return; }
+  const box = clearSheet();
+  box.classList.add('quiz');
+  el('sheet-t').textContent = 'C\'est noté';
+  el('sheet-p').innerHTML = `<p>${esc(noteTitle(n))}</p><p class="tight">${noteText(n)}</p><button class="cta" type="button">Voir mes sessions</button>`;
+  el('sheet-p').querySelector('.cta').onclick = () => { box.close(); if (view !== 'sessions') goTo('sessions'); };
+  if (!box.open) box.showModal();
+}
+
+/* ---------- Mes sessions ---------- */
+function drawNotes() {
+  const l = newestFirst(NOTES), k = l.filter(n => n.like === 2).length, s = x => x > 1 ? 's' : '';
+  el('ses-p').textContent = l.length ? `${l.length} session${s(l.length)} notée${s(l.length)}${k ? `, dont ${k} gros kiff${s(k)}` : ''}.` : 'Raconte ta dernière, tant qu\'elle est fraîche.';
+  el('ses-l').innerHTML = l.map(n => `<button class="row" type="button" data-n="${NOTES.indexOf(n)}"><img src="img/${esc(n.img)}.webp" alt=""><span><b>${esc(noteTitle(n))}</b><small>${LIKE[n.like]}</small></span>${CHEV}</button>`).join('');
+}
+function openNote(n) {
+  sheet(noteTitle(n), []);
+  el('sheet-p').innerHTML = `<div class="facts"><div>Toi<b>${noteText(n)}</b></div><div>L'appli<b style="${color(n.v.c)}"><i class="dot"></i>${LABEL[n.v.c]}</b></div></div><div class="two"><button class="cta soft" type="button">Supprimer</button><button class="cta" type="button">Changer mon avis</button></div>`;
+  const [del, edit] = el('sheet-p').querySelectorAll('.cta');
+  edit.onclick = () => askLike(n, 0);
+  del.onclick = () => sheet('Supprimer cette session ?', ['Ta note disparaît, elle ne se récupère pas.'], { label: 'Supprimer', run: () => { saveNotes(NOTES.filter(x => !sameHour(x, n))); refreshNotes(); } });
+}
+/* Redessine la liste, ou la coche du jour, sans bouger la bande des jours */
+function refreshNotes() {
+  if (view === 'sessions') { drawNotes(); return; }
+  if (view !== 'spot') return;
+  const x = el('days').scrollLeft;
+  drawDays(); pressDay(); el('days').scrollLeft = x;
+}
+function bindNotes() {
+  onShow.sessions = drawNotes;
+  el('ses-l').onclick = e => { const b = e.target.closest('[data-n]'); if (b) openNote(NOTES[+b.dataset.n]); };
+}
+
 /* Démarrage : l'écran d'ouverture reste devant tant que l'accueil n'est pas complet dessous. */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let loadedAt = 0;
@@ -1471,17 +1634,24 @@ async function loadAll() {
   loading = false; loadedAt = Date.now();
 }
 /* Redessine ce qui est visible après un chargement */
-function redraw() { drawHome(); if (view === 'spot') openSpot(param); }
+function redraw() { drawHome(); if (view === 'spot') openSpot(param); drawDid(); }
 
 let sheetOut = 0;   // la feuille est en train de sortir
-function sheet(title, texts, action) {
+/* Remet la feuille à neuf : sa position laissée par le doigt, ses étapes, son bouton. La croix reste, c'est elle qui ferme */
+function clearSheet() {
+  const box = el('sheet');
   clearTimeout(sheetOut); sheetOut = 0;
-  el('sheet').classList.remove('free'); el('sheet').removeAttribute('style');   // efface la position laissée par le doigt
+  box.className = 'sheet'; box.removeAttribute('style');
+  el('sheet-b').hidden = true; el('sheet-n').innerHTML = ''; el('sheet-do').hidden = true;
+  return box;
+}
+function sheet(title, texts, action) {
+  const box = clearSheet();
   el('sheet-t').textContent = title;
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;
-  if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { el('sheet').close(); action.run(); }; }
-  el('sheet').showModal();
+  if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { box.close(); action.run(); }; }
+  if (!box.open) box.showModal();
 }
 /* Glisser la feuille vers le bas la ferme : au-delà d'un tiers de sa hauteur, ou d'un geste vif. Sinon elle remonte. */
 function bindSheet() {
@@ -1535,7 +1705,7 @@ function bindPull(box, find, text) {
   const GO = 70, FULL = .86, MORE = 110;   // GO : distance qui déclenche, FULL : part de l'en-tête sous l'eau pendant le chargement
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
   cv.className = 'water'; cv.setAttribute('aria-hidden', 'true');
-  let top, copy, from = null, pull = 0, level = 0, speed = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
+  let top, from = null, pull = 0, level = 0, speed = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
   function frame(now) {
     const dt = last ? Math.min(34, now - last) / 1000 : 0; last = now; t += REDUCED ? 0 : dt;
     if (!held) pull *= REDUCED ? 0 : Math.exp(-dt * 9);
@@ -1544,28 +1714,22 @@ function bindPull(box, find, text) {
     if (REDUCED) level = goal;
     else if (held) { const was = level; level += (goal - level) * (1 - Math.exp(-dt * 28)); speed = dt ? (level - was) / dt : 0; }
     else { speed += ((goal - level) * (busy ? 60 : 34) - speed * (busy ? 8 : 11)) * dt; level = Math.max(0, level + speed * dt); }
-    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.remove(); if (copy) copy.remove(); on = false; pull = level = speed = last = 0; return; }
+    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.remove(); on = false; pull = level = speed = last = 0; return; }
     top.style.height = `${H + pull}px`;
-    const W = cv.clientWidth, y = WAVE.water(g, W, H + MORE, level, t, 16);
-    if (copy) {
-      const line = []; for (let x = 0; x <= W + 6; x += 6) line.push(`${x}px ${y(x) - MORE + pull}px`);
-      copy.style.clipPath = `polygon(${line.join()}, 100% 100%, 0 100%)`;
-    }
+    WAVE.water(g, cv.clientWidth, H + MORE, level, t, 16);
     requestAnimationFrame(frame);
   }
   /* Le canvas a tout de suite sa taille maximale, calé en bas de l'en-tête : il ne change pas de taille pendant le geste */
   function wake() {
     if (on) return;
     const dpr = Math.min(3, devicePixelRatio || 1);
-    top = find(); copy = null;
-    /* Sans photo, le texte est foncé, donc illisible sous l'eau. Une copie en blanc, découpée selon la vague, le remplace là où l'eau passe */
-    if (top.classList.contains('plain')) { copy = top.cloneNode(true); copy.classList.add('wet'); copy.setAttribute('aria-hidden', 'true'); }
-    on = true; H = top.offsetHeight; top.prepend(cv); if (copy) top.append(copy); cv.style.height = `${H + MORE}px`;
+    top = find();
+    on = true; H = top.offsetHeight; top.prepend(cv); cv.style.height = `${H + MORE}px`;
     cv.width = Math.round(top.clientWidth * dpr); cv.height = Math.round((H + MORE) * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     requestAnimationFrame(frame);
   }
   async function refresh() {
-    const said = top.querySelector(text), was = said.textContent, from = view, say = s => { said.textContent = s; if (copy) copy.querySelector(text).textContent = s; };
+    const said = top.querySelector(text), was = said.textContent, from = view, say = s => { said.textContent = s; };
     busy = true; say('Je regarde la mer…');
     await wait(1400);   // le temps de voir l'eau monter, même si la réponse arrive tout de suite
     await reload(); busy = false;
@@ -1602,9 +1766,9 @@ function bindPull(box, find, text) {
   SPOTS.forEach(s => { new Image().src = `img/${s.img}.webp`; });
   await Promise.race([OPENING.done, wait(3000)]);
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindProfil(); bindSheet();
+  drawBanners(); bind(); bindAdd(); bindProfil(); bindNotes(); bindSheet();
   bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
-  bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.plain'), 'p');
+  bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.mehead'), 'p');
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */

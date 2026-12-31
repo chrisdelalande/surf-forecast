@@ -165,10 +165,10 @@ const TIP_KEY = 'surf-tip';
 const canInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !onHomeScreen();
 const tipDue = () => { try { return canInstall() && !!localStorage.getItem('surf-hint') && !localStorage.getItem(TIP_KEY); } catch (_) { return false; } };
 const drawTip = () => { el('tip').hidden = !tipDue(); };
-/* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil et les spots :
+/* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil, les spots et les dernières sessions :
    le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
-  const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET) };
+  const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET), j: newestFirst(NOTES).slice(0, 10) };   // 10 sessions au plus : une adresse trop longue pourrait être refusée
   sheet('Garde l\'appli sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
   history.replaceState(history.state, '', `#ici/${btoa(encodeURIComponent(JSON.stringify(data)))}`);
   el('sheet').addEventListener('close', () => history.replaceState(history.state, '', before || '#home'), { once: true });

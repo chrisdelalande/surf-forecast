@@ -21,6 +21,7 @@ const onHomeScreen = () => !!(navigator.standalone || matchMedia('(display-mode:
     if (onHomeScreen() && !localStorage.getItem('surf-profil')) {
       const d = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
       localStorage.setItem('surf-profil', JSON.stringify(d.p)); localStorage.setItem(SPOTS_KEY, JSON.stringify(d.s));
+      if (Array.isArray(d.j)) localStorage.setItem('surf-sessions', JSON.stringify(d.j));
       if (d.n) localStorage.setItem('surf-sans-pornichet', '1');
     }
   } catch (_) {}

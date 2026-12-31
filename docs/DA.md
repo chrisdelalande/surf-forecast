@@ -94,11 +94,13 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Composants
 
-- **Slider des jours** : cartes de 88 × 120 px. La dernière carte visible est coupée au bord pour montrer que la bande glisse, et la bande bouge une fois à la première visite. Au clic, le jour se centre et prend la couleur du verdict. Pas de verdict écrit : la couleur et la barre suffisent (il reste dans le libellé pour les lecteurs d'écran). Les jours en tendance ont un contour au lieu d'un fond.
+- **Slider des jours** : cartes de 88 × 120 px. La dernière carte visible est coupée au bord pour montrer que la bande glisse, et la bande bouge une fois à la première visite. Au clic, le jour se cale à gauche et prend la couleur du verdict. Les 7 jours passés sont à gauche d'aujourd'hui, en gris, et leur bord dépasse. Une coche marque un jour où une session est notée. Pas de verdict écrit : la couleur et la barre suffisent (il reste dans le libellé pour les lecteurs d'écran). Les jours en tendance ont un contour au lieu d'un fond.
 - **Indicateurs** : grille de 2 colonnes, coins de 12 px, sans ombre ni bordure.
-- **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement.
-- **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap. Deux façons de la fermer : le bouton, ou la glisser vers le bas (un tiers de sa hauteur, ou un geste vif). Elle suit le doigt, et la petite barre grise en haut l'annonce sur les écrans tactiles. Vaut pour toutes les feuilles, confirmations comprises : glisser, c'est annuler.
-- **Boutons** : 52 px de haut, noir. Rouge pour retirer. Le second bouton d'une feuille est gris, mais « Fermer » reste noir quand il est seul. « Réessayer » : 44 px, blanc sur photo.
+- **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement. Ce bloc se consulte : pas d'action dedans (demande de Chris, 31/12/2026).
+- **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap. Deux façons de la fermer : la croix en haut à droite, ou la glisser vers le bas (un tiers de sa hauteur, ou un geste vif). Elle suit le doigt, et la petite barre grise en haut l'annonce sur les écrans tactiles. Vaut pour toutes les feuilles, confirmations comprises : glisser, c'est annuler.
+- **Boutons** : 52 px de haut, noir. Rouge pour retirer. Jamais de bouton « Fermer » en bas d'une feuille, la croix suffit (demande de Chris, 31/12/2026). Deux actions : côte à côte, celle qui supprime à gauche, en gris et texte rouge.
+- **Bouton flottant** : l'action principale d'un écran, au-dessus de la barre d'onglets, sous le pouce. Un seul par écran.
+- **Étapes** : une question par feuille, sur fond sable. Un toucher fait avancer. Barre de progression, « Étape 1 sur 3 », flèche retour qui garde la réponse, croix. « Réessayer » : 44 px, blanc sur photo.
 - **Champ** : `.field`, 52 px de haut, le même partout.
 - **Erreur** : deux formes. Sur la photo, une phrase et « Réessayer ». Sous un champ, icône d'alerte et texte foncé (`say(id, texte, true)` dans `add.js`). Une recherche sans résultat n'est pas une erreur : texte gris.
 - **Désactivé** : du gris, jamais de transparence.
@@ -112,7 +114,9 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot, lui, s'ouvre toujours sur aujourd'hui (demain quand le dernier créneau du jour est passé).
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
-- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.
+- **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS.
+- **Noter une session** : « J'ai surfé aujourd'hui » flotte sur la page du spot et suit le jour choisi ; absent sur un jour à venir. Trois étapes : l'heure, « C'était comment ? » (Gros kiff, Ça allait, Décevante), « Et les vagues, pour toi ? » (Trop petites, À ma taille, Trop costaudes). Deux avis séparés, car on peut aimer une session trop costaude. « C'est noté » tient en deux lignes, sans chiffres.
+- **Mes sessions** : photo, une ligne par session avec le lieu et l'heure en titre, puis l'avis seul. L'avis complet et le verdict de l'appli s'ouvrent au clic. Depuis cet écran, deux étapes de plus demandent le spot et le jour.
 - **Première ouverture** : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
 - **Prénom** : écrit directement sur la photo, à la suite de « Bienvenue à l'eau, », dans les mêmes lettres. Pas de champ blanc. Un curseur clignote tant que c'est vide, et toucher la photo suffit pour écrire. 56, 32 ou 24 px selon la longueur.
 - **À l'aise jusqu'où** : l'eau monte jusqu'à la ligne choisie avec une houle en surface (0,95 s), puis l'écran suivant arrive.
@@ -138,7 +142,6 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 - La mer (`#103f45`, celle de l'icône) remplit l'en-tête avec le doigt, jusqu'en haut de l'écran. Au lâcher, elle dépasse un peu son niveau et revient, roule pendant le chargement, puis se retire. Le texte reste lisible, au-dessus de l'eau. Pas d'icône ni de roue : l'ancienne petite icône a été refusée par Chris le 23/12/2026.
 - Le même geste sur l'accueil, la page d'un spot, Sessions et Profil. Mode appli uniquement. Le jour choisi reste choisi.
-- Sans photo (Sessions), le texte foncé passe en blanc exactement sous la vague : une copie blanche, découpée selon la surface.
 - Après une demi-heure sans ouvrir l'appli, les prévisions se mettent à jour sur place, sans écran d'ouverture.
 
 ## Mouvement

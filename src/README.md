@@ -11,6 +11,7 @@
 | `forecast.js` | Verdict, créneaux, soleil, puis rendu de l'accueil et de la page d'un spot |
 | `router.js` | Navigation entre les écrans |
 | `add.js` | Ajout d'un spot : recherche, « Autour de moi » (position demandée au toucher, jamais enregistrée), carte, direction du large |
+| `sessions.js` | Noter une session en étapes, et l'écran Mes sessions. Les notes restent dans le téléphone (`surf-sessions`), avec la mer et le verdict du moment |
 | `wave.js` | L'eau : la vague de l'écran d'ouverture et la mer qui monte quand on tire pour actualiser. Chargé avant le reste |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
@@ -22,7 +23,7 @@ Régénérer : `sh src/build.sh` (Python 3 requis).
 
 ## Services appelés depuis le navigateur, sans clé
 
-- **Open-Meteo** : prévisions (usage non commercial).
+- **Open-Meteo** : prévisions et 7 jours passés (usage non commercial).
 - **IGN, `data.geopf.fr`** : recherche de plages, communes, altitudes, plan et photos aériennes. France métropolitaine seulement.
 
 Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `build.py`, sinon le navigateur le bloque.

@@ -26,6 +26,7 @@ function show() {
   scrollTo(0, next === 'home' ? homeY : 0);
   if (next === 'home') drawTip();
   if (onShow[next]) onShow[next](p);
+  drawDid();
 }
 function goTo(hash, from) { grow(from, 'fwd', () => { pushed = true; location.hash = hash; }); }
 /* Revenir en arrière plutôt qu'empiler une visite de plus dans l'historique */
