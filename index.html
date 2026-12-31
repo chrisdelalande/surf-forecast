@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4b04f">
+<meta name="theme-color" content="#f6c445">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,18 +17,18 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.png?v=3" sizes="48x48" type="image/png">
-<link rel="icon" href="img/icon.svg?v=3" sizes="any" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
-<link rel="apple-touch-startup-image" href="img/ouverture-390x844.png?v=3" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="img/ouverture-393x852.png?v=3" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="icon" href="img/favicon.png?v=4" sizes="48x48" type="image/png">
+<link rel="icon" href="img/icon.svg?v=4" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
+<link rel="apple-touch-startup-image" href="img/ouverture-390x844.png?v=4" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/ouverture-393x852.png?v=4" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <title>Nalugo</title>
 <style>
 /* Direction artistique : voir docs/DA.md. Une colonne mobile, plusieurs écrans dans la même page (voir router.js). */
 :root {
   color-scheme: light;
   --ink: #111413; --muted: #5d6462; --bg: #fff; --zone: #f2f3f1; --line: #dfe2df;
-  --neutral: #c5cbc8; --deep: #22393d; --tide: #1f6a6c; --ocre: #f4b04f; --sand: #fbf0dc;
+  --neutral: #c5cbc8; --deep: #22393d; --tide: #1f6a6c; --ocre: #f6c445; --sand: #fbf0dc;
   --go: #1c7f49; --correct: #a85f00; --plat: #626c70; --costaud: #c0311f;
   /* Les seules tailles de texte, les seuls arrondis et les seuls espacements du site : voir docs/DA.md */
   --t-verdict: 56px; --t-title: 32px; --t-step: 24px; --t-section: 20px; --t-text: 16px; --t-detail: 14px; --t-mini: 12px;
@@ -304,7 +304,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
    Ce fichier est chargé seul, juste après l'écran d'ouverture (voir build.py) : la vague part sans attendre le reste. */
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WAVE = (() => {
-  const SKY = '#f4b04f', DEEP = '#0e4358', CREAM = '#fffaf0';
+  const SKY = '#f6c445', DEEP = '#0e4358', CREAM = '#fffaf0';
   /* Quatre poses : mer calme, houle ronde qui arrive, houle qui se cambre, vague de l'icône. Chaque ligne est un tronçon de courbe de Bézier :
      deux poignées puis le point d'arrivée. Quatre tronçons du dos jusqu'à la lèvre, trois de la lèvre au creux.
      Dans la deuxième, aucun angle : la lèvre n'apparaît que quand la houle se cambre */
