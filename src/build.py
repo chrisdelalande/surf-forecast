@@ -24,7 +24,7 @@ startup = '\n'.join(
     f'<link rel="apple-touch-startup-image" href="img/ouverture-{w}x{h}.png?v=4" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)">'
     for w, h, d in SCREENS)
 # Aperçu quand on partage le lien. L'image doit avoir une adresse complète : SITE est à changer avec l'adresse du site
-SITE = 'https://chrisdelalande.github.io/surf-forecast/'
+SITE = 'https://nalugo.fr/'
 page = f'''<!doctype html>
 <html lang="fr">
 <head>
