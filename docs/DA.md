@@ -109,7 +109,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 ## Écrans
 
 - **Accueil** : photo générique (290 px), « Hello » et le prénom du profil, puis une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
-- **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot s'ouvre sur ce jour-là.
+- **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot, lui, s'ouvre toujours sur aujourd'hui (demain quand le dernier créneau du jour est passé).
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS. Sessions est un emplacement vide pour l'instant.

@@ -19,8 +19,9 @@ function sheet(title, texts, action) {
 
 /* Recharge les prévisions sans recharger la page. Le jour choisi reste choisi */
 async function reload() {
-  const day = sel;
-  await loadAll(); redraw();
+  await loadAll();
+  const day = sel;   // lu après le chargement : un spot a pu être ouvert entre-temps
+  redraw();
   const i = view === 'spot' ? days.findIndex(d => d.iso === day) : -1;
   if (i >= 0 && day !== sel) pick(i, false);
 }
