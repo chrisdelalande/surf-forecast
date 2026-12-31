@@ -17,7 +17,7 @@ const fx = s => String(s).replace(/ ([:;?!])/g, '\u00A0$1').replace(/ (km\/h|m|s
 
 /* Houle longue : plus les vagues sont espacées, plus elles sont puissantes à hauteur égale. Règle validée par Chris le 23/12/2026. */
 const P_LONG = 14, P_MAX = 18;
-/* Vent de mer : au-delà de W_SEA km/h, un vent à plus de SEA_FROM degrés du vent de terre hache la surface et retire le Go. Règle PROPOSÉE le 31/12/2026, à recaler avec les sessions. */
+/* Vent de mer : au-delà de W_SEA km/h, un vent à plus de SEA_FROM degrés du vent de terre hache la surface et retire le Go. Règle validée par Chris le 31/12/2026, seuil à recaler avec les sessions. */
 const W_SEA = 15, SEA_FROM = 110;
 const seaWind = (deg, v) => deg != null && v > W_SEA && angdiff(deg, SPOT.offshore) > SEA_FROM;
 /* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « tempête » est une proposition de sécurité. */
