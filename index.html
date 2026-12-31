@@ -264,12 +264,12 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 .sheet > div { position: relative; padding: var(--s24) var(--s16) calc(var(--s24) + env(safe-area-inset-bottom, 0px)); }
 .sheet[open] { animation: up .36s var(--ease); } @keyframes up { from { transform: translateY(100%); } }
 /* La feuille suit le doigt (bindSheet, dans start.js). --away : 0 en place, 1 sortie. Le fond s'éclaircit avec elle */
-.sheet { overscroll-behavior: contain; } .sheet::backdrop { background: rgba(0, 0, 0, calc(.47 * (1 - var(--away, 0)))); }
+.sheet { overscroll-behavior: contain; outline: 0; } .sheet::backdrop { background: rgba(0, 0, 0, calc(.47 * (1 - var(--away, 0)))); }
 .sheet.free, .sheet.free::backdrop { transition: transform .24s ease-out, background .24s ease-out; }
 @media (pointer: coarse) { .sheet > div::before { content: ""; position: absolute; left: 50%; top: var(--s8); width: 36px; height: 4px; margin-left: -18px; border-radius: var(--r-bar); background: var(--neutral); } }
-.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; padding-right: 44px; text-wrap: balance; } .sheet .facts { margin-top: var(--s16); } .sheet .facts .dot { margin-right: var(--s4); }
+.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; padding: 0 44px; text-align: center; text-wrap: balance; } .sheet .facts { margin-top: var(--s16); } .sheet .facts .dot { margin-right: var(--s4); }
 /* La croix, en haut à droite de toutes les feuilles. Pendant les étapes, elle partage sa ligne avec la flèche et la progression */
-.shbar { position: absolute; right: var(--s16); top: var(--s16); display: flex; align-items: center; margin-right: -10px; } .shbar button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .shbar svg { width: 24px; height: 24px; }
+.shbar { position: absolute; right: var(--s16); top: 15px; display: flex; align-items: center; margin-right: -10px; } .shbar button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .shbar svg { width: 24px; height: 24px; }
 .steps .shbar { position: static; margin: -4px -10px var(--s8) 0; } #sheet-b { margin-left: -13px; }
 .segs { flex: 1; display: flex; gap: var(--s4); margin-right: var(--s12); } .segs:empty { display: none; } .segs i { flex: 1; height: 4px; border-radius: var(--r-bar); background: var(--ink); opacity: .2; } .segs .on { opacity: 1; }
 .quiz { background: var(--sand); } .quiz > div { padding-bottom: calc(var(--s32) + env(safe-area-inset-bottom, 0px)); } .steps h2 { padding: 0; } .steps h2 small { display: block; margin-bottom: var(--s4); font-size: var(--t-detail); font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); } .sheet .tight { margin-top: 0; }
@@ -478,7 +478,7 @@ const OPENING = WAVE.start(document.querySelector('#splash canvas'));
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg aria-hidden="true"><use href="#i-user"/></svg>Profil</a>
 </div></nav>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><div class="shbar"><button id="sheet-b" type="button" aria-label="Étape précédente" hidden><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="segs" id="sheet-n" aria-hidden="true"></span><button id="sheet-x" type="button" aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button></div></dialog>
+<dialog class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-t"><div><div class="shbar"><button id="sheet-b" type="button" aria-label="Étape précédente" hidden><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="segs" id="sheet-n" aria-hidden="true"></span><button id="sheet-x" type="button" aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button></div></dialog>
 <script>
 /* Les spots. Pornichet est réglé à la main ; les autres viennent de l'écran d'ajout et restent dans le téléphone.
    swellIdeal : d'où vient la houle qui rentre bien. offshore : d'où vient le vent de terre. En degrés, 0 = nord.
@@ -1626,7 +1626,7 @@ function askStep({ i, of, at, title, list, now, back, grid }, then) {
     b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     setTimeout(() => { if (box.open && b.isConnected) then(+b.dataset.i); }, 180);   // le temps de voir son choix, sauf si la feuille a été fermée
   };
-  if (!box.open) box.showModal();
+  openBox();
 }
 function askSpot() {
   if (SPOTS.length === 1) { askDay(SPOTS[0]); return; }
@@ -1669,7 +1669,7 @@ function noted(n, saved) {
   el('sheet-t').textContent = 'C\'est noté';
   el('sheet-p').innerHTML = `<p>${esc(noteTitle(n))}</p><p class="tight">${noteText(n)}</p><button class="cta" type="button">Voir mes sessions</button>`;
   el('sheet-p').querySelector('.cta').onclick = () => { box.close(); if (view !== 'sessions') goTo('sessions'); };
-  if (!box.open) box.showModal();
+  openBox();
 }
 
 /* ---------- Mes sessions ---------- */
@@ -1723,7 +1723,14 @@ function sheet(title, texts, action) {
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;
   if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { box.close(); action.run(); }; }
+  openBox();
+}
+/* Ouvre la feuille. Le navigateur sélectionne d'office son premier bouton, la croix, et l'entoure de bleu : on sélectionne la feuille à la place.
+   Au clavier, le contour revient dès la touche Tab */
+function openBox() {
+  const box = el('sheet');
   if (!box.open) box.showModal();
+  box.focus({ preventScroll: true });
 }
 /* Glisser la feuille vers le bas la ferme : au-delà d'un tiers de sa hauteur, ou d'un geste vif. Sinon elle remonte. */
 function bindSheet() {

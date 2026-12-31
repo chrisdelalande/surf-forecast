@@ -24,7 +24,14 @@ function sheet(title, texts, action) {
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;
   if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { box.close(); action.run(); }; }
+  openBox();
+}
+/* Ouvre la feuille. Le navigateur sélectionne d'office son premier bouton, la croix, et l'entoure de bleu : on sélectionne la feuille à la place.
+   Au clavier, le contour revient dès la touche Tab */
+function openBox() {
+  const box = el('sheet');
   if (!box.open) box.showModal();
+  box.focus({ preventScroll: true });
 }
 /* Glisser la feuille vers le bas la ferme : au-delà d'un tiers de sa hauteur, ou d'un geste vif. Sinon elle remonte. */
 function bindSheet() {

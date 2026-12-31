@@ -50,7 +50,7 @@ function askStep({ i, of, at, title, list, now, back, grid }, then) {
     b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     setTimeout(() => { if (box.open && b.isConnected) then(+b.dataset.i); }, 180);   // le temps de voir son choix, sauf si la feuille a été fermée
   };
-  if (!box.open) box.showModal();
+  openBox();
 }
 function askSpot() {
   if (SPOTS.length === 1) { askDay(SPOTS[0]); return; }
@@ -93,7 +93,7 @@ function noted(n, saved) {
   el('sheet-t').textContent = 'C\'est noté';
   el('sheet-p').innerHTML = `<p>${esc(noteTitle(n))}</p><p class="tight">${noteText(n)}</p><button class="cta" type="button">Voir mes sessions</button>`;
   el('sheet-p').querySelector('.cta').onclick = () => { box.close(); if (view !== 'sessions') goTo('sessions'); };
-  if (!box.open) box.showModal();
+  openBox();
 }
 
 /* ---------- Mes sessions ---------- */
