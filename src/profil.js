@@ -71,7 +71,7 @@ const SCREENS = {
      Le prénom s'écrit sur la photo, à la suite du titre et dans les mêmes lettres */
   prenom: a => ({ look: PROFIL ? 'full hello' : 'full hello big', img: 'debut', t: PROFIL ? 'Ton prénom' : known() ? 'Du nouveau pour toi,' : `Bienvenue à${NB}l'eau,`, p: '',
     h: `<label class="me"><input id="me" maxlength="20" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(a.name || '')}"><i></i></label>
-      ${PROFIL ? '' : `<p>${known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.'}</p>`}${!PROFIL && onHomeScreen() ? '<button class="again" type="button" data-paste>J\'ai déjà mes données</button>' : ''}`, b: 'C\'est parti' }),
+      ${PROFIL ? '' : `<p>${known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Moi, c\'est Nalugo. Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.'}</p>`}${!PROFIL && onHomeScreen() ? '<button class="again" type="button" data-paste>J\'ai déjà mes données</button>' : ''}`, b: 'C\'est parti' }),
   niveau: a => ({ look: 'sand', t: `Sur l'eau, le${NB}plus${NB}souvent…`, p: '',
     h: `<div class="bands">${DOES.map(([t, s], i) => `<button class="photo" type="button" data-k="does" data-v="${i + 1}" aria-pressed="${a.does === i + 1}"><img src="img/niveau-${i + 1}.webp" alt=""><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>` }),
   taille: a => ({ look: 'full lines', img: 'taille', t: 'À l\'aise jusqu\'où ?', p: 'Touche la hauteur de ta vague.',
@@ -170,7 +170,7 @@ const drawTip = () => { el('tip').hidden = !tipDue(); };
    le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
   const before = location.hash, data = pack(10);   // 10 sessions au plus : une adresse trop longue pourrait être refusée
-  sheet('Garde l\'appli sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
+  sheet('Garde Nalugo sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
   history.replaceState(history.state, '', `#ici/${data}`);
   el('sheet').addEventListener('close', () => history.replaceState(history.state, '', before || '#home'), { once: true });
 }

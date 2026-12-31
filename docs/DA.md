@@ -38,13 +38,17 @@ Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution fac
 
 ## Icône
 
-Une vague sombre `#103f45` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Choisie par Chris le 22/12/2026. C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
+Une vague bleue `#0e4358` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Forme choisie par Chris le 22/12/2026, bleu le 31/12/2026 (l'ancien, vert très sombre, tirait vers le noir). C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
 
 | Fichier | Usage |
 |---|---|
 | `img/apple-touch-icon.png` | Écran d'accueil de l'iPhone, 180 px, carré plein (iOS arrondit les coins) |
 | `img/icon.svg` | Favicon, coins arrondis |
 | `img/favicon.png` | Favicon de secours, 48 px |
+
+Nom sous l'icône : « nalugo » (`apple-mobile-web-app-title` dans `src/build.py`). L'iPhone l'enregistre quand on ajoute le raccourci : un raccourci existant garde l'ancien nom.
+
+**Où va le nom** (choix de Chris, 31/12/2026) : écran d'ouverture, icône, titre de la page, première question, conseil d'installation, Sources, aperçu du lien partagé (`img/partage.png`, 1200 x 630). Pas sur l'accueil : « Hello » et le prénom suffisent. « nalugo » en minuscules pour le logo et l'icône, « Nalugo » dans une phrase.
 
 L'icône et l'écran d'ouverture sont la même vague : la dernière pose de `src/wave.js`. Si elle change, refaire les trois fichiers et augmenter `?v=` dans `src/build.py`.
 
@@ -132,6 +136,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - La vague de l'icône se dresse autour d'un soleil fixe, sur fond ocre, puis l'écran s'efface en fondu sur un accueil déjà complet.
 - **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
 - **Une vague qui se crée** : une houle ronde arrive de la gauche, se cambre, puis sa lèvre se jette vers l'avant. Une version où la vague finie sortait de l'eau a été refusée par Chris le 31/12/2026 : « comme une montagne qui monte d'un coup ».
+- **Le nom** : « nalugo », en minuscules, crème, dans la mer sous la vague. Il est là dès la première image et chaque lettre se soulève au passage de la houle. Comfortaa 700, choisie par Chris le 31/12/2026, en tracés dans `src/wave.js` : rien à télécharger. Ses premiers essais en Helvetica gras et en lettres tribales ont été écartés. Cette police ne sert qu'au nom, jamais aux textes.
 - Dessinée en code dans `src/wave.js` (canvas), chargé avant le reste. Elle bouge dès sa première image. Pendant 1,4 s, l'appli ne fait que télécharger : construire l'accueil la ferait saccader.
 - Ce qui précède la page (le lancement par iOS) n'est pas réglable. iOS affiche alors l'image d'ouverture enregistrée à l'ajout du raccourci. Les temps mesurés dans la page sont en bas de Profil, Sources.
 - L'appli est gardée dans le téléphone (`sw.js`) : elle s'ouvre sans attendre le réseau. Une nouvelle version du site s'installe quand l'appli passe à l'arrière-plan, jamais sous les yeux.
@@ -141,7 +146,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Tirer pour actualiser
 
-- La mer (`#103f45`, celle de l'icône) remplit l'en-tête avec le doigt, jusqu'en haut de l'écran. Au lâcher, elle dépasse un peu son niveau et revient, roule pendant le chargement, puis se retire. Le texte reste lisible, au-dessus de l'eau. Pas d'icône ni de roue : l'ancienne petite icône a été refusée par Chris le 23/12/2026.
+- La mer (`#0e4358`, celle de l'icône) remplit l'en-tête avec le doigt, jusqu'en haut de l'écran. Au lâcher, elle dépasse un peu son niveau et revient, roule pendant le chargement, puis se retire. Le texte reste lisible, au-dessus de l'eau. Pas d'icône ni de roue : l'ancienne petite icône a été refusée par Chris le 23/12/2026.
 - Le même geste sur l'accueil, la page d'un spot, Sessions et Profil. Mode appli uniquement. Le jour choisi reste choisi.
 - Après une demi-heure sans ouvrir l'appli, les prévisions se mettent à jour sur place, sans écran d'ouverture.
 

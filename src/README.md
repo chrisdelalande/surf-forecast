@@ -1,4 +1,4 @@
-# Sources de Surf Check
+# Sources de Nalugo
 
 `index.html` (à la racine du dépôt) est **généré** : ne le modifie pas à la main.
 
