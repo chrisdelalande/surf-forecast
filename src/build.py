@@ -1,10 +1,14 @@
 # Assemble la page : head.html (HTML + CSS) et les fichiers JS, dans l'ordre -> ../index.html
 from pathlib import Path
 
-ORDER = ['wave.js', 'spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'start.js']
+ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'start.js']
 src = Path(__file__).parent
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ORDER)
 head = (src / 'head.html').read_text(encoding='utf-8')
+# La vague d'ouverture passe avant tout le reste : elle démarre dès que l'écran s'affiche
+MARK = '<!-- wave.js -->\n'
+assert MARK in head
+head = head.replace(MARK, '<script>\n' + (src / 'wave.js').read_text(encoding='utf-8') + '</script>\n')
 
 # ?v=2 : à augmenter quand l'icône change, sinon les navigateurs gardent l'ancienne
 CSP = "; ".join([

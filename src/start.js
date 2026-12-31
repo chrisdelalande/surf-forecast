@@ -122,12 +122,21 @@ function bindPull(box, find, text) {
 }
 
 (async () => {
-  const splash = el('splash'), t0 = performance.now();
+  const splash = el('splash');
   /* La vague d'abord : le reste attend que son premier affichage soit parti */
   await Promise.race([new Promise(r => requestAnimationFrame(() => setTimeout(r))), wait(300)]);
   /* Mesure lisible sur le téléphone, en bas de Sources. Le temps que met l'iPhone à lancer l'appli, avant la page, n'y est pas */
   const nav = performance.getEntriesByType('navigation')[0];
   el('speed').textContent = `Dernière ouverture : page lue en ${Math.round(nav ? nav.responseEnd : 0)} ms, vague affichée à ${Math.round(performance.now())} ms.`;
+  /* Une nouvelle version du site est arrivée (message de sw.js) : elle s'installe dès que l'appli passe à l'arrière-plan,
+     jamais sous les yeux ni en pleine saisie. Au retour, on regarde s'il y a du nouveau */
+  let news = false;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nouvelle version') news = true; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch('./').catch(() => {}); else if (news && !TASK.includes(view)) location.reload(); });
+  /* Pendant que la vague se forme, on ne fait que télécharger. Construire l'accueil occupe le téléphone et la ferait saccader : ça attend qu'elle soit formée */
+  const load = loadAll();
+  SPOTS.forEach(s => { new Image().src = `img/${s.img}.webp`; });
+  await Promise.race([OPENING.done, wait(3000)]);
   history.scrollRestoration = 'manual';
   drawBanners(); bind(); bindAdd(); bindProfil(); bindSheet();
   bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
@@ -144,17 +153,12 @@ function bindPull(box, find, text) {
     const s = SPOTS.find(x => x.id === el('remove').dataset.spot);
     sheet(`Retirer ${s.name} ?`, ['Le spot disparaît de ton accueil. Tu pourras l\'ajouter à nouveau.'], { label: 'Retirer ce spot', run: () => { removeSpot(s.id); drawBanners(); drawHome(); homeY = 0; back(); } });
   };
-  /* Une nouvelle version du site est arrivée (message de sw.js) : elle s'installe dès que l'appli passe à l'arrière-plan,
-     jamais sous les yeux ni en pleine saisie. Au retour, on regarde s'il y a du nouveau */
-  let news = false;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nouvelle version') news = true; });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch('./').catch(() => {}); else if (news && !TASK.includes(view)) location.reload(); });
   addEventListener('hashchange', show); show();
-  const data = loadAll().then(redraw);
+  const data = load.then(redraw);
   const photos = Promise.all([...document.querySelectorAll('#home .photo img')].map(i => i.decode().catch(() => {})));
-  /* le temps que la vague se dresse au minimum, 6 s au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
-  await Promise.race([wait(6000), Promise.all([wait(REDUCED ? 500 : Math.max(0, 1500 - performance.now() + t0)), data, photos])]);
-  splash.classList.add('off');
+  /* 4,5 s de plus au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
+  await Promise.race([wait(4500), Promise.all([data, photos])]);
+  splash.classList.add('off'); setTimeout(OPENING.stop, 500);
   document.querySelector('meta[name="theme-color"]').content = '#22393d';
   /* Retour dans l'appli après une demi-heure : les prévisions se mettent à jour sur place, sans repasser par l'écran d'ouverture */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && Date.now() - loadedAt > 30 * 60000) reload(); });

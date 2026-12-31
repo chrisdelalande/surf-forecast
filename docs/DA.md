@@ -46,7 +46,7 @@ Une vague sombre `#103f45` et un soleil `#fffaf0` sur fond ocre `#f4b04f`. Chois
 | `img/icon.svg` | Favicon, coins arrondis |
 | `img/favicon.png` | Favicon de secours, 48 px |
 
-L'icône et l'écran d'ouverture sont la même vague : le tracé de `#splash svg` dans `src/head.html`. Si elle change, refaire les trois fichiers et augmenter `?v=` dans `src/build.py`.
+L'icône et l'écran d'ouverture sont la même vague : la dernière pose de `src/wave.js`. Si elle change, refaire les trois fichiers et augmenter `?v=` dans `src/build.py`.
 
 ## Typographie
 
@@ -126,7 +126,8 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 - La vague de l'icône se dresse autour d'un soleil fixe, sur fond ocre, puis l'écran s'efface en fondu sur un accueil déjà complet.
 - **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
-- En HTML et CSS dans `src/head.html` : la vague sort de l'eau, derrière la mer. Seul `transform` bouge, donc elle part dès le premier affichage, sans attendre le JavaScript, et reste fluide pendant qu'il travaille.
+- **Une vague qui se crée** : une houle ronde arrive de la gauche, se cambre, puis sa lèvre se jette vers l'avant. Une version où la vague finie sortait de l'eau a été refusée par Chris le 31/12/2026 : « comme une montagne qui monte d'un coup ».
+- Dessinée en code dans `src/wave.js` (canvas), chargé avant le reste. Elle bouge dès sa première image. Pendant 1,4 s, l'appli ne fait que télécharger : construire l'accueil la ferait saccader.
 - Ce qui précède la page (le lancement par iOS) n'est pas réglable. iOS affiche alors l'image d'ouverture enregistrée à l'ajout du raccourci. Les temps mesurés dans la page sont en bas de Profil, Sources.
 - L'appli est gardée dans le téléphone (`sw.js`) : elle s'ouvre sans attendre le réseau. Une nouvelle version du site s'installe quand l'appli passe à l'arrière-plan, jamais sous les yeux.
 - Durée : 1,5 s au minimum plus 0,4 s de fondu, 6 s au maximum. Au-delà, l'accueil s'affiche et se remplit ensuite. « Je regarde la mer… » apparaît après 3 s.
