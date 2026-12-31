@@ -73,7 +73,7 @@ Casse normale partout : pas de petits labels en majuscules espacées.
 | `--r-bar` | 4 px | Barres des graphiques, crédit de carte |
 | `--r-small` | 8 px | Tag, vignette, heure choisie |
 | `--r-card` | 12 px | Cartes, boutons, champs |
-| `--r-large` | 20 px | Bannières, « Ajouter un spot », feuille |
+| `--r-large` | 20 px | Bannières, feuille |
 
 Espacements : 4, 8, 12, 16, 24 et 32 px (`--s4` à `--s32`). Marge latérale : 16 px partout, photos comprises. Seules exceptions : les réglages au pixel d'un dessin ou d'un alignement optique (repère de carte, chevron de retour, verdict, barres).
 
@@ -99,7 +99,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement. Ce bloc se consulte : pas d'action dedans (demande de Chris, 31/12/2026).
 - **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap. Deux façons de la fermer : la croix en haut à droite, ou la glisser vers le bas (un tiers de sa hauteur, ou un geste vif). Elle suit le doigt, et la petite barre grise en haut l'annonce sur les écrans tactiles. Vaut pour toutes les feuilles, confirmations comprises : glisser, c'est annuler.
 - **Boutons** : 52 px de haut, noir. Rouge pour retirer. Jamais de bouton « Fermer » en bas d'une feuille, la croix suffit (demande de Chris, 31/12/2026). Deux actions : côte à côte, celle qui supprime à gauche, en gris et texte rouge.
-- **Bouton flottant** : l'action principale d'un écran, au-dessus de la barre d'onglets, sous le pouce. Un seul par écran.
+- **Bouton flottant** : l'action principale d'un écran, au-dessus de la barre d'onglets, sous le pouce. Un seul par écran, toujours le même : « Ajouter un spot » sur l'accueil, « J'ai surfé… » sur un spot, « Noter une session » sur Mes sessions.
 - **Étapes** : une question par feuille, sur fond sable. Un toucher fait avancer. Barre de progression, « Étape 1 sur 3 », flèche retour qui garde la réponse, croix. « Réessayer » : 44 px, blanc sur photo.
 - **Champ** : `.field`, 52 px de haut, le même partout.
 - **Erreur** : deux formes. Sur la photo, une phrase et « Réessayer ». Sous un champ, icône d'alerte et texte foncé (`say(id, texte, true)` dans `add.js`). Une recherche sans résultat n'est pas une erreur : texte gris.
@@ -110,7 +110,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Écrans
 
-- **Accueil** : photo générique (290 px), « Hello » et le prénom du profil, puis une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px), puis « Ajouter un spot ».
+- **Accueil** : photo générique (290 px), « Hello » et le prénom du profil, puis une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px). « Ajouter un spot » est le bouton flottant.
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot, lui, s'ouvre toujours sur aujourd'hui (demain quand le dernier créneau du jour est passé).
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.

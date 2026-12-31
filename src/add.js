@@ -226,7 +226,6 @@ async function confirmSpot(p, facing, btn, msg) {
 }
 
 function bindAdd() {
-  el('add').onclick = startAdding;
   el('q').oninput = () => { clearTimeout(timer); timer = setTimeout(search, 250); };
   el('q').onkeydown = e => { if (e.key === 'Enter') el('q').blur(); };
   el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };

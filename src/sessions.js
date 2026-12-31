@@ -22,14 +22,16 @@ const noteTitle = n => `${n.name}, ${whenWord(n.iso)} à ${n.h}h`;
 const noteText = n => `${LIKE[n.like]}, ${SIZE_YOU[n.size]}`;
 
 /* ---------- Le bouton flottant ---------- */
-/* Sur un spot, il suit le jour choisi et disparaît sur un jour à venir. Sur Mes sessions, il demande d'abord où et quand */
+/* L'action principale de l'écran. Accueil : ajouter un spot. Mes sessions : en noter une, en demandant d'abord où et quand.
+   Page d'un spot : il suit le jour choisi et disparaît sur un jour à venir */
 const canNote = o => !!(o && o.done && o.done.length);
 function drawDid() {
   const b = el('did'), o = view === 'spot' && SPOT.id === param && SPOT.data && days.find(d => d.iso === sel);
-  b.hidden = view === 'sessions' ? !SPOTS.length : !canNote(o);
-  if (b.hidden) return;
-  b.lastElementChild.textContent = o ? `J'ai surfé ${whenWord(o.iso)}` : 'Noter une session';
-  b.onclick = o ? () => askHour(SPOT, o, 0) : askSpot;
+  const [label, run] = view === 'home' ? ['Ajouter un spot', startAdding]
+    : view === 'sessions' && SPOTS.length ? ['Noter une session', askSpot]
+    : canNote(o) ? [`J'ai surfé ${whenWord(o.iso)}`, () => askHour(SPOT, o, 0)] : [];
+  b.hidden = !label;
+  if (label) { b.lastElementChild.textContent = label; b.onclick = run; }
 }
 
 /* ---------- Les étapes ---------- */

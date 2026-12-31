@@ -64,7 +64,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .list { display: grid; gap: var(--s12); padding: var(--s24) var(--s16) 0; }
 #banners { display: grid; gap: var(--s12); }
 .ban { display: block; width: 100%; height: 164px; border-radius: var(--r-large); transition: transform .16s; }
-.ban:active, .add:active { transform: scale(.97); }
+.ban:active { transform: scale(.97); }
 /* Les photos avancent très lentement, chacune à son rythme : la page respire sans attirer l'œil */
 .ban img { animation: breathe 13s ease-in-out infinite alternate; will-change: transform; } .ban:nth-child(even) img { animation-direction: alternate-reverse; animation-duration: 16s; }
 @keyframes breathe { from { transform: scale(1.01); } to { transform: scale(1.16) translate(-1.5%, 2%); } }
@@ -73,9 +73,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 ::view-transition-old(root) { animation-duration: .16s; } ::view-transition-new(root) { animation-duration: .34s; }
 .ban .nm { position: absolute; z-index: 1; left: var(--s16); right: var(--s16); top: var(--s12); font-size: var(--t-title); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
 .tag { position: absolute; z-index: 1; left: var(--s16); bottom: var(--s16); display: flex; align-items: center; gap: var(--s8); background: #fff; color: var(--ink); border-radius: var(--r-small); padding: var(--s8) var(--s12); font-size: var(--t-detail); line-height: 18px; }
-.add { display: flex; align-items: center; gap: var(--s12); width: 100%; height: 76px; border: 1.5px solid var(--ink); border-radius: var(--r-large); padding: 0 var(--s16); font-weight: 700; transition: transform .16s; }
-.add svg { width: 28px; height: 28px; flex: none; }
-.add small { display: block; font-weight: 400; font-size: var(--t-detail); color: var(--muted); }
 /* Toute la hauteur répond au geste, même quand l'écran est presque vide */
 #home, #sessions, #profil { min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
 
@@ -160,7 +157,7 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 #tip-do { min-height: 44px; margin-bottom: -12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } #tip-x { position: absolute; right: var(--s4); top: var(--s4); width: 44px; height: 44px; display: grid; place-items: center; } #tip-x svg { width: 20px; height: 20px; }
 
 /* Mes sessions, et le bouton flottant au-dessus de la barre d'onglets. Le vide en bas évite qu'il cache la dernière ligne */
-.seshead { height: 220px; } .seshead img { object-position: 50% 60%; } .seshead h1 { font-size: var(--t-title); letter-spacing: -.03em; } #ses-l { padding: var(--s8) var(--s16) 64px; } #ses-l .row { min-height: 76px; } #ses-l small { display: block; } #main { padding-bottom: 64px; }
+.seshead { height: 220px; } .seshead img { object-position: 50% 60%; } .seshead h1 { font-size: var(--t-title); letter-spacing: -.03em; } #ses-l { padding: var(--s8) var(--s16) 64px; } #ses-l .row { min-height: 76px; } #ses-l small { display: block; } #main, #home { padding-bottom: 64px; }
 #did { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(49px + var(--s12) + env(safe-area-inset-bottom, 0px)); height: 52px; padding: 0 var(--s24) 0 var(--s16); display: flex; align-items: center; gap: var(--s8); border-radius: var(--r-card); background: var(--ink); color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 16px #0005; } #did svg { width: 22px; height: 22px; } #did:active { transform: translateX(-50%) scale(.97); }
 
 /* Barre d'onglets et passage d'un écran à l'autre */
@@ -379,7 +376,6 @@ const OPENING = WAVE.start(document.querySelector('#splash canvas'));
   <section class="list" aria-labelledby="h-spots">
     <h2 id="h-spots">Mes spots</h2>
     <div id="banners"></div>
-    <button class="add" id="add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Ajouter un spot<small>Cherche une plage ou place-la sur la carte</small></span></button>
     <aside class="tip" id="tip" hidden><img src="img/apple-touch-icon.png" alt=""><div><b>Garde l'appli sous la main</b><p>Mets-la sur ton écran d'accueil. Tu l'ouvres en un geste, et tes spots restent en mémoire.</p><button id="tip-do" type="button">Voir comment</button></div><button id="tip-x" type="button" aria-label="Fermer ce conseil"><svg aria-hidden="true"><use href="#i-close"/></svg></button></aside>
   </section>
 </main>
@@ -1474,7 +1470,6 @@ async function confirmSpot(p, facing, btn, msg) {
 }
 
 function bindAdd() {
-  el('add').onclick = startAdding;
   el('q').oninput = () => { clearTimeout(timer); timer = setTimeout(search, 250); };
   el('q').onkeydown = e => { if (e.key === 'Enter') el('q').blur(); };
   el('clr').onclick = () => { el('q').value = ''; search(); el('q').focus(); };
@@ -1528,14 +1523,16 @@ const noteTitle = n => `${n.name}, ${whenWord(n.iso)} à ${n.h}h`;
 const noteText = n => `${LIKE[n.like]}, ${SIZE_YOU[n.size]}`;
 
 /* ---------- Le bouton flottant ---------- */
-/* Sur un spot, il suit le jour choisi et disparaît sur un jour à venir. Sur Mes sessions, il demande d'abord où et quand */
+/* L'action principale de l'écran. Accueil : ajouter un spot. Mes sessions : en noter une, en demandant d'abord où et quand.
+   Page d'un spot : il suit le jour choisi et disparaît sur un jour à venir */
 const canNote = o => !!(o && o.done && o.done.length);
 function drawDid() {
   const b = el('did'), o = view === 'spot' && SPOT.id === param && SPOT.data && days.find(d => d.iso === sel);
-  b.hidden = view === 'sessions' ? !SPOTS.length : !canNote(o);
-  if (b.hidden) return;
-  b.lastElementChild.textContent = o ? `J'ai surfé ${whenWord(o.iso)}` : 'Noter une session';
-  b.onclick = o ? () => askHour(SPOT, o, 0) : askSpot;
+  const [label, run] = view === 'home' ? ['Ajouter un spot', startAdding]
+    : view === 'sessions' && SPOTS.length ? ['Noter une session', askSpot]
+    : canNote(o) ? [`J'ai surfé ${whenWord(o.iso)}`, () => askHour(SPOT, o, 0)] : [];
+  b.hidden = !label;
+  if (label) { b.lastElementChild.textContent = label; b.onclick = run; }
 }
 
 /* ---------- Les étapes ---------- */
