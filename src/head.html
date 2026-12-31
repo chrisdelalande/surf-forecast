@@ -62,10 +62,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .add small { display: block; font-weight: 400; font-size: var(--t-detail); color: var(--muted); }
 /* Toute la hauteur répond au geste, même quand l'écran est presque vide */
 #home, #sessions, #profil { min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
-.plain { position: relative; overflow: hidden; padding: calc(56px + env(safe-area-inset-top, 0px)) var(--s16) var(--s24); }
-.plain.wet { position: absolute; z-index: 2; inset: 0; background: #103f45; } .plain.wet > * { color: #fff; }
-.plain h1 { font-size: var(--t-title); letter-spacing: -.03em; line-height: 1.1; }
-.plain p { color: var(--muted); margin-top: var(--s8); }
 
 /* Ajouter un spot : trois écrans pleine hauteur, sans barre d'onglets */
 .task .page { padding-bottom: 0; } .task .tabs { display: none; }
@@ -147,6 +143,10 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .tip { position: relative; display: flex; gap: var(--s12); padding: var(--s16); border-radius: var(--r-large); background: var(--sand); } .tip img { flex: none; width: 52px; height: 52px; border-radius: var(--r-card); } .tip b { display: block; padding-right: var(--s32); line-height: 1.3; } .tip p { margin-top: var(--s4); font-size: var(--t-detail); color: var(--muted); }
 #tip-do { min-height: 44px; margin-bottom: -12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } #tip-x { position: absolute; right: var(--s4); top: var(--s4); width: 44px; height: 44px; display: grid; place-items: center; } #tip-x svg { width: 20px; height: 20px; }
 
+/* Mes sessions, et le bouton flottant au-dessus de la barre d'onglets. Le vide en bas évite qu'il cache la dernière ligne */
+.seshead { height: 220px; } .seshead img { object-position: 50% 60%; } .seshead h1 { font-size: var(--t-title); letter-spacing: -.03em; } #ses-l { padding: var(--s8) var(--s16) 64px; } #ses-l .row { min-height: 76px; } #ses-l small { display: block; } #main { padding-bottom: 64px; }
+#did { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(49px + var(--s12) + env(safe-area-inset-bottom, 0px)); height: 52px; padding: 0 var(--s24) 0 var(--s16); display: flex; align-items: center; gap: var(--s8); border-radius: var(--r-card); background: var(--ink); color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 16px #0005; } #did svg { width: 22px; height: 22px; } #did:active { transform: translateX(-50%) scale(.97); }
+
 /* Barre d'onglets et passage d'un écran à l'autre */
 .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -.5px 0 #0003; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs div { display: flex; max-width: 480px; margin: 0 auto; }
@@ -181,11 +181,14 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 .arr button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
 .arr button:disabled { color: var(--neutral); }
 .arr svg { width: 22px; height: 22px; }
-.days { display: flex; gap: var(--s8); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: var(--s4) var(--s16); scrollbar-width: none; }
+.days { display: flex; gap: var(--s8); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 44px; padding: var(--s4) var(--s16); scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
-.day { flex: 0 0 88px; height: 120px; scroll-snap-align: center; border-radius: var(--r-card); background: var(--zone); padding: var(--s12) 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
+.day { position: relative; flex: 0 0 88px; height: 120px; scroll-snap-align: start; border-radius: var(--r-card); background: var(--zone); padding: var(--s12) 0; display: flex; flex-direction: column; align-items: center; transition: background .25s, color .25s, transform .16s; }
 .day:active, .zone:active { transform: scale(.97); }
 .day.trend { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+/* Jours passés : gris tant qu'on ne les choisit pas. La coche : une session notée ce jour-là */
+.day.past:not([aria-pressed="true"]) :is(.n, .h) { color: var(--muted); font-weight: 400; } .day.past:not([aria-pressed="true"]) .bar i { background: var(--neutral); }
+.day svg { position: absolute; top: var(--s8); right: var(--s8); width: 16px; height: 16px; stroke-width: 2.6; }
 .day .j { font-size: var(--t-detail); color: var(--muted); }
 .day .n { font-size: var(--t-section); font-weight: 700; line-height: 26px; letter-spacing: -.02em; }
 .day .bar { flex: 1; display: flex; align-items: flex-end; margin: var(--s4) 0 var(--s4); }
@@ -242,10 +245,18 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 .sheet { overscroll-behavior: contain; } .sheet::backdrop { background: rgba(0, 0, 0, calc(.47 * (1 - var(--away, 0)))); }
 .sheet.free, .sheet.free::backdrop { transition: transform .24s ease-out, background .24s ease-out; }
 @media (pointer: coarse) { .sheet > div::before { content: ""; position: absolute; left: 50%; top: var(--s8); width: 36px; height: 4px; margin-left: -18px; border-radius: var(--r-bar); background: var(--neutral); } }
-.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
+.sheet h2 { font-size: var(--t-step); letter-spacing: -.03em; line-height: 1.1; padding-right: 44px; text-wrap: balance; } .sheet .facts { margin-top: var(--s16); } .sheet .facts .dot { margin-right: var(--s4); }
+/* La croix, en haut à droite de toutes les feuilles. Pendant les étapes, elle partage sa ligne avec la flèche et la progression */
+.shbar { position: absolute; right: var(--s16); top: var(--s16); display: flex; align-items: center; margin-right: -10px; } .shbar button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .shbar svg { width: 24px; height: 24px; }
+.steps .shbar { position: static; margin: -4px -10px var(--s8) 0; } #sheet-b { margin-left: -13px; }
+.segs { flex: 1; display: flex; gap: var(--s4); margin-right: var(--s12); } .segs:empty { display: none; } .segs i { flex: 1; height: 4px; border-radius: var(--r-bar); background: var(--ink); opacity: .2; } .segs .on { opacity: 1; }
+.quiz { background: var(--sand); } .quiz > div { padding-bottom: calc(var(--s32) + env(safe-area-inset-bottom, 0px)); } .steps h2 { padding: 0; } .steps h2 small { display: block; margin-bottom: var(--s4); font-size: var(--t-detail); font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); } .sheet .tight { margin-top: 0; }
+.pickone { display: grid; grid-auto-rows: 1fr; gap: var(--s8); min-height: 220px; margin-top: var(--s16); } .pickone button { min-height: 68px; padding: var(--s12) var(--s16); border-radius: var(--r-card); background: #fff; font-size: var(--t-section); font-weight: 700; letter-spacing: -.02em; transition: transform .16s; }
+.pickone.grid { grid-template-columns: repeat(4, 1fr); } .pickone.grid button { min-height: 52px; padding: 0; text-align: center; font-size: var(--t-text); } .pickone button:active { transform: scale(.98); } .pickone [aria-pressed="true"] { background: var(--ink); color: #fff; } .sheet p { margin-top: var(--s12); } .sheet p:first-child { font-weight: 700; }
 .cta { display: block; width: 100%; height: 52px; margin-top: var(--s24); border-radius: var(--r-card); background: var(--ink); color: #fff; text-align: center; font-weight: 700; }
 .cta:disabled { background: var(--line); color: var(--muted); }
-.cta.stop { background: var(--costaud); } .cta.stop:not([hidden]) + .cta { margin-top: var(--s8); background: var(--zone); color: var(--ink); }
+.cta.stop { background: var(--costaud); } .cta.soft { background: var(--zone); color: var(--costaud); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); margin-top: var(--s24); } .two .cta { margin: 0; }
 .drop { display: block; min-height: 48px; margin-top: var(--s8); font-size: var(--t-text); font-weight: 700; color: var(--costaud); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
@@ -258,6 +269,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
@@ -324,7 +336,7 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <div class="answers" id="moi-h"></div>
   <div class="below"><button class="cta" id="moi-ok" type="submit"></button></div>
 </form>
-<main id="sessions" hidden><header class="plain"><h1>Sessions</h1><p>Tes sessions et ton ressenti arriveront ici.</p></header></main>
+<main id="sessions" hidden><header class="photo mehead seshead"><img src="img/niveau-2.webp" alt=""><div><h1>Mes sessions</h1><p id="ses-p"></p></div></header><div id="ses-l"></div></main>
 <main id="profil" hidden><div id="me-box"></div></main>
 <main class="sub" id="reglages" hidden><div class="bar1"><button type="button" data-back aria-label="Retour au profil"><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button></div><h1>Mon profil</h1><div id="set-box"></div></main>
 <!-- Licences : Open-Meteo demande un lien. CC BY 4.0 accepte son adresse écrite. L'IGN demande son nom et la date des données. Pexels ne demande rien. -->
@@ -336,9 +348,10 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
   <p class="note" id="speed"></p>
 </main>
 </div>
+<button id="did" type="button" hidden><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
 <nav class="tabs" aria-label="Navigation"><div>
   <a href="#home" data-t="home"><svg aria-hidden="true"><use href="#i-pin"/></svg>Spots</a>
   <a href="#sessions" data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2h2M4 11C7 5 13 3 18 6c-4 0-5 3-3 5"/></svg>Sessions</a>
   <a href="#profil" data-t="profil"><svg aria-hidden="true"><use href="#i-user"/></svg>Profil</a>
 </div></nav>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button><button class="cta" id="sheet-x" type="button">Fermer</button></div></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"><div><div class="shbar"><button id="sheet-b" type="button" aria-label="Étape précédente" hidden><svg class="flip" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="segs" id="sheet-n" aria-hidden="true"></span><button id="sheet-x" type="button" aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><h2 id="sheet-t"></h2><div id="sheet-p"></div><button class="cta stop" id="sheet-do" type="button" hidden></button></div></dialog>

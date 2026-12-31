@@ -59,6 +59,14 @@ function reasonText(c, r, wind) {
   return REASON[k] || '';
 }
 
+/* Un jour passé : le constat, sans conseil */
+const WAS = {
+  storm: 'Tempête : vent très fort.', flat: 'Presque pas de vagues.', big: 'Vagues trop grosses pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
+  long: 'Houle longue, plus puissante que sa taille.', large: 'Vagues costaudes pour ton niveau.', wind: 'Vent fort, surface hachée.', onshore: 'Vent de mer, surface hachée.',
+  period: 'Vagues trop rapprochées, mer désordonnée.', dir: 'Houle mal orientée pour la plage.', small: 'Vagues toutes petites.'
+};
+const pastText = o => o.c === 'go' ? 'Bonne taille pour ton niveau.' : WAS[PRIORITY.find(x => o.r.includes(x))] || '';
+
 /* Heure de Paris : +2 h entre le dernier dimanche de mars et celui d'octobre, sinon +1 h */
 function parisOffset(date) {
   const y = date.getUTCFullYear();
@@ -87,9 +95,8 @@ function buildDay(iso) {
   if (hr) {
     const min = Math.min(...hr.t), max = Math.max(...hr.t);
     const first = Math.max(7, Math.ceil(o.sun.rise - 0.25));
-    const slots = [];
+    let slots = [];
     for (let h = first; h <= 19 && h + 1 <= o.sun.set; h++) {
-      if (iso === ASOF_DATE && h < ASOF_H) continue;
       const cl = classify(hr.sh[h], hr.sp[h], hr.sd[h], hr.w[h], hr.g[h], hr.wd[h]);
       const lvl = (hr.t[h] - min) / (max - min);
       const slope = h < 23 ? hr.t[h + 1] - hr.t[h] : 0;
@@ -97,7 +104,12 @@ function buildDay(iso) {
       const score = RANK[cl.c] * 100 - Math.abs(hr.sh[h] - LIM.ideal) * 10 - hr.w[h] * 0.15 + bonus;
       slots.push({ h, c: cl.c, r: cl.r, score, lvl, slope });
     }
+    /* done : les heures déjà passées, pour noter une session. La page n'affiche que la suite, sauf si toute la journée est passée */
+    o.done = slots.filter(s => iso < ASOF_DATE || (iso === ASOF_DATE && s.h < ASOF_H));
+    o.past = slots.length > 0 && o.done.length === slots.length;
+    if (!o.past) slots = slots.filter(s => !o.done.includes(s));
     if (slots.length) {
+      o.over = iso === ASOF_DATE && o.past;
       o.slots = slots; o.hr = hr;
       o.best = slots.reduce((a, b) => b.score > a.score ? b : a);
       o.c = o.best.c; o.r = o.best.r;
@@ -151,7 +163,7 @@ function waveLevel(h, p, dir) {
 function windLevel(w, g, wd) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 || seaWind(wd, w) ? 'correct' : 'go'; }
 
 function dayName(o) {
-  const n = o.iso === ASOF_DATE ? 'Aujourd\'hui' : o.iso === addDays(ASOF_DATE, 1) ? 'Demain' : cap(DAYS[o.date.getUTCDay()]);
+  const n = o.iso === ASOF_DATE ? 'Aujourd\'hui' : o.iso === addDays(ASOF_DATE, 1) ? 'Demain' : o.iso === addDays(ASOF_DATE, -1) ? 'Hier' : cap(DAYS[o.date.getUTCDay()]);
   return n;
 }
 
@@ -173,19 +185,27 @@ function useSpot(s) {
   days = [];
   for (let k = 0; k < 7; k++) { const iso = addDays(START, k); if (D.daily[iso]) days.push(buildDay(iso)); }
 }
+/* Les 7 jours passés, à gauche de la semaine sur la page d'un spot. ahead : la place du premier jour à venir */
+let ahead = 0;
+function pastDays() {
+  const l = [];
+  for (let iso = addDays(ASOF_DATE, -PAST); iso < START; iso = addDays(iso, 1)) if (D.hourly[iso]) l.push(buildDay(iso));
+  return l;
+}
 const badge = () => `${D.stale ? `Hors ligne, ${+D.asof.slice(8, 10)} ${SHORT_MONTHS[+D.asof.slice(5, 7) - 1]}` : 'À jour à'} ${+D.asof.slice(11, 13)}h${D.asof.slice(14, 16)}`;
 
 function drawDays() {
-  el('h-days').textContent = `Les ${days.length} prochains jours`;
   el('days').innerHTML = days.map((o, i) => {
-    const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots;
-    return `<button type="button" class="day${trend ? ' trend' : ''}" data-i="${i}" style="${color(o.c)}" aria-label="${longDate(o.date)} : ${LABEL[o.c]}, vagues ${fr(h)} m${trend ? ' (tendance)' : ''}"><span class="j">${o.iso === ASOF_DATE ? 'Auj.' : DAYS3[o.date.getUTCDay()]}</span><span class="n">${o.date.getUTCDate()}</span><span class="bar"><i style="height:${Math.round(3 + Math.min(h, 2.7) * 8.5)}px"></i></span><span class="h">${fr(h)}${NB}m</span></button>`;
+    const h = o.best ? o.hr.sh[o.best.h] : o.dl.sh, trend = !o.slots, rated = NOTES.some(n => n.spot === SPOT.id && n.iso === o.iso);
+    return `<button type="button" class="day${trend ? ' trend' : i < ahead ? ' past' : ''}" data-i="${i}" style="${color(o.c)}" aria-label="${longDate(o.date)} : ${LABEL[o.c]}, vagues ${fr(h)} m${trend ? ' (tendance)' : ''}${rated ? ', session notée' : ''}"><span class="j">${o.iso === ASOF_DATE ? 'Auj.' : DAYS3[o.date.getUTCDay()]}</span><span class="n">${o.date.getUTCDate()}</span><span class="bar"><i style="height:${Math.round(3 + Math.min(h, 2.7) * 8.5)}px"></i></span><span class="h">${fr(h)}${NB}m</span>${rated ? icon('check') : ''}</button>`;
   }).join('');
 }
 
-function centerDay(i, smooth) {
+const pressDay = () => [...el('days').children].forEach((b, k) => b.setAttribute('aria-pressed', String(days[k].iso === sel)));
+/* Le jour choisi se cale à gauche. Le bord du jour précédent dépasse, pour montrer qu'on peut remonter le temps */
+function alignDay(i, smooth) {
   const c = el('days'), b = c.children[i];
-  c.scrollTo({ left: b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: smooth && !REDUCED ? 'smooth' : 'auto' });
+  c.scrollTo({ left: b.offsetLeft - c.offsetLeft - 44, behavior: smooth && !REDUCED ? 'smooth' : 'auto' });
 }
 
 function pick(i, smooth = true) {
@@ -193,12 +213,13 @@ function pick(i, smooth = true) {
   const prev = days.findIndex(d => d.iso === sel), o = days[i];
   sel = o.iso; hour = o.best ? o.best.h : null;
   document.body.style.setProperty('--dir', i < prev ? -1 : 1);
-  [...el('days').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  pressDay();
+  el('h-days').textContent = i < ahead ? 'Les jours passés' : `Les ${days.length - ahead} prochains jours`;
   el('prev').disabled = i === 0; el('next').disabled = i === days.length - 1;
   showPhoto(o.c);
   const when = `${dayName(o)}${surfable(o) ? `, ${o.best.h}h${NB}–${NB}${slotEnd(o)}h` : o.slots ? '' : ' (tendance)'}`;
-  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
-  drawZones(o); drawHours(o); centerDay(i, smooth);
+  el('sum').innerHTML = `<p class="when in">${when}</p><h1 class="verdict in" style="--i:1">${LABEL[o.c]}</h1><p class="why in" style="--i:2">${fx(i < ahead ? pastText(o) : reasonText(o.c, o.r, o.best ? o.hr.w[o.best.h] : o.dl.wm))}</p>`;
+  drawZones(o); drawHours(o); alignDay(i, smooth); drawDid();
 }
 
 /* La marée du jour, de 6h à 22h : la courbe est la hauteur d'eau heure par heure, le point est le créneau conseillé */
@@ -364,8 +385,10 @@ function openSpot(id) {
   }
   useSpot(s);
   el('badge').textContent = badge();
+  const old = pastDays();
+  ahead = old.length; days = [...old, ...days];
   drawDays();
   /* Le spot s'ouvre sur le premier jour : aujourd'hui, ou demain quand le dernier créneau d'aujourd'hui est passé.
-     Il doit être visible pour centrer la carte du jour. */
-  pick(0, false); hintOnce();
+     Il doit être visible pour caler la carte du jour. */
+  pick(ahead, false); hintOnce();
 }

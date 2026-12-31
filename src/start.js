@@ -7,17 +7,24 @@ async function loadAll() {
   loading = false; loadedAt = Date.now();
 }
 /* Redessine ce qui est visible après un chargement */
-function redraw() { drawHome(); if (view === 'spot') openSpot(param); }
+function redraw() { drawHome(); if (view === 'spot') openSpot(param); drawDid(); }
 
 let sheetOut = 0;   // la feuille est en train de sortir
-function sheet(title, texts, action) {
+/* Remet la feuille à neuf : sa position laissée par le doigt, ses étapes, son bouton. La croix reste, c'est elle qui ferme */
+function clearSheet() {
+  const box = el('sheet');
   clearTimeout(sheetOut); sheetOut = 0;
-  el('sheet').classList.remove('free'); el('sheet').removeAttribute('style');   // efface la position laissée par le doigt
+  box.className = 'sheet'; box.removeAttribute('style');
+  el('sheet-b').hidden = true; el('sheet-n').innerHTML = ''; el('sheet-do').hidden = true;
+  return box;
+}
+function sheet(title, texts, action) {
+  const box = clearSheet();
   el('sheet-t').textContent = title;
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;
-  if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { el('sheet').close(); action.run(); }; }
-  el('sheet').showModal();
+  if (action) { el('sheet-do').textContent = action.label; el('sheet-do').onclick = () => { box.close(); action.run(); }; }
+  if (!box.open) box.showModal();
 }
 /* Glisser la feuille vers le bas la ferme : au-delà d'un tiers de sa hauteur, ou d'un geste vif. Sinon elle remonte. */
 function bindSheet() {
@@ -71,7 +78,7 @@ function bindPull(box, find, text) {
   const GO = 70, FULL = .86, MORE = 110;   // GO : distance qui déclenche, FULL : part de l'en-tête sous l'eau pendant le chargement
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
   cv.className = 'water'; cv.setAttribute('aria-hidden', 'true');
-  let top, copy, from = null, pull = 0, level = 0, speed = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
+  let top, from = null, pull = 0, level = 0, speed = 0, H = 0, busy = false, held = false, on = false, last = 0, t = 0;
   function frame(now) {
     const dt = last ? Math.min(34, now - last) / 1000 : 0; last = now; t += REDUCED ? 0 : dt;
     if (!held) pull *= REDUCED ? 0 : Math.exp(-dt * 9);
@@ -80,28 +87,22 @@ function bindPull(box, find, text) {
     if (REDUCED) level = goal;
     else if (held) { const was = level; level += (goal - level) * (1 - Math.exp(-dt * 28)); speed = dt ? (level - was) / dt : 0; }
     else { speed += ((goal - level) * (busy ? 60 : 34) - speed * (busy ? 8 : 11)) * dt; level = Math.max(0, level + speed * dt); }
-    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.remove(); if (copy) copy.remove(); on = false; pull = level = speed = last = 0; return; }
+    if (!held && !busy && pull < .5 && level < 1) { top.style.height = ''; cv.remove(); on = false; pull = level = speed = last = 0; return; }
     top.style.height = `${H + pull}px`;
-    const W = cv.clientWidth, y = WAVE.water(g, W, H + MORE, level, t, 16);
-    if (copy) {
-      const line = []; for (let x = 0; x <= W + 6; x += 6) line.push(`${x}px ${y(x) - MORE + pull}px`);
-      copy.style.clipPath = `polygon(${line.join()}, 100% 100%, 0 100%)`;
-    }
+    WAVE.water(g, cv.clientWidth, H + MORE, level, t, 16);
     requestAnimationFrame(frame);
   }
   /* Le canvas a tout de suite sa taille maximale, calé en bas de l'en-tête : il ne change pas de taille pendant le geste */
   function wake() {
     if (on) return;
     const dpr = Math.min(3, devicePixelRatio || 1);
-    top = find(); copy = null;
-    /* Sans photo, le texte est foncé, donc illisible sous l'eau. Une copie en blanc, découpée selon la vague, le remplace là où l'eau passe */
-    if (top.classList.contains('plain')) { copy = top.cloneNode(true); copy.classList.add('wet'); copy.setAttribute('aria-hidden', 'true'); }
-    on = true; H = top.offsetHeight; top.prepend(cv); if (copy) top.append(copy); cv.style.height = `${H + MORE}px`;
+    top = find();
+    on = true; H = top.offsetHeight; top.prepend(cv); cv.style.height = `${H + MORE}px`;
     cv.width = Math.round(top.clientWidth * dpr); cv.height = Math.round((H + MORE) * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     requestAnimationFrame(frame);
   }
   async function refresh() {
-    const said = top.querySelector(text), was = said.textContent, from = view, say = s => { said.textContent = s; if (copy) copy.querySelector(text).textContent = s; };
+    const said = top.querySelector(text), was = said.textContent, from = view, say = s => { said.textContent = s; };
     busy = true; say('Je regarde la mer…');
     await wait(1400);   // le temps de voir l'eau monter, même si la réponse arrive tout de suite
     await reload(); busy = false;
@@ -138,9 +139,9 @@ function bindPull(box, find, text) {
   SPOTS.forEach(s => { new Image().src = `img/${s.img}.webp`; });
   await Promise.race([OPENING.done, wait(3000)]);
   history.scrollRestoration = 'manual';
-  drawBanners(); bind(); bindAdd(); bindProfil(); bindSheet();
+  drawBanners(); bind(); bindAdd(); bindProfil(); bindNotes(); bindSheet();
   bindPull(el('home'), () => el('home').querySelector('.welcome'), '#sea'); bindPull(el('spot'), () => el('hero'), '#badge');
-  bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.plain'), 'p');
+  bindPull(el('profil'), () => el('profil').querySelector('.mehead'), 'p'); bindPull(el('sessions'), () => el('sessions').querySelector('.mehead'), 'p');
   onShow.spot = openSpot;
   el('banners').onclick = e => { const b = e.target.closest('.ban'); if (b) goTo(`spot/${encodeURIComponent(b.dataset.spot)}`, b); };
   /* sans ça, l'animation d'arrivée se rejouerait à chaque retour sur l'accueil */
