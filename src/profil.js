@@ -67,10 +67,11 @@ function swell(l) {
 
 /* look : full = photo plein écran, half = photo en tête, sand = fond sable. b : texte du bouton ; sans b, le choix fait avancer. */
 const SCREENS = {
-  /* Le prénom s'écrit sur la photo, à la suite du titre et dans les mêmes lettres */
+  /* « J'ai déjà mes données » ne s'affiche que dans le raccourci : c'est là qu'on arrive après un changement d'adresse. Un ami qui ouvre le lien ne le voit pas.
+     Le prénom s'écrit sur la photo, à la suite du titre et dans les mêmes lettres */
   prenom: a => ({ look: PROFIL ? 'full hello' : 'full hello big', img: 'debut', t: PROFIL ? 'Ton prénom' : known() ? 'Du nouveau pour toi,' : `Bienvenue à${NB}l'eau,`, p: '',
     h: `<label class="me"><input id="me" maxlength="20" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(a.name || '')}"><i></i></label>
-      ${PROFIL ? '' : `<p>${known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Moi, c\'est Nalugo. Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.'}</p>`}`, b: 'C\'est parti' }),
+      ${PROFIL ? '' : `<p>${known() ? 'Le verdict s\'adapte maintenant à ton niveau. Tes spots n\'ont pas bougé.' : 'Moi, c\'est Nalugo. Dis-moi comment tu surfes, je te dirai quand y aller. Ta plage, ta vague, ton moment.'}</p>`}${!PROFIL && onHomeScreen() ? '<button class="again" type="button" data-paste>J\'ai déjà mes données</button>' : ''}`, b: 'C\'est parti' }),
   niveau: a => ({ look: 'sand', t: `Sur l'eau, le${NB}plus${NB}souvent…`, p: '',
     h: `<div class="bands">${DOES.map(([t, s], i) => `<button class="photo" type="button" data-k="does" data-v="${i + 1}" aria-pressed="${a.does === i + 1}"><img src="img/niveau-${i + 1}.webp" alt=""><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>` }),
   taille: a => ({ look: 'full lines', img: 'taille', t: 'À l\'aise jusqu\'où ?', p: 'Touche la hauteur de ta vague.',
@@ -168,10 +169,46 @@ const drawTip = () => { el('tip').hidden = !tipDue(); };
 /* La mémoire de Safari et celle du raccourci sont séparées. Pendant que les étapes sont affichées, l'adresse transporte donc le profil, les spots et les dernières sessions :
    le raccourci s'ouvre sur cette adresse et les retrouve (unpack, dans spots.js). Ce qui suit le # n'est pas envoyé au site, mais part avec le lien si on le partage : unpack l'ignore alors. */
 function showInstall() {
-  const before = location.hash, data = { p: PROFIL, s: SPOTS.filter(x => x !== PORNICHET).map(({ data: _, ...x }) => x), n: !SPOTS.includes(PORNICHET), j: newestFirst(NOTES).slice(0, 10) };   // 10 sessions au plus : une adresse trop longue pourrait être refusée
+  const before = location.hash, data = pack(10);   // 10 sessions au plus : une adresse trop longue pourrait être refusée
   sheet('Garde Nalugo sous la main', ['Trois gestes dans Safari :', '1. Touche Partager, en bas de l\'écran ou derrière les trois points.', `2. Choisis «${NB}Sur l'écran d'accueil${NB}», puis «${NB}Ajouter${NB}».`, '3. Ouvre l\'appli depuis sa nouvelle icône.']);
-  history.replaceState(history.state, '', `#ici/${btoa(encodeURIComponent(JSON.stringify(data)))}`);
+  history.replaceState(history.state, '', `#ici/${data}`);
   el('sheet').addEventListener('close', () => history.replaceState(history.state, '', before || '#home'), { once: true });
+}
+
+/* ---------- Changer d'adresse ou de téléphone ---------- */
+/* La mémoire du téléphone est rangée par adresse de site : à une nouvelle adresse, l'appli repart de zéro. On copie donc tout ici, et on le colle là-bas.
+   Contrairement au lien d'installation, le presse-papiers n'a pas de limite de longueur : toutes les sessions suivent. */
+const CODE = 'SURF1.';   // reconnaît nos données, et permettra de changer de format un jour
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const inside = (spots, notes) => `${plural(spots, 'spot')}, ${plural(notes, 'session')} et ton profil`;
+const codeField = v => `<label class="field"><input id="code" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Tes données" placeholder="Appui long, puis Coller" value="${esc(v)}"></label>`;
+function copyAll() {
+  const code = CODE + pack(), what = inside(SPOTS.length, NOTES.length);
+  navigator.clipboard.writeText(code).then(
+    () => sheet('Tes données sont copiées', [`${what}.`, 'Colle-les tout de suite dans une note, pour ne pas les perdre.', `Là où tu veux les retrouver : onglet Profil, «${NB}Mon profil${NB}», puis «${NB}Reprendre mes données${NB}».`]),
+    () => { sheet('Copie tes données', [`${what}. Appuie longtemps sur le champ, puis «${NB}Tout sélectionner${NB}» et «${NB}Copier${NB}».`]); el('sheet-p').insertAdjacentHTML('beforeend', codeField(code)); el('code').readOnly = true; });
+}
+/* Lit ce qui a été collé. Renvoie null si ce ne sont pas nos données, ou s'il en manque un bout */
+function readCode(text) {
+  const t = text.replace(/\s/g, '');
+  if (!t.startsWith(CODE)) return null;
+  try { const d = unpacked(t.slice(CODE.length)); return okProfil(d.p) && Array.isArray(d.s) && Array.isArray(d.j) ? { p: d.p, s: d.s.filter(okSpot), j: d.j.filter(okNote), n: !!d.n } : null; } catch (_) { return null; }
+}
+function pasteAll() {
+  sheet('Reprendre mes données', [`Copie d'abord tes données là où elles sont : onglet Profil, «${NB}Mon profil${NB}», «${NB}Copier mes données${NB}».`, ...(PROFIL ? ['Elles remplaceront ce qui est dans ce téléphone à cette adresse.'] : [])]);
+  el('sheet-p').insertAdjacentHTML('beforeend', '<div id="by-hand" hidden></div><p class="msg" id="code-msg" aria-live="polite"></p><button class="cta" type="button">Coller mes données</button>');
+  const byHand = el('by-hand'), use = text => {
+    const d = readCode(text);
+    if (!d) { ask('Ce ne sont pas tes données, ou il en manque un bout. Copie-les à nouveau.'); return; }
+    try { take(d); } catch (_) { ask('Ton téléphone refuse de les enregistrer, par exemple en navigation privée.'); return; }
+    history.replaceState(null, '', '#home'); location.reload();
+  };
+  /* Le champ n'apparaît que si le collage direct échoue : pas de clavier par-dessus la feuille */
+  const ask = why => { if (byHand.hidden) { byHand.innerHTML = codeField(''); byHand.hidden = false; } say('code-msg', why, true); };
+  el('sheet-p').querySelector('.cta').onclick = () => {
+    if (!byHand.hidden && el('code').value) { use(el('code').value); return; }
+    Promise.resolve().then(() => navigator.clipboard.readText()).then(use, () => ask('Le téléphone n\'a pas donné accès à ce que tu as copié. Colle-le dans le champ.'));
+  };
 }
 
 /* ---------- Onglet Profil : qui je suis et mon barème. Le reste est rangé derrière deux entrées, #reglages et #sources. ---------- */
@@ -188,8 +225,10 @@ function drawProfil() {
 function drawReglages() {
   if (!PROFIL) return;
   const p = PROFIL, name = (list, v) => list.find(x => x[0] === v)[1];
+  const entry = (attr, t, s) => `<button class="row" type="button" ${attr}><span><b>${t}</b><small>${s}</small></span>${CHEV}</button>`;
   const row = (step, t, v) => `<button class="row" type="button" data-go="moi/${step}"><span><small>${t}</small><b>${esc(v)}</b></span>${CHEV}</button>`;
-  el('set-box').innerHTML = `${row('prenom', 'Prénom', p.name)}${row('niveau', 'Sur l\'eau', DOES[p.does - 1][0])}${row('taille', 'À l\'aise', p.size === 4 ? 'Au-dessus de la tête' : SIZES[p.size - 1][0])}${row('combinaison', 'Combinaison', name(MINE, p.suit))}${row('planche', 'Planche', name(BOARDS, p.board))}<p class="note">Tout reste dans ce téléphone. Personne d'autre ne le voit.</p>`;
+  el('set-box').innerHTML = `${row('prenom', 'Prénom', p.name)}${row('niveau', 'Sur l\'eau', DOES[p.does - 1][0])}${row('taille', 'À l\'aise', p.size === 4 ? 'Au-dessus de la tête' : SIZES[p.size - 1][0])}${row('combinaison', 'Combinaison', name(MINE, p.suit))}${row('planche', 'Planche', name(BOARDS, p.board))}<p class="note">Tout reste dans ce téléphone. Personne d'autre ne le voit.</p>
+    <h2 class="move">Changer d'adresse ou de téléphone</h2>${entry('data-copy', 'Copier mes données', 'Spots, sessions et profil')}${entry('data-paste', 'Reprendre mes données', 'Celles que tu as copiées ailleurs')}`;
 }
 
 function bindProfil() {
@@ -198,13 +237,13 @@ function bindProfil() {
   el('moi').onsubmit = e => { e.preventDefault(); if (el('moi-ok').disabled) return; if (document.activeElement) document.activeElement.blur(); nextStep(); };
   el('moi-h').addEventListener('input', e => { if (e.target.id === 'me') { answers.name = nice(e.target.value); el('moi-ok').disabled = !answers.name; if (!PROFIL) el('moi-ok').textContent = goLabel(); fitName(); } });
   el('moi-h').onclick = e => {
-    const c = e.target.closest('[data-k]'); if (c) choose(c);
+    const c = e.target.closest('[data-k]'); if (c) choose(c); else if (e.target.closest('[data-paste]')) pasteAll();
   };
   /* toucher la photo suffit pour écrire son prénom */
   el('moi').addEventListener('click', e => { if (param === 'prenom' && !e.target.closest('button')) el('me').focus(); });
   if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, overKeyboard));
   el('moi').addEventListener('focusout', () => { el('moi-ok').parentElement.style.transform = ''; });
-  el('me-box').onclick = el('set-box').onclick = e => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); else if (e.target.closest('[data-install]')) showInstall(); };
+  el('me-box').onclick = el('set-box').onclick = e => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); else if (e.target.closest('[data-install]')) showInstall(); else if (e.target.closest('[data-copy]')) copyAll(); else if (e.target.closest('[data-paste]')) pasteAll(); };
   el('tip-do').onclick = showInstall;
   el('tip-x').onclick = () => { try { localStorage.setItem(TIP_KEY, '1'); } catch (_) {} el('tip').hidden = true; };
 }
