@@ -123,6 +123,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Barème** : la hauteur se lit de bas en haut, en mètres. La vague de l'icône traverse les zones et en prend les couleurs. L'échelle suit le niveau de la personne.
 - **Conseil d'installation** : une carte sur l'accueil, seulement après avoir ouvert un spot. Jamais avant les questions (demande de Chris, 23/12/2026).
 - **Profil** : photo dans les tons de l'accueil, prénom en grand et une phrase sur sa façon de surfer, sans les chiffres du Go. Puis le barème et des entrées : « Mon profil » (`#reglages`, réponses modifiables une par une) et « Sources » (`#sources`). Rien sur l'accueil (demande de Chris).
+- **Changer d'adresse ou de téléphone** : deux entrées en bas de « Mon profil », copier et reprendre. À la première question, « J'ai déjà mes données » n'apparaît que dans le raccourci de l'écran d'accueil.
 - **Sources** : un seul lien, Open-Meteo.com, car leur licence le demande. Il reste aussi en bas de la page d'un spot, à côté des données. Les autres sont de simples mentions : l'adresse de la licence CC BY 4.0 est écrite en texte (accepté par la licence, article 3.a.1.C), l'IGN demande son nom et la date des données (« lus en direct »), Pexels ne demande rien. « © IGN » reste sur les cartes.
 - **Passage d'un écran à l'autre** : glissement de 380 ms. Entre une bannière et son spot, la photo grandit d'un écran à l'autre (460 ms, Safari 18 et plus, sinon glissement). Chaque écran a son adresse (`#spot`, `#sessions`…), donc le geste retour du téléphone fonctionne.
 

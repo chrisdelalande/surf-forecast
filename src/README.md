@@ -35,4 +35,5 @@ Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `bui
 - **Direction du large** : devinée avec 72 altitudes IGN à 300, 600 et 1 000 m de la plage. Elle se trompe près d'une pointe ou d'une île, d'où l'étape de confirmation.
 - **Verdict d'un spot ajouté** : mêmes seuils que Pornichet, avec un écart de houle accepté de 50° au lieu de 30° (`RANGE` dans `spots.js`). À recaler avec les sessions.
 - **Barème par palier** (`LEVELS` dans `profil.js`) : seul le palier 2 reprend le réglage d'origine de Chris. Les autres sont proposés, à recaler avec les sessions.
+- **Changer d'adresse** : la mémoire est rangée par adresse de site. « Copier mes données » et « Reprendre mes données » (`profil.js`) la transportent. `sw.js` garde l'ancienne appli ouvrable quand l'ancienne adresse redirige.
 - **Mémoire** : effacer les données de Safari ou changer de téléphone fait perdre le profil et les spots ajoutés. Sur iPhone, la mémoire de Safari et celle du raccourci sont séparées.

@@ -11,6 +11,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const kept = await c.match(key), before = page && kept && kept.clone();   // copie faite avant de répondre : une réponse ne se lit qu'une fois
     const get = fetch(page ? new Request('./', { cache: 'no-cache' }) : r).then(async n => {
+      /* Le site a changé d'adresse : on garde la copie d'ici telle quelle. Enregistrer la page redirigée bloquerait l'appli, car un navigateur refuse d'ouvrir une copie venue d'ailleurs */
+      if (n.redirected) return page ? Response.redirect(n.url) : n;
       if (!n.ok) return n;
       const changed = before && await before.text() !== await n.clone().text();
       await c.put(key, n.clone());
