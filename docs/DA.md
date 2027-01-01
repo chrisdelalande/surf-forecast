@@ -83,16 +83,40 @@ Espacements : 4, 8, 12, 16, 24 et 32 px (`--s4` à `--s32`). Marge latérale : 1
 
 ## Couleurs
 
-Fond blanc, zones gris clair `#f2f3f1`, texte `#111413`, texte secondaire `#5d6462`. **La couleur est réservée au verdict** :
+Trois familles, chacune avec un seul rôle. Choisies par Chris le 01/01/2027, après le logo (version « B, accorder et signer »).
 
-| Verdict | Couleur |
-|---|---|
-| Go | `#1c7f49` |
-| Correct | `#a85f00` |
-| Plat | `#626c70` |
-| Trop costaud | `#c0311f` |
+**1. Le verdict.** Ces couleurs ne servent à rien d'autre :
 
-Autres couleurs nommées : `--sand` `#fbf0dc` (questions du profil, conseils), `--deep` (fond sous les photos et les cartes), `--tide` (marée), `--ocre` (écran d'ouverture), `--neutral` (barres neutres, flèche désactivée), `--line` (traits, bouton désactivé).
+| Verdict | Nom | Couleur |
+|---|---|---|
+| Go | `--go` | `#1c7f49` |
+| Correct | `--correct` | `#a85f00` |
+| Plat | `--plat` | `#626c70` |
+| Trop costaud | `--costaud` | `#c0311f` |
+
+Seule exception : le rouge sert aussi aux actions qui suppriment.
+
+**2. Le logo.**
+
+| Nom | Couleur | Usage |
+|---|---|---|
+| `--blue` | `#0e4358` | « Ici, tu peux agir » ou « c'est choisi » : boutons, onglet actif, choix, heure choisie, progression, contour d'un champ actif. Aussi le fond sous une photo ou une carte pendant qu'elle charge, et la barre du navigateur |
+| `--sun` | `#f6c445` | Logo et écran d'ouverture seulement. Jamais dans les écrans : trop proche de Correct, et un texte blanc dessus est illisible |
+
+**3. Les fonds et les gris**, légèrement bleutés pour aller avec le logo.
+
+| Nom | Couleur | Usage |
+|---|---|---|
+| `--bg` | `#fff` | Fond |
+| `--ink` | `#111413` | Texte. Plus jamais un fond de bouton |
+| `--muted` | `#586469` | Texte secondaire |
+| `--zone` | `#f1f3f4` | Cartes, champs |
+| `--line` | `#dce1e4` | Traits, bouton désactivé |
+| `--neutral` | `#c1cace` | Barres neutres, flèche désactivée |
+| `--sand` | `#fdf2cd` | Fond des questions et des conseils |
+| `--tide` | `#1d6685` | Marée, et l'eau qui monte dans « À l'aise jusqu'où » |
+
+Dans le code, on écrit le nom, jamais la valeur. Le bleu et le jaune sont répétés dans `src/wave.js`, `src/build.py`, `src/start.js` et `img/icon.svg`, qui ne lisent pas le CSS : les changer ensemble. Le contour de navigation au clavier garde son bleu vif (`#1769d2`), car il doit se voir aussi sur une photo sombre.
 
 La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée et l'eau n'ont pas de pastille, car elles ne changent pas le verdict.
 
@@ -102,7 +126,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Indicateurs** : grille de 2 colonnes, coins de 12 px, sans ombre ni bordure.
 - **Heure par heure** : une barre par heure, le meilleur créneau en couleur. On glisse le doigt sur les barres, ou on clique, pour changer d'heure ; la ligne du dessus se met à jour. Toutes les heures tiennent dans la largeur, sinon le glissement entrerait en conflit avec un défilement. Ce bloc se consulte : pas d'action dedans (demande de Chris, 31/12/2026).
 - **Feuille de détail** : élément `<dialog>` natif, qui gère seul le clavier et la touche Échap. Titre centré, à la hauteur de la croix (demande de Chris, 31/12/2026). À l'ouverture, aucun bouton n'est entouré. Deux façons de la fermer : la croix en haut à droite, ou la glisser vers le bas (un tiers de sa hauteur, ou un geste vif). Elle suit le doigt, et la petite barre grise en haut l'annonce sur les écrans tactiles. Vaut pour toutes les feuilles, confirmations comprises : glisser, c'est annuler.
-- **Boutons** : 52 px de haut, noir. Rouge pour retirer. Jamais de bouton « Fermer » en bas d'une feuille, la croix suffit (demande de Chris, 31/12/2026). Deux actions : côte à côte, celle qui supprime à gauche, en gris et texte rouge.
+- **Boutons** : 52 px de haut, bleu du logo. Rouge pour retirer. Jamais de bouton « Fermer » en bas d'une feuille, la croix suffit (demande de Chris, 31/12/2026). Deux actions : côte à côte, celle qui supprime à gauche, en gris et texte rouge.
 - **Bouton flottant** : l'action principale d'un écran, au-dessus de la barre d'onglets, sous le pouce. Un seul par écran, toujours le même : « Ajouter un spot » sur l'accueil, « J'ai surfé… » sur un spot, « Noter une session » sur Mes sessions.
 - **Étapes** : une question par feuille, sur fond sable. Un toucher fait avancer. Barre de progression, « Étape 1 sur 3 », flèche retour qui garde la réponse, croix. « Réessayer » : 44 px, blanc sur photo.
 - **Champ** : `.field`, 52 px de haut, le même partout.
@@ -134,7 +158,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 
 ## Écran d'ouverture
 
-- La vague de l'icône se dresse autour d'un soleil fixe, sur fond ocre, puis l'écran s'efface en fondu sur un accueil déjà complet.
+- La vague de l'icône se dresse autour d'un soleil fixe, sur fond jaune, puis l'écran s'efface en fondu sur un accueil déjà complet.
 - **Sobre : une forme, un mouvement, trois couleurs.** Une version plus détaillée (écume, stries, mur d'eau) a été refusée par Chris le 22/12/2026 : trop complexe, trop « IA ».
 - **Une vague qui se crée** : une houle ronde arrive de la gauche, se cambre, puis sa lèvre se jette vers l'avant. Une version où la vague finie sortait de l'eau a été refusée par Chris le 31/12/2026 : « comme une montagne qui monte d'un coup ».
 - **Le nom** : « nalugo », en minuscules, crème, dans la mer sous la vague. Il est là dès la première image et chaque lettre se soulève au passage de la houle. Comfortaa 700, choisie par Chris le 31/12/2026, en tracés dans `src/wave.js` : rien à télécharger. Ses premiers essais en Helvetica gras et en lettres tribales ont été écartés. Cette police ne sert qu'au nom, jamais aux textes.
