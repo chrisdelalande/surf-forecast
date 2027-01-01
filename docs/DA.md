@@ -12,7 +12,7 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 
 ## Photos
 
-- De vraies photos de surf, libres de droits. Pas de dessin ni d'illustration.
+- De vraies photos de surf, libres de droits. Pas de dessin ni d'illustration, sauf l'icône et l'écran vide de Mes sessions.
 - La photo dépend du verdict : `img/go.webp`, `correct.webp`, `plat.webp`, `costaud.webp`.
 - Un dégradé sombre en haut et en bas garde le texte blanc lisible. Le sujet reste visible entre les deux.
 - Format WebP, environ 1000 px de large, moins de 200 Ko. Une photo se charge à son premier affichage.
@@ -38,7 +38,7 @@ Licence Pexels : https://www.pexels.com/license/ (usage gratuit, attribution fac
 
 ## Icône
 
-Une vague bleue `#0e4358` et un soleil `#fffaf0` sur fond jaune `#f6c445`. Forme choisie par Chris le 22/12/2026, bleu le 31/12/2026 (l'ancien, vert très sombre, tirait vers le noir), jaune le même jour (l'ancien ocre était plus orangé). C'est la seule exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
+Une vague bleue `#0e4358` et un soleil `#fffaf0` sur fond jaune `#f6c445`. Forme choisie par Chris le 22/12/2026, bleu le 31/12/2026 (l'ancien, vert très sombre, tirait vers le noir), jaune le même jour (l'ancien ocre était plus orangé). C'est une exception à la règle « pas de dessin » : une photo devient illisible à cette taille.
 
 | Fichier | Usage |
 |---|---|
@@ -121,6 +121,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS.
 - **Noter une session** : « J'ai surfé aujourd'hui » flotte sur la page du spot et suit le jour choisi ; absent sur un jour à venir. Trois étapes : l'heure, « C'était comment ? » (Gros kiff, Ça allait, Décevante), « Et les vagues, pour toi ? » (Trop petites, À ma taille, Trop costaudes). Deux avis séparés, car on peut aimer une session trop costaude. « C'est noté » tient en deux lignes, sans chiffres.
 - **Mes sessions** : photo, une ligne par session avec le lieu et l'heure en titre, puis l'avis seul. L'avis complet et le verdict de l'appli s'ouvrent au clic. Depuis cet écran, deux étapes de plus demandent le spot et le jour.
+- **Mes sessions, liste vide** : un surfeur gris rentre, planche sous le bras, la vague du barème derrière lui, puis « Alors, c'était comment ? » (choix de Chris, 01/01/2027). Trois gris, pas de couleur. La silhouette est détourée d'une vraie photo (`accueil.webp`), cheveux mi-longs ajoutés : pas de bonhomme dessiné à la main. Pas de phrase sur la photo tant que la liste est vide.
 - **Première ouverture** : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
 - **Prénom** : écrit directement sur la photo, à la suite de « Bienvenue à l'eau, », dans les mêmes lettres. Pas de champ blanc. Un curseur clignote tant que c'est vide, et toucher la photo suffit pour écrire. 56, 32 ou 24 px selon la longueur.
 - **À l'aise jusqu'où** : l'eau monte jusqu'à la ligne choisie avec une houle en surface (0,95 s), puis l'écran suivant arrive.
