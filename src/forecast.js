@@ -348,8 +348,17 @@ function seaPhrase() {
 }
 /* Les bannières s'affichent tout de suite, leur tag arrive avec les prévisions */
 let fresh = '';
+/* Aucun spot : une dune et ses oyats, au même trait que les planches de Mes sessions. .d = les détails, en plus fin */
+const NO_SPOT = `<div class="empty"><svg viewBox="0 58 300 134" aria-hidden="true"><path d="M194 136H284M200 136A23 23 0 0 1 246 136"/><path d="M18 121C36 105 58 101 82 110"/><path d="M16 150C48 147 72 128 96 110C110 99.5 124 90 139 87C149 108 172 141 216 150"/>
+  <path class="d" d="M137 90.5C126 103 142 112 129 126C120 135.5 104 139 95 150M146 109C150 119 158 129 170 138M138.5 123C143 132 152 140 164 145.5"/>
+  <path class="d" d="M109.6 99.5Q108.8 93.6 104.5 91M111.3 98.4Q110 88.3 110.5 84M113 97.3Q113 84.9 119 79.5M114.7 96.3Q116.4 85.9 125.8 81.4M116.4 95.3Q119.8 88.2 131.7 85.1M45.3 105.8Q44.5 101.4 42.5 99.5M46.6 105.5Q46.3 98.2 48.8 95M48 105.3Q49.1 98.4 55 95.5M61.4 172.8Q60.3 164.8 54.5 161.3M63.7 172.6Q62 158.9 62.6 153M66 172.3Q66 155.4 74 148.2M68.3 172.1Q70.6 158 83.3 152M70.6 171.9Q75.2 162.2 91.3 158.1M90.3 171Q89.5 166.6 87.5 164.7M91.7 171Q91.3 163.6 93.8 160.5M93 171Q94.1 164.1 100 161.2"/>
+  <path class="d" d="M190 76C193 72.5 196 73 197.5 76C199 73 202 72.5 205 75.5M196 161H204"/>
+  <path d="M212 161C226 161 231 146 243 142C253 139 261 144 262 152.5C256 148 248 150.5 248.5 156C249 160 254 161 264 161H284"/>
+  <path d="M38 178C74 169 112 171 146 176C182 181.5 222 184 264 177"/></svg>
+  <h2>Elle est où, ta plage ?</h2><p>Cherche son nom,<br>ou touche-la sur la carte.</p></div>`;
 function drawBanners() {
-  el('banners').innerHTML = SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
+  el('h-spots').hidden = !SPOTS.length;
+  el('banners').innerHTML = !SPOTS.length ? NO_SPOT : SPOTS.map(s => `<button class="photo ban${s.id === fresh ? ' new' : ''}" type="button" data-spot="${esc(s.id)}"><img src="img/${esc(s.img)}.webp" alt=""><span class="nm">${esc(s.name)}</span><span class="tag" hidden></span></button>`).join('');
   fresh = '';
 }
 function drawHome(done = true) {
