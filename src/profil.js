@@ -8,7 +8,7 @@ function saveProfil(p) { PROFIL = p; LIM = limits(p); try { localStorage.setItem
 
 /* Hauteurs de houle, en mètres, par palier. En dessous de flat : Plat. De lo à hi : Go. Au-dessus de max : Trop costaud. Entre les deux : Correct.
    ideal : la hauteur préférée pour choisir le créneau. Le palier 2 est le réglage d'origine de Chris. Les autres sont PROPOSÉS, à recaler avec les sessions.
-   Le vent fort, la tempête et la houle longue ne dépendent pas du niveau : ce sont des règles de sécurité, les mêmes pour tous. */
+   Le vent fort, le vent trop fort et la houle longue ne dépendent pas du niveau : ce sont des règles de sécurité, les mêmes pour tous. */
 const LEVELS = {
   1: { flat: .3, lo: .3, hi: .7, max: 1, ideal: .5 },
   2: { flat: .3, lo: .5, hi: 1, max: 1.5, ideal: .8 },
