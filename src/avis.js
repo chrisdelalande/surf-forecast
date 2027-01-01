@@ -57,7 +57,7 @@ async function sendAvis(a) {
 }
 function thanks() {
   sheet('', ['Ça aide à choisir la suite.']);
-  el('sheet').classList.add('quiz', 'sent');
+  el('sheet').classList.add('quiz', 'mid', 'sent');
   el('sheet-t').innerHTML = `${BOTTLE}Merci, c'est envoyé`;
 }
 /* Le clavier de l'iPhone passe par-dessus la feuille : elle remonte d'autant */

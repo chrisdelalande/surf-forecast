@@ -283,12 +283,12 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
 .cta { display: block; width: 100%; height: 52px; margin-top: var(--s24); border-radius: var(--r-card); background: var(--blue); color: #fff; text-align: center; font-weight: 700; }
 .cta:disabled { background: var(--line); color: var(--muted); }
 /* Donner son avis */
-.pickone.five { grid-template-columns: repeat(5, 1fr); min-height: 0; } .pickone.five button { min-height: 68px; font-size: var(--t-section); }
+.pickone.five { grid-template-columns: repeat(5, 1fr); }
 .ends { display: flex; justify-content: space-between; margin-top: var(--s8); font-size: var(--t-detail); color: var(--muted); }
 #avis { display: block; width: 100%; margin-top: var(--s16); padding: var(--s12); border: 0; outline: 0; border-radius: var(--r-card); background: #fff; color: var(--ink); font: inherit; resize: none; } #avis:focus { box-shadow: inset 0 0 0 2px var(--blue); } #avis::placeholder { color: var(--muted); opacity: 1; }
 .sheet .legal { margin-top: var(--s12); font-size: var(--t-detail); font-weight: 400; color: var(--muted); text-align: center; text-wrap: balance; } .sheet #avis-msg { margin-top: 0; font-weight: 400; } .sheet #avis-msg.err { margin-top: var(--s8); } #avis-msg + .cta { margin-top: var(--s12); }
 .sent h2 { padding: 0; } .sent svg:not(.shbar svg) { display: block; width: 100%; height: 190px; margin: var(--s32) 0 var(--s24); fill: none; stroke: var(--plat); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .sent h2 svg * { vector-effect: non-scaling-stroke; } .sent h2 .d { stroke-width: 1.1; } .sent h2 [fill] { stroke: none; }
-.sheet.sent p { margin-top: var(--s8); font-weight: 400; text-align: center; color: var(--muted); } .sent > div { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+.sheet.sent p { margin-top: var(--s8); font-weight: 400; color: var(--muted); } .sent > div { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
 .about { margin-top: var(--s8); font-size: var(--t-detail); color: var(--muted); }
 .cta.stop { background: var(--costaud); } .cta.soft { background: var(--zone); color: var(--costaud); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); margin-top: var(--s24); } .two .cta { margin: 0; }
@@ -1789,7 +1789,7 @@ async function sendAvis(a) {
 }
 function thanks() {
   sheet('', ['Ça aide à choisir la suite.']);
-  el('sheet').classList.add('quiz', 'sent');
+  el('sheet').classList.add('quiz', 'mid', 'sent');
   el('sheet-t').innerHTML = `${BOTTLE}Merci, c'est envoyé`;
 }
 /* Le clavier de l'iPhone passe par-dessus la feuille : elle remonte d'autant */
