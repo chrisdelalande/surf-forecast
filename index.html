@@ -260,7 +260,7 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-text); font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary svg { width: 18px; height: 18px; transition: transform .2s; } details[open] summary svg { transform: rotate(90deg); }
-details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p { margin-bottom: var(--s12); }
+details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p { margin-bottom: var(--s12); } details a { white-space: nowrap; color: var(--ink); text-decoration: underline; padding: var(--s12) 0; }
 
 /* Feuille de détail */
 .sheet { width: 100%; max-width: 480px; margin: auto auto 0; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: var(--r-large) var(--r-large) 0 0; }
@@ -428,7 +428,8 @@ const OPENING = WAVE.start(document.querySelector('#splash canvas'));
   <footer class="foot">
     <p><b>Sécurité.</b> Le verdict ne couvre que l'état de la mer. Il ne remplace ni les drapeaux ni les sauveteurs, et il ne prévoit pas les courants.</p>
     <details>
-      <summary>Limites de la prévision<svg aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <summary>Sources et limites de la prévision<svg aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <p>Source des prévisions : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>.</p>
       <p>Le modèle marin est lu au point de mer le plus proche, parfois à plusieurs kilomètres : une plage abritée reçoit moins de vagues que prévu.</p>
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
       <p>Heures de Paris. Les hauteurs viennent de ton profil. Elles sont prudentes et à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
