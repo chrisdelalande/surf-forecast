@@ -1733,7 +1733,7 @@ function bindNotes() {
 /* Donner son avis : une note, un point à améliorer, quelques mots. L'avis part vers le Google Sheet de Nalugo, rangé par retours/avis.gs.
    AVIS_URL : l'adresse du script une fois déployé. Elle est publique, comme tout ce fichier : elle permet d'envoyer un avis, pas de lire les autres.
    CONTACT : l'adresse mail pour faire effacer un avis. Tant que l'une des deux est vide, « Donner mon avis » n'apparaît pas. */
-const AVIS_URL = '', CONTACT = '';
+const AVIS_URL = 'https://script.google.com/macros/s/AKfycbxifjD4CUo3ymVjRfvpOakKwjFelJf3no4Kx3bxNA530gJHeY8PpxZctbK2psN41hcdaA/exec', CONTACT = '';
 const canAvis = () => !!(AVIS_URL && CONTACT);
 const TOPICS = [['verdict', 'Le verdict, pas assez juste'], ['previsions', 'Les prévisions, dures à lire'], ['spots', 'La recherche de spots'], ['bug', 'Un bug'], ['autre', 'Autre chose'], ['rien', 'Rien, tout va bien']];
 let avis = {};   // gardé si on ferme la feuille en cours de route, ou si l'envoi échoue
