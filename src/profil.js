@@ -220,15 +220,15 @@ function drawProfil() {
   const entry = (attr, i, t, s) => `<button class="row" type="button" ${attr}><i>${icon(i)}</i><span><b>${t}</b><small>${s}</small></span>${CHEV}</button>`;
   el('me-box').innerHTML = `<header class="photo mehead"><img src="img/profil.webp" alt=""><div><h1 style="font-size:var(${nameSize(p.name)})">${esc(p.name)}</h1><p>${fx(`${DO[p.does - 1]}, à l'aise ${UPTO[p.size - 1]}.`)}</p></div></header>
     <section class="mine"><h2>Quand la houle monte</h2>${swell(LIM)}</section>
-    <section class="mine">${entry('data-go="reglages"', 'user', 'Mon profil', 'Prénom, niveau, combinaison, planche')}${entry('data-go="sources"', 'info', 'Sources', 'Prévisions, cartes et photos')}${canInstall() ? entry('data-install', 'plus', 'Sur l\'écran d\'accueil', 'Pour ouvrir l\'appli en un geste') : ''}</section>`;
+    <section class="mine">${canAvis() ? entry('data-avis', 'chat', 'Donner mon avis', 'Trois questions, moins d\'une minute') : ''}${entry('data-go="reglages"', 'user', 'Mon profil', 'Prénom, niveau, combinaison, planche')}${entry('data-go="sources"', 'info', 'Sources', 'Prévisions, cartes et photos')}${canInstall() ? entry('data-install', 'plus', 'Sur l\'écran d\'accueil', 'Pour ouvrir l\'appli en un geste') : ''}</section>`;
 }
 function drawReglages() {
   if (!PROFIL) return;
   const p = PROFIL, name = (list, v) => list.find(x => x[0] === v)[1];
   const entry = (attr, t, s) => `<button class="row" type="button" ${attr}><span><b>${t}</b><small>${s}</small></span>${CHEV}</button>`;
   const row = (step, t, v) => `<button class="row" type="button" data-go="moi/${step}"><span><small>${t}</small><b>${esc(v)}</b></span>${CHEV}</button>`;
-  el('set-box').innerHTML = `${row('prenom', 'Prénom', p.name)}${row('niveau', 'Sur l\'eau', DOES[p.does - 1][0])}${row('taille', 'À l\'aise', p.size === 4 ? 'Au-dessus de la tête' : SIZES[p.size - 1][0])}${row('combinaison', 'Combinaison', name(MINE, p.suit))}${row('planche', 'Planche', name(BOARDS, p.board))}<p class="note">Tout reste dans ce téléphone. Personne d'autre ne le voit.</p>
-    <h2 class="move">Changer d'adresse ou de téléphone</h2>${entry('data-copy', 'Copier mes données', 'Spots, sessions et profil')}${entry('data-paste', 'Reprendre mes données', 'Celles que tu as copiées ailleurs')}`;
+  el('set-box').innerHTML = `${row('prenom', 'Prénom', p.name)}${row('niveau', 'Sur l\'eau', DOES[p.does - 1][0])}${row('taille', 'À l\'aise', p.size === 4 ? 'Au-dessus de la tête' : SIZES[p.size - 1][0])}${row('combinaison', 'Combinaison', name(MINE, p.suit))}${row('planche', 'Planche', name(BOARDS, p.board))}<p class="note">${canAvis() ? 'Ton profil, tes spots et tes sessions restent dans ce téléphone.' : 'Tout reste dans ce téléphone.'} Personne d'autre ne ${canAvis() ? 'les' : 'le'} voit.</p>
+    <h2 class="move">Changer d'adresse ou de téléphone</h2>${entry('data-copy', 'Copier mes données', 'Spots, sessions et profil')}${entry('data-paste', 'Reprendre mes données', 'Celles que tu as copiées ailleurs')}${aboutAvis()}`;
 }
 
 function bindProfil() {
@@ -243,7 +243,7 @@ function bindProfil() {
   el('moi').addEventListener('click', e => { if (param === 'prenom' && !e.target.closest('button')) el('me').focus(); });
   if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, overKeyboard));
   el('moi').addEventListener('focusout', () => { el('moi-ok').parentElement.style.transform = ''; });
-  el('me-box').onclick = el('set-box').onclick = e => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); else if (e.target.closest('[data-install]')) showInstall(); else if (e.target.closest('[data-copy]')) copyAll(); else if (e.target.closest('[data-paste]')) pasteAll(); };
+  el('me-box').onclick = el('set-box').onclick = e => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); else if (e.target.closest('[data-avis]')) askNote(); else if (e.target.closest('[data-install]')) showInstall(); else if (e.target.closest('[data-copy]')) copyAll(); else if (e.target.closest('[data-paste]')) pasteAll(); };
   el('tip-do').onclick = showInstall;
   el('tip-x').onclick = () => { try { localStorage.setItem(TIP_KEY, '1'); } catch (_) {} el('tip').hidden = true; };
 }

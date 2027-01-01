@@ -12,6 +12,7 @@
 | `router.js` | Navigation entre les écrans |
 | `add.js` | Ajout d'un spot : recherche, « Autour de moi » (position demandée au toucher, jamais enregistrée), carte, direction du large |
 | `sessions.js` | Noter une session en étapes, et l'écran Mes sessions. Les notes restent dans le téléphone (`surf-sessions`), avec la mer et le verdict du moment |
+| `avis.js` | « Donner mon avis » : trois questions depuis Profil, envoyées au Google Sheet de Nalugo. Caché tant que `AVIS_URL` et `CONTACT` sont vides |
 | `wave.js` | L'eau : la vague de l'écran d'ouverture et la mer qui monte quand on tire pour actualiser. Chargé avant le reste |
 | `start.js` | Démarrage, écran d'ouverture, actualisation |
 | `build.py`, `build.sh` | Assemblage |
@@ -25,6 +26,7 @@ Régénérer : `sh src/build.sh` (Python 3 requis).
 
 - **Open-Meteo** : prévisions et 7 jours passés (usage non commercial).
 - **IGN, `data.geopf.fr`** : recherche de plages, communes, altitudes, plan et photos aériennes. France métropolitaine seulement.
+- **Google Apps Script** : reçoit les avis et répond quand ils sont écrits. Le script est dans [`retours/avis.gs`](../retours/avis.gs). Le modifier ici ne suffit pas : il faut le recoller dans Apps Script et publier une nouvelle version du même déploiement.
 
 Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `build.py`, sinon le navigateur le bloque.
 
@@ -36,4 +38,5 @@ Un nouveau service doit être ajouté à la règle de sécurité `CSP` dans `bui
 - **Verdict d'un spot ajouté** : mêmes seuils que Pornichet, avec un écart de houle accepté de 50° au lieu de 30° (`RANGE` dans `spots.js`). À recaler avec les sessions.
 - **Barème par palier** (`LEVELS` dans `profil.js`) : seul le palier 2 reprend le réglage d'origine de Chris. Les autres sont proposés, à recaler avec les sessions.
 - **Changer d'adresse** : la mémoire est rangée par adresse de site. « Copier mes données » et « Reprendre mes données » (`profil.js`) la transportent. `sw.js` garde l'ancienne appli ouvrable quand l'ancienne adresse redirige.
+- **Avis** : l'adresse du script est publique, donc quelqu'un peut envoyer de faux avis. Le script n'accepte que les réponses de la fiche, 5 000 au plus. Les valeurs de `TOPICS` (`avis.js`) et de `POINTS` (`avis.gs`) doivent rester les mêmes. L'historique des versions du fichier Google peut garder une trace d'un avis effacé.
 - **Mémoire** : effacer les données de Safari ou changer de téléphone fait perdre le profil et les spots ajoutés. Sur iPhone, la mémoire de Safari et celle du raccourci sont séparées.
