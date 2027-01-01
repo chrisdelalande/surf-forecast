@@ -139,7 +139,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 ## Écrans
 
 - **Accueil** : photo générique (290 px), « Hello » et le prénom du profil, puis une phrase sur l'état de la mer qui ne choisit pas le spot à sa place. En dessous, une bannière photo par spot (164 px). « Ajouter un spot » est le bouton flottant.
-- **Accueil sans spot** : un phare sur sa pointe, soleil couchant et petite vague, puis « Elle est où, ta plage ? ». Même trait que les planches de Mes sessions (contour 1,6 px, détails 1,1 px, gris, sans aplat). Le titre « Mes spots » revient avec le premier spot. Sous 620 px de haut, le texte reste seul.
+- **Accueil sans spot** : une dune et ses oyats, soleil couchant et petite vague, puis « Elle est où, ta plage ? ». Un paysage naturel, sans construction : un phare a été refusé par Chris le 01/01/2027. Même trait que les planches de Mes sessions (contour 1,6 px, détails 1,1 px, gris, sans aplat). Le titre « Mes spots » revient avec le premier spot. Sous 620 px de haut, le texte reste seul.
 - **Tag d'une bannière** : le premier jour Go avec son heure, sinon le premier Correct, sinon le verdict du premier jour. Le spot, lui, s'ouvre toujours sur aujourd'hui (demain quand le dernier créneau du jour est passé).
 - **Page d'un spot** : chevron de retour seul en haut à gauche de la photo, sans fond. La zone à toucher reste de 44 px.
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
