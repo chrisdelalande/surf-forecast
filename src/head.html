@@ -229,7 +229,7 @@ a.row { color: inherit; text-decoration: none; } .row:disabled b { color: var(--
 
 /* Bas de page */
 .foot { padding: var(--s16) var(--s16) 0; font-size: var(--t-detail); color: var(--muted); }
-.foot b { color: var(--ink); } .src { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--line); color: var(--muted); }
+.foot b { color: var(--ink); }
 summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-text); font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary svg { width: 18px; height: 18px; transition: transform .2s; } details[open] summary svg { transform: rotate(90deg); }
@@ -303,7 +303,6 @@ details { margin-top: var(--s12); border-top: 1px solid var(--line); } details p
       <p>Les heures s'affichent jusqu'à J+3. Au-delà, les jours sans fond gris sont une tendance : le verdict s'appuie sur le maximum de la journée. Plus un jour est loin, moins la prévision est sûre.</p>
       <p>Heures de Paris. Les hauteurs viennent de ton profil. Elles sont prudentes et à recaler avec l'expérience. La règle tempête (vent moyen au-delà de 35 km/h ou rafales au-delà de 60 km/h) est une proposition de sécurité, pas encore validée.</p>
     </details>
-    <a class="src" href="https://open-meteo.com/" target="_blank" rel="noopener">Prévisions : Open-Meteo.com</a>
     <button class="drop" id="remove" type="button" hidden>Retirer ce spot</button>
   </footer>
 </main>
