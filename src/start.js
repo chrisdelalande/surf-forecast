@@ -170,7 +170,7 @@ function bindPull(box, find, text) {
   /* 4,5 s de plus au maximum : au-delà, l'accueil s'affiche et se remplit ensuite */
   await Promise.race([wait(4500), Promise.all([data, photos])]);
   splash.classList.add('off'); setTimeout(OPENING.stop, 500);
-  document.querySelector('meta[name="theme-color"]').content = '#22393d';
+  document.querySelector('meta[name="theme-color"]').content = '#0e4358';
   /* Retour dans l'appli après une demi-heure : les prévisions se mettent à jour sur place, sans repasser par l'écran d'ouverture */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !loading && Date.now() - loadedAt > 30 * 60000) reload(); });
   /* Garde l'appli dans le téléphone : elle s'ouvre sans attendre le réseau (voir sw.js) */
