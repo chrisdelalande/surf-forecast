@@ -20,15 +20,19 @@ const P_LONG = 14, P_MAX = 18;
 /* Vent de mer : au-delà de W_SEA km/h, un vent à plus de SEA_FROM degrés du vent de terre hache la surface et retire le Go. Règle validée par Chris le 31/12/2026, seuil à recaler avec les sessions. */
 const W_SEA = 15, SEA_FROM = 110;
 const seaWind = (deg, v) => deg != null && v > W_SEA && angdiff(deg, SPOT.offshore) > SEA_FROM;
-/* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « tempête » est une proposition de sécurité. */
+/* Vent de terre fort : au-delà de W_DRIFT km/h, un vent à W_LAND degrés ou moins du vent de terre pousse au large. Il ajoute une alerte, sans changer le verdict. Validé par Chris le 01/01/2027. 25 = le seuil du vent fort, pas un chiffre officiel. */
+const W_DRIFT = 25, W_LAND = 45;
+const landWind = (deg, v) => deg != null && v > W_DRIFT && angdiff(deg, SPOT.offshore) <= W_LAND;
+/* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « storm » (35 et 60 km/h) est une limite prudente, gardée par Chris le 01/01/2027, pas une consigne officielle. À l'écran : « Vent trop fort », car une tempête commence bien plus haut pour Météo-France. */
 /* wdir : d'où vient le vent. Absent pour les jours en tendance, où seul le vent maximum du jour compte. */
 function classify(h, p, dir, wind, gust, wdir) {
   if (wind > 35 || (gust || 0) > 60) return { c: 'costaud', r: ['storm'] };
-  if (h < LIM.flat) return { c: 'plat', r: ['flat'] };
+  const drift = landWind(wdir, wind) ? ['drift'] : [];
+  if (h < LIM.flat) return { c: 'plat', r: ['flat', ...drift] };
   if (h > LIM.max) return { c: 'costaud', r: ['big'] };
   if (p >= P_MAX) return { c: 'costaud', r: ['surge'] };
   let c = (h >= LIM.lo && h <= LIM.hi) ? 'go' : 'correct';
-  const r = [];
+  const r = drift;
   if (h < LIM.lo) r.push('small');
   if (h > LIM.hi) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
@@ -38,9 +42,10 @@ function classify(h, p, dir, wind, gust, wdir) {
   if (angdiff(dir, SPOT.swellIdeal) > SPOT.swellRange) { c = 'correct'; r.push('dir'); }
   return { c, r };
 }
-const PRIORITY = ['storm', 'big', 'surge', 'flat', 'large', 'long', 'wind', 'onshore', 'period', 'dir', 'small'];
+const PRIORITY = ['storm', 'big', 'surge', 'flat', 'drift', 'large', 'long', 'wind', 'onshore', 'period', 'dir', 'small'];
 const REASON = {
-  storm: 'Tempête : vent très fort, on reste au sec.',
+  storm: 'Vent trop fort : on reste au sec.',
+  drift: 'Ce vent de terre pousse au large : reste près du bord, jamais seul.',
   flat: 'Presque pas de vagues : le déplacement ne vaut pas le coup.',
   big: 'Vagues trop grosses pour ton niveau : on reste sur le sable.',
   surge: 'Houle très longue : des vagues trop puissantes pour ton niveau, même petites.',
@@ -55,13 +60,14 @@ const REASON = {
 function reasonText(c, r, wind) {
   if (c === 'go') return `Bonne taille pour ton niveau, vent ${wind > 15 ? 'modéré' : 'faible'}.`;
   const k = PRIORITY.find(x => r.includes(x));
+  if (k === 'flat' && r.includes('drift')) return 'Presque pas de vagues, et le vent de terre pousse au large.';
   if (k === 'large' && LIM.n > 2) return 'Vagues costaudes pour ton niveau : prudence.';
   return REASON[k] || '';
 }
 
 /* Un jour passé : le constat, sans conseil */
 const WAS = {
-  storm: 'Tempête : vent très fort.', flat: 'Presque pas de vagues.', big: 'Vagues trop grosses pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
+  storm: 'Vent trop fort.', drift: 'Vent de terre fort, il poussait au large.', flat: 'Presque pas de vagues.', big: 'Vagues trop grosses pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
   long: 'Houle longue, plus puissante que sa taille.', large: 'Vagues costaudes pour ton niveau.', wind: 'Vent fort, surface hachée.', onshore: 'Vent de mer, surface hachée.',
   period: 'Vagues trop rapprochées, mer désordonnée.', dir: 'Houle mal orientée pour la plage.', small: 'Vagues toutes petites.'
 };
@@ -124,7 +130,7 @@ function buildDay(iso) {
 
 function periodWord(p) { return p >= P_LONG ? 'très espacées, donc puissantes' : p >= 9 ? 'bien formées, bien espacées' : p >= 8 ? 'correctement espacées' : 'rapprochées, désordonnées'; }
 function windWord(v) { return v < 5 ? 'quasi nul' : v <= 15 ? 'faible' : v <= 25 ? 'modéré' : v <= 35 ? 'fort' : 'très fort'; }
-function windDirWord(deg, v) { if (v < 5) return ''; const d = angdiff(deg, SPOT.offshore); return d <= 45 ? 'vient de la terre : surface lisse' : d <= SEA_FROM ? 'vient de côté' : 'vient de la mer : surface hachée'; }
+function windDirWord(deg, v) { if (v < 5) return ''; const d = angdiff(deg, SPOT.offshore); return d <= W_LAND ? `vient de la terre : surface lisse${v > W_DRIFT ? ', mais il pousse au large' : ''}` : d <= SEA_FROM ? 'vient de côté' : 'vient de la mer : surface hachée'; }
 function tideWord(s) { const lv = s.lvl < 0.33 ? 'basse' : s.lvl < 0.66 ? 'mi-marée' : 'haute'; return `${lv}, ${s.slope >= 0 ? 'montante' : 'descendante'}`; }
 const tidePhrase = s => { const t = tideWord(s); return t.startsWith('mi') ? cap(t) : `Marée ${t}`; };
 const skyWord = c => c < 25 ? 'Ciel dégagé' : c < 60 ? 'Éclaircies' : c < 90 ? 'Ciel nuageux' : 'Couvert';
@@ -250,7 +256,7 @@ function drawZones(o) {
         'Au-dessus de 8 secondes entre deux vagues, elles sont bien formées. En dessous, elles s\'enchaînent et la mer est désordonnée. À partir de 14, elles sont plus puissantes qu\'elles n\'en ont l\'air.'] },
     { t: 'Vent', c: windLevel(v.w, v.g, v.wd), b: fr(v.w, 0), u: 'km/h', s: dir ? `Il ${dir.split(' :')[0]}` : cap(windWord(v.w)),
       p: [`Vent ${windWord(v.w)}${dir ? `, il ${dir}` : ''}. Rafales à ${fr(v.g || 0, 0)} km/h. ${ref}`,
-        `Un vent qui vient de la terre lisse la surface. Un vent qui vient de la mer la hache : au-dessus de ${W_SEA} km/h, ce n'est plus Go.`,
+        `Un vent qui vient de la terre lisse la surface, mais il pousse au large : au-dessus de ${W_DRIFT} km/h, reste près du bord, jamais seul. Un vent qui vient de la mer la hache : au-dessus de ${W_SEA} km/h, ce n'est plus Go.`,
         'Les rafales sont les pointes de vent. Avec 20 km/h de vent et des rafales à 40 km/h, tu ressens un vent fort.'] },
     { t: 'Marée', b: '–', art: at ? tideArt(hr, H) : '', s: at ? cap(tideWord(at)) : 'Pas encore connue',
       p: [at ? `${tidePhrase(at)} à ${H}h.` : 'La marée s\'affiche quand les prévisions heure par heure arrivent, à J+3.',
@@ -280,7 +286,7 @@ function pickHour(o, h) {
   hour = h;
   const s = o.slots.find(x => x.h === h), hr = o.hr;
   el('hours').querySelectorAll('.hb button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.h === h)));
-  el('readout').innerHTML = `<b style="${color(s.c)}"><i class="dot"></i>${h}h, ${LABEL[s.c].toLowerCase()}</b> ${fx(`${fr(hr.sh[h], 2)} m toutes les ${fr(hr.sp[h], 0)} s. Vent ${fr(hr.w[h], 0)} km/h, rafales ${fr(hr.g[h], 0)}. ${tidePhrase(s)}.`)}`;
+  el('readout').innerHTML = `<b style="${color(s.c)}"><i class="dot"></i>${h}h, ${LABEL[s.c].toLowerCase()}</b> ${fx(`${fr(hr.sh[h], 2)} m toutes les ${fr(hr.sp[h], 0)} s. Vent ${fr(hr.w[h], 0)} km/h, rafales ${fr(hr.g[h], 0)}. ${landWind(hr.wd[h], hr.w[h]) ? 'Ce vent pousse au large. ' : ''}${tidePhrase(s)}.`)}`;
 }
 
 /* Glisser le doigt sur les barres change d'heure ; le scroll vertical reste libre (touch-action: pan-y) */
