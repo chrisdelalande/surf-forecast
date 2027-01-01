@@ -20,6 +20,7 @@ function clearSheet() {
 }
 function sheet(title, texts, action) {
   const box = clearSheet();
+  box.classList.toggle('mid', !!action);   // une demande de confirmation : texte centré
   el('sheet-t').textContent = title;
   el('sheet-p').innerHTML = texts.map(t => `<p>${fx(esc(t))}</p>`).join('');
   el('sheet-do').hidden = !action;

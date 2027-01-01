@@ -35,13 +35,13 @@ function drawDid() {
 }
 
 /* ---------- Les étapes ---------- */
-/* Un toucher suffit et l'étape suivante arrive. La flèche revient en arrière, la croix ferme. i sur of : la barre de progression */
-function askStep({ i, of, at, title, list, now, back, grid }, then) {
+/* Un toucher suffit et l'étape suivante arrive. La flèche revient en arrière, la croix ferme. i sur of : les tirets du haut, et un texte caché pour les lecteurs d'écran */
+function askStep({ i, of, title, list, now, back, grid }, then) {
   const box = clearSheet();
   box.classList.add('quiz', 'steps');
   el('sheet-b').hidden = !back; el('sheet-b').onclick = back || null;
   el('sheet-n').innerHTML = Array.from({ length: of }, (_, k) => `<i${k < i ? ' class="on"' : ''}></i>`).join('');
-  el('sheet-t').innerHTML = `<small>Étape ${i} sur ${of}${at ? `, ${esc(at)}` : ''}</small>${fx(esc(title))}`;
+  el('sheet-t').innerHTML = `<small>Étape ${i} sur ${of}, </small>${fx(esc(title))}`;
   el('sheet-p').innerHTML = `<div class="pickone${grid ? ' grid' : ''}">${list.map((t, k) => `<button type="button" data-i="${k}" aria-pressed="${now === k}">${esc(t)}</button>`).join('')}</div>`;
   let done = false;
   el('sheet-p').firstElementChild.onclick = e => {
@@ -62,12 +62,13 @@ function askDay(s) {
   useSpot(s);
   const l = [...pastDays(), ...days].filter(canNote).reverse(), lead = SPOTS.length > 1 ? 2 : 1, now = parisNow().slice(0, 10);
   if (!l.length) { sheet('Pas de données', ['Les jours passés ne sont pas encore chargés. Réessaie avec du réseau.']); return; }
-  askStep({ i: lead, of: 3 + lead, at: s.name, title: 'C\'était quel jour ?', grid: true, back: lead > 1 && askSpot,
+  askStep({ i: lead, of: 3 + lead, title: 'C\'était quel jour ?', grid: true, back: lead > 1 && askSpot,
     list: l.map(o => o.iso === now ? 'Auj.' : o.iso === addDays(now, -1) ? 'Hier' : `${DAYS3[o.date.getUTCDay()]} ${o.date.getUTCDate()}`) }, k => askHour(s, l[k], lead));
 }
 /* lead : le nombre d'étapes déjà passées. n : la note en cours, quand on revient en arrière */
 function askHour(s, o, lead, n) {
-  askStep({ i: 1 + lead, of: 3 + lead, at: whenWord(o.iso), title: 'Tu as surfé à quelle heure ?', grid: true, back: lead && (() => askDay(s)),
+  const w = whenWord(o.iso), past = o.iso !== parisNow().slice(0, 10);   // un jour passé se dit dans la question, pour ne pas noter le mauvais
+  askStep({ i: 1 + lead, of: 3 + lead, title: past ? `${w[0].toUpperCase()}${w.slice(1)}, tu as surfé à quelle heure ?` : 'Tu as surfé à quelle heure ?', grid: true, back: lead && (() => askDay(s)),
     list: o.done.map(x => `${x.h}h`), now: n ? o.done.findIndex(x => x.h === n.h) : -1 }, k => {
     const x = o.done[k], h = x.h, hr = o.hr;
     const note = { spot: s.id, name: s.name, img: s.img, iso: o.iso, h, v: { c: x.c, r: x.r }, sea: { sh: hr.sh[h], sp: hr.sp[h], sd: hr.sd[h], w: hr.w[h], wd: hr.wd[h], g: hr.g[h] }, level: LIM.n };
@@ -77,11 +78,10 @@ function askHour(s, o, lead, n) {
 }
 /* before : le nombre d'étapes déjà passées, 0 quand on corrige une note */
 function askLike(n, before, back) {
-  const at = `${whenWord(n.iso)} à ${n.h}h`;
-  askStep({ i: before + 1, of: before + 2, at, title: 'C\'était comment ?', list: [...LIKE].reverse(), now: 2 - n.like, back: back && (() => back(n)) }, k => askSize({ ...n, like: 2 - k }, before, back));
+  askStep({ i: before + 1, of: before + 2, title: 'C\'était comment ?', list: [...LIKE].reverse(), now: 2 - n.like, back: back && (() => back(n)) }, k => askSize({ ...n, like: 2 - k }, before, back));
 }
 function askSize(n, before, back) {
-  askStep({ i: before + 2, of: before + 2, at: `${whenWord(n.iso)} à ${n.h}h`, title: 'Et les vagues, pour toi ?', list: SIZE, now: n.size, back: () => askLike(n, before, back) }, k => {
+  askStep({ i: before + 2, of: before + 2, title: 'Et les vagues, pour toi ?', list: SIZE, now: n.size, back: () => askLike(n, before, back) }, k => {
     const note = { ...n, size: k }, saved = saveNotes([...NOTES.filter(x => !sameHour(x, note)), note]);
     refreshNotes(); noted(note, saved);
   });
@@ -89,7 +89,7 @@ function askSize(n, before, back) {
 function noted(n, saved) {
   if (!saved) { sheet('Session non enregistrée', ['Ton téléphone refuse de l\'enregistrer, par exemple en navigation privée. Elle disparaîtra à la fermeture.']); return; }
   const box = clearSheet();
-  box.classList.add('quiz');
+  box.classList.add('quiz', 'mid');
   el('sheet-t').textContent = 'C\'est noté';
   el('sheet-p').innerHTML = `<p>${esc(noteTitle(n))}</p><p class="tight">${noteText(n)}</p><button class="cta" type="button">Voir mes sessions</button>`;
   el('sheet-p').querySelector('.cta').onclick = () => { box.close(); if (view !== 'sessions') goTo('sessions'); };
