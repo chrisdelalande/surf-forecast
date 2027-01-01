@@ -97,10 +97,20 @@ function noted(n, saved) {
 }
 
 /* ---------- Mes sessions ---------- */
+/* Liste vide : deux planches plantées dans le sable, au trait. .d = les détails, en plus fin. Les traits s'arrêtent avant ce qui passe devant */
+const BACK_HOME = `<div class="empty"><svg viewBox="3 8 300 192" aria-hidden="true"><path d="M22 128H93.5"/><path d="M210 128C224 128 229 113 241 109C251 106 259 111 260 119.500C254 115 246 117.5 246.5 123C247 127 252 128 260 128H284"/>
+<path d="M166.4 65.5A26 26 0 1 1 176.4 103.2"/>
+<g transform="translate(121 176) rotate(-5)"><path d="M-13 8C-16.5 -24 -18 -56 -18 -86C-18 -128 -12 -160 0 -160C12 -160 18 -128 18 -86C18.0 -77.5 17.9 -68.9 17.6 -60.2"/>
+<path class="d" d="M0 -155V-121M0 -108V8M-16.8 -113C-6 -117.5 6 -117.5 16.8 -113M-17.3 -107C-6 -111.5 6 -111.5 17.3 -107"/></g>
+<g transform="translate(144 178) rotate(10)"><path fill="#fff" d="M-12.5 8C-17.5 -16 -19 -40 -17.5 -62C-15.5 -86 -8 -102 -1 -111C-.4 -111.8 .4 -111.8 1 -111C8 -102 15.5 -86 17.5 -62C19 -40 17.5 -16 12.5 8"/><path d="M-12.5 8C-17.5 -16 -19 -40 -17.5 -62C-15.5 -86 -8 -102 -1 -111C-.4 -111.8 .4 -111.8 1 -111C8 -102 15.5 -86 17.5 -62C19 -40 17.5 -16 12.5 8"/>
+<path class="d" d="M0 -105V-79M0 -68V8M13.4 -66C14.8 -48 14.2 -32 12 -14"/><circle class="d" cx="0" cy="-73.5" r="3"/></g>
+<path fill="#fff" d="M58 181C78 181 90 177 106 175.500C120 174.2 132 174.5 146 176.500C158 178 172 177 186 179C200 181 216 181.5 240 181.5V198H58Z"/><path d="M58 181C78 181 90 177 106 175.500C120 174.2 132 174.5 146 176.500C158 178 172 177 186 179C200 181 216 181.5 240 181.5"/>
+<path class="d" d="M156 182C168 183.5 184 187 184 192C184 196 176.5 196 176.5 191.5C176.5 187 186 186 194 187C202 188 206 190 213 189.5M84 187H90M97 191H99.500M116 186.500H118.5"/><ellipse class="d" cx="217" cy="189" rx="3.8" ry="2.2" transform="rotate(-8 217 189)"/></svg>
+  <h2>Alors, c'était comment ?</h2><p>Raconte ta dernière session, tant qu'elle est fraîche.</p></div>`;
 function drawNotes() {
   const l = newestFirst(NOTES), k = l.filter(n => n.like === 2).length, s = x => x > 1 ? 's' : '';
-  el('ses-p').textContent = l.length ? `${l.length} session${s(l.length)} notée${s(l.length)}${k ? `, dont ${k} gros kiff${s(k)}` : ''}.` : 'Raconte ta dernière, tant qu\'elle est fraîche.';
-  el('ses-l').innerHTML = l.map(n => `<button class="row" type="button" data-n="${NOTES.indexOf(n)}"><img src="img/${esc(n.img)}.webp" alt=""><span><b>${esc(noteTitle(n))}</b><small>${LIKE[n.like]}</small></span>${CHEV}</button>`).join('');
+  el('ses-p').textContent = l.length ? `${l.length} session${s(l.length)} notée${s(l.length)}${k ? `, dont ${k} gros kiff${s(k)}` : ''}.` : '';
+  el('ses-l').innerHTML = !l.length ? BACK_HOME : l.map(n => `<button class="row" type="button" data-n="${NOTES.indexOf(n)}"><img src="img/${esc(n.img)}.webp" alt=""><span><b>${esc(noteTitle(n))}</b><small>${LIKE[n.like]}</small></span>${CHEV}</button>`).join('');
 }
 function openNote(n) {
   sheet(noteTitle(n), []);
