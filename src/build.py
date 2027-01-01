@@ -1,7 +1,7 @@
 # Assemble la page : head.html (HTML + CSS) et les fichiers JS, dans l'ordre -> ../index.html
 from pathlib import Path
 
-ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'sessions.js', 'start.js']
+ORDER = ['spots.js', 'profil.js', 'live_loader.js', 'forecast.js', 'router.js', 'add.js', 'sessions.js', 'avis.js', 'start.js']
 src = Path(__file__).parent
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ORDER)
 head = (src / 'head.html').read_text(encoding='utf-8')
@@ -15,7 +15,7 @@ CSP = "; ".join([
     "default-src 'none'",
     "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://data.geopf.fr",
-    "connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr",
+    "connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com https://data.geopf.fr https://script.google.com https://script.googleusercontent.com",
     "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
 ])
 # Image affichée par iOS avant la page, une par taille d'écran (points x densité)

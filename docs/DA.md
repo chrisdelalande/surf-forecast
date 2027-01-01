@@ -12,7 +12,7 @@ Référence pour toutes les nouvelles pages. Décidée avec Chris le 22/12/2026.
 
 ## Photos
 
-- De vraies photos de surf, libres de droits. Pas de dessin ni d'illustration, sauf l'icône et les écrans vides (Mes sessions, accueil sans spot).
+- De vraies photos de surf, libres de droits. Pas de dessin ni d'illustration, sauf l'icône, les écrans vides (Mes sessions, accueil sans spot) et la confirmation d'un avis.
 - La photo dépend du verdict : `img/go.webp`, `correct.webp`, `plat.webp`, `costaud.webp`.
 - Un dégradé sombre en haut et en bas garde le texte blanc lisible. Le sujet reste visible entre les deux.
 - Format WebP, environ 1000 px de large, moins de 200 Ko. Une photo se charge à son premier affichage.
@@ -145,6 +145,7 @@ La pastille d'un indicateur suit les mêmes seuils que `classify()`. La marée e
 - **Marée** : la courbe du jour, de 6h à 22h, avec un point sur le créneau conseillé. Jamais de flèche en caractère (↗) : l'iPhone l'affiche en emoji.
 - **Barre d'onglets** : Spots, Sessions, Profil, fixe en bas, 49 px plus la zone du bas de l'écran, comme une app iOS.
 - **Noter une session** : « J'ai surfé aujourd'hui » flotte sur la page du spot et suit le jour choisi ; absent sur un jour à venir. Trois étapes : l'heure, « C'était comment ? » (Gros kiff, Ça allait, Décevante), « Et les vagues, pour toi ? » (Trop petites, À ma taille, Trop costaudes). Deux avis séparés, car on peut aimer une session trop costaude. « C'est noté » tient en deux lignes, sans chiffres.
+- **Donner mon avis** (choix de Chris, 01/01/2027) : première entrée sous le barème, dans Profil. Trois étapes : une note de 1 à 5, le point à améliorer, puis « Dis-nous en plus », facultatif sauf après « Autre chose ». Pas de signature. La mention sur les données est sous le bouton. « Merci, c'est envoyé » n'apparaît que si l'avis est bien écrit, avec une bouteille à la mer dessinée au même trait que les écrans vides. En cas d'échec, le texte reste et le bouton devient « Réessayer ».
 - **Mes sessions** : photo, une ligne par session avec le lieu et l'heure en titre, puis l'avis seul. L'avis complet et le verdict de l'appli s'ouvrent au clic. Depuis cet écran, deux étapes de plus demandent le spot et le jour.
 - **Mes sessions, liste vide** : deux planches plantées dans le sable, un soleil et une petite vague au fond, puis « Alors, c'était comment ? » (choix de Chris, 01/01/2027). Dessin au trait, en gris, sans aplat : contour de 1,6 px, détails de 1,1 px. Un trait s'arrête avant ce qui passe devant lui. Une première version en silhouettes pleines a été refusée : « trop IA design ». Pas de phrase sur la photo tant que la liste est vide.
 - **Première ouverture** : une question par écran, sur photo ou sur fond sable. Un choix suffit, l'écran suivant arrive tout seul ; la flèche revient en arrière avec la réponse gardée. Des situations concrètes, jamais « débutant » ou « expert ». Les hauteurs se choisissent sur le corps du surfeur de `taille.webp` : si la photo change, refaire les pourcentages de `SIZES`.
