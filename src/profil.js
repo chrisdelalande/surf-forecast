@@ -7,11 +7,11 @@ function readProfil() { try { const p = JSON.parse(localStorage.getItem(PROFIL_K
 function saveProfil(p) { PROFIL = p; LIM = limits(p); try { localStorage.setItem(PROFIL_KEY, JSON.stringify(p)); return true; } catch (_) { return false; } }
 
 /* Hauteurs de houle, en mètres, par palier. En dessous de flat : Plat. De lo à hi : Go. Au-dessus de max : Trop costaud. Entre les deux : Correct.
-   ideal : la hauteur préférée pour choisir le créneau. Le palier 2 est le réglage d'origine de Chris. Les autres sont PROPOSÉS, à recaler avec les sessions.
+   ideal : la hauteur préférée pour choisir le créneau. Le palier 2 est le réglage de Chris : pas de Correct sous 0,5 m, Go de 0,8 à 1 m (02/01/2027). Les autres sont PROPOSÉS, à recaler avec les sessions.
    Le vent fort, le vent trop fort et la houle longue ne dépendent pas du niveau : ce sont des règles de sécurité, les mêmes pour tous. */
 const LEVELS = {
   1: { flat: .3, lo: .3, hi: .7, max: 1, ideal: .5 },
-  2: { flat: .3, lo: .5, hi: 1, max: 1.5, ideal: .8 },
+  2: { flat: .5, lo: .8, hi: 1, max: 1.5, ideal: .9 },
   3: { flat: .4, lo: .7, hi: 1.5, max: 2, ideal: 1.1 },
   4: { flat: .5, lo: .9, hi: 2.2, max: 3, ideal: 1.5 }
 };
