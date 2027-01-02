@@ -26,17 +26,19 @@ const landWind = (deg, v) => deg != null && v > W_DRIFT && angdiff(deg, SPOT.off
 /* Règles de verdict : voir doc 06. Les hauteurs (LIM) viennent du profil, voir profil.js. Vent, période et direction : les mêmes pour tous. La règle « storm » (35 et 60 km/h) est une limite prudente, gardée par Chris le 01/01/2027, pas une consigne officielle. À l'écran : « Vent trop fort », car une tempête commence bien plus haut pour Météo-France. */
 /* hi : la hauteur du modèle le plus haut quand les modèles divergent (voir live_loader.js). On affiche la plus basse, mais un seul modèle au-dessus de la limite suffit à dire « Trop costaud ». */
 /* wdir : d'où vient le vent. Absent pour les jours en tendance, où seul le vent maximum du jour compte. */
+/* Comparé au chiffre arrondi, celui qu'on lit : « 0,5 m » ne peut pas être Plat si Plat s'arrête à 0,5. La limite de sécurité max, elle, n'est jamais arrondie. */
+const dm = h => Math.round(h * 10), tooSmall = h => dm(h) < dm(LIM.flat), inGo = h => dm(h) >= dm(LIM.lo) && dm(h) <= dm(LIM.hi);
 function classify(h, p, dir, wind, gust, wdir, hi = h) {
   if (wind > 35 || (gust || 0) > 60) return { c: 'costaud', r: ['storm'] };
   if (hi > LIM.max && h <= LIM.max) return { c: 'costaud', r: ['maybe'] };
   const drift = landWind(wdir, wind) ? ['drift'] : [];
-  if (h < LIM.flat) return { c: 'plat', r: ['flat', ...drift] };
+  if (tooSmall(h)) return { c: 'plat', r: ['flat', ...drift] };
   if (h > LIM.max) return { c: 'costaud', r: ['big'] };
   if (p >= P_MAX) return { c: 'costaud', r: ['surge'] };
-  let c = (h >= LIM.lo && h <= LIM.hi) ? 'go' : 'correct';
+  let c = inGo(h) ? 'go' : 'correct';
   const r = drift;
-  if (h < LIM.lo) r.push('small');
-  if (h > LIM.hi) r.push('large');
+  if (dm(h) < dm(LIM.lo)) r.push('small');
+  if (dm(h) > dm(LIM.hi)) r.push('large');
   if (wind > 25) { c = 'correct'; r.push('wind'); }
   if (seaWind(wdir, wind)) { c = 'correct'; r.push('onshore'); }
   if (p < 8) { c = 'correct'; r.push('period'); }
@@ -48,7 +50,7 @@ const PRIORITY = ['storm', 'maybe', 'big', 'surge', 'flat', 'drift', 'large', 'l
 const REASON = {
   storm: 'Vent trop fort : on reste au sec.',
   drift: 'Ce vent de terre pousse au large : reste près du bord, jamais seul.',
-  flat: 'Presque pas de vagues : le déplacement ne vaut pas le coup.',
+  flat: 'Vagues trop petites : le déplacement ne vaut pas le coup.',
   big: 'Vagues trop grosses pour ton niveau : on reste sur le sable.',
   maybe: 'Les prévisions divergent ici, et ça peut être trop gros pour ton niveau.',
   surge: 'Houle très longue : des vagues trop puissantes pour ton niveau, même petites.',
@@ -58,21 +60,21 @@ const REASON = {
   onshore: 'Vent de mer : la surface sera hachée.',
   period: 'Vagues trop rapprochées : la mer sera désordonnée.',
   dir: 'Houle mal orientée pour la plage : peu de vagues arriveront.',
-  small: 'Vagues toutes petites : tu en prendras quelques-unes, sans plus.'
+  small: 'Petites vagues : tu en prendras quelques-unes, sans plus.'
 };
 function reasonText(c, r, wind) {
   if (c === 'go') return `Bonne taille pour ton niveau, vent ${wind > 15 ? 'modéré' : 'faible'}.`;
   const k = PRIORITY.find(x => r.includes(x));
-  if (k === 'flat' && r.includes('drift')) return 'Presque pas de vagues, et le vent de terre pousse au large.';
+  if (k === 'flat' && r.includes('drift')) return 'Vagues trop petites, et le vent de terre pousse au large.';
   if (k === 'large' && LIM.n > 2) return 'Vagues costaudes pour ton niveau : prudence.';
   return REASON[k] || '';
 }
 
 /* Un jour passé : le constat, sans conseil */
 const WAS = {
-  storm: 'Vent trop fort.', drift: 'Vent de terre fort, il poussait au large.', flat: 'Presque pas de vagues.', big: 'Vagues trop grosses pour ton niveau.', maybe: 'Les prévisions divergeaient, peut-être trop gros pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
+  storm: 'Vent trop fort.', drift: 'Vent de terre fort, il poussait au large.', flat: 'Vagues trop petites.', big: 'Vagues trop grosses pour ton niveau.', maybe: 'Les prévisions divergeaient, peut-être trop gros pour ton niveau.', surge: 'Houle très longue, trop puissante pour ton niveau.',
   long: 'Houle longue, plus puissante que sa taille.', large: 'Vagues costaudes pour ton niveau.', wind: 'Vent fort, surface hachée.', onshore: 'Vent de mer, surface hachée.',
-  period: 'Vagues trop rapprochées, mer désordonnée.', dir: 'Houle mal orientée pour la plage.', small: 'Vagues toutes petites.'
+  period: 'Vagues trop rapprochées, mer désordonnée.', dir: 'Houle mal orientée pour la plage.', small: 'Petites vagues.'
 };
 const pastText = o => o.c === 'go' ? 'Bonne taille pour ton niveau.' : WAS[PRIORITY.find(x => o.r.includes(x))] || '';
 
@@ -166,9 +168,9 @@ let days = [], sheets = {}, hour = null;
 /* Couleur d'un indicateur : mêmes seuils que classify(), pour ne jamais contredire le verdict */
 function waveLevel(h, p, dir, hi = h) {
   if (hi > LIM.max) return 'costaud';
-  if (h < LIM.flat) return 'plat';
+  if (tooSmall(h)) return 'plat';
   if ( p >= P_MAX) return 'costaud';
-  return h >= LIM.lo && h <= LIM.hi && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
+  return inGo(h) && p >= 8 && p < P_LONG && angdiff(dir, SPOT.swellIdeal) <= SPOT.swellRange ? 'go' : 'correct';
 }
 function windLevel(w, g, wd) { return w > 35 || (g || 0) > 60 ? 'costaud' : w > 25 || seaWind(wd, w) ? 'correct' : 'go'; }
 
